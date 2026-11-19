@@ -1,4 +1,4 @@
-# Gesture-Controlled Light
+# Gesture-Controlled Lighting Example
 
 ## Introduction
 
@@ -11,7 +11,7 @@ Applicable scenarios: contactless lighting in hospitals and cleanrooms, hygiene-
 ## Hardware Preparation
 
 | Hardware | Description |
-|------|------|
+| --- | --- |
 | K230 Development Board | — |
 | Display | Example default LCD (800×480), HDMI is also supported |
 | Camera | Connect to CSI interface |
@@ -21,7 +21,7 @@ Applicable scenarios: contactless lighting in hospitals and cleanrooms, hygiene-
 **Wiring**:
 
 | LED | Signal | K230 Pin | PWM Channel |
-|-----|------|-----------|----------|
+| --- | --- | --- | --- |
 | LED 1 | `IN` | IO42 | PWM0 |
 | LED 2 | `IN` | IO43 | PWM1 |
 | Both LEDs | `VCC` | 3V3 | — |
@@ -41,22 +41,22 @@ Applicable scenarios: contactless lighting in hospitals and cleanrooms, hygiene-
     +----------+                  +---------+
 ```
 
-When the wiring differs, modify `LED_PINS` in `config.py`; to control a third light, add one entry to this list.
+At the same time that the connection is different, it is sufficient to modify the `LED_PINS` in `config.py`; adding one to the list will control the third lamp.
 
 ## How to Run
 
-Open CanMV IDE K230, select `File(F)` -> `Open File` in the upper left corner, choose **This PC->CanMV->sdcard->examples->27-Gesture-controlled-light->main.py**, and click the run button at the bottom left corner of the IDE.
+Open CanMV IDE K230, select upper left corner `& File` -> `Open file`, Selection **This computer - >CanMV->sdcard->examples->27-Gesture-controled-light-> main.py**, Click the IDE to run a button at the lower left corner.
 
 The two models used by the example are already provided with the image:
 
 | Model | Input Resolution | Function |
-|------|-----------|------|
+| --- | --- | --- |
 | `/sdcard/examples/kmodel/hand_det.kmodel` | 512×512 | Locate the palm in the frame |
 | `/sdcard/examples/kmodel/handkp_det.kmodel` | 256×256 | Output 21 keypoints for each hand |
 
 ## Usage
 
-### 1. Radial Menu
+### Radial Menu
 
 When started, a radial menu pops up first with four options. Point your finger toward a sector to hover-select it (turns cyan), and hold the **thumbs-up** gesture to confirm. A progress arc will sweep across the sector.
 
@@ -73,22 +73,22 @@ When started, a radial menu pops up first with four options. Point your finger t
 ```
 
 | Option | Effect |
-|------|------|
+| --- | --- |
 | **LED1** | The entire frame controls LED 1 |
 | **BOTH** | The entire frame controls both LEDs simultaneously |
 | **LED2** | The entire frame controls LED 2 |
 | **REGION** | Split the frame into 3 independent control zones |
 
-### 2. Device Mode
+### Device Mode
 
 After selecting a device, full-frame control is entered. Any position of the hand in the frame works, and the degree of opening/closing maps directly to brightness:
 
 ```text
-  Fist          Half-Open         Open Palm
+  握拳          半张开         张开手掌
   0%      →      50%      →     100%
 ```
 
-### 3. Region Mode
+### Region Mode
 
 After selecting **REGION**, the frame is divided vertically into three regions. Place your hand in a region to control the device corresponding to that region:
 
@@ -99,7 +99,7 @@ After selecting **REGION**, the frame is divided vertically into three regions. 
 +-------------+-------------+-------------+
 ```
 
-### 4. Reopening the Menu
+### Reopening the Menu
 
 In any control mode, perform the **thumbs-up** gesture to reopen the menu.
 
@@ -108,9 +108,9 @@ In any control mode, perform the **thumbs-up** gesture to reopen the menu.
 ### Processing Pipeline
 
 ```text
-Camera → Palm detection (hand_det) → Palm keypoints (handkp_det, 21 points)
-      → Gesture parsing (open/close + vertical thumb) → Intent recognition (PASS/SEEN/LOCK)
-      → State machine (menu/device/zone) → Multi-person safety check → PWM brightness output
+摄像头 → 手掌检测(hand_det) → 手掌关键点(handkp_det, 21点)
+      → 手势解析(张合度 + 竖大拇指) → 意图识别(PASS/SEEN/LOCK)
+      → 状态机(菜单/设备/分区) → 多人安全检查 → PWM 亮度输出
 ```
 
 ### Intent Recognition
@@ -118,7 +118,7 @@ Camera → Palm detection (hand_det) → Palm keypoints (handkp_det, 21 points)
 This is the most noteworthy design in this example. The system tracks each hand across frames and computes movement speed; only hands that "slow down long enough" gain control:
 
 | State | Color | Meaning |
-|------|------|------|
+| --- | --- | --- |
 | **PASS** | Gray | Moving fast — a passing hand, globally ignored |
 | **SEEN** | Amber | Slowing down, intent accumulating |
 | **LOCK** | Green | Confirmed as intentional, control permitted |
@@ -136,7 +136,7 @@ The bottom of the screen displays FPS and frame time, CPU load, inference latenc
 ## Code Structure
 
 | File | Responsibility |
-|------|------|
+| --- | --- |
 | `main.py` | Entry: capture → detect → gesture → state machine main loop |
 | `config.py` | All adjustable parameters |
 | `camera.py` | sensor and display initialization |
@@ -165,14 +165,14 @@ HAND_KP_KMODEL  = "/sdcard/examples/kmodel/handkp_det.kmodel"
 
 ```{admonition} Note
 :class: warning
-This example does **NOT** use the `display_mode="auto"` convention common in other AI examples. The reason is that `camera.py` returns `config.DISPLAY_SIZE` directly as the actual display resolution to the UI layout after `pl.create()`, **without calling `pl.get_display_size()`**. The radial menu, three-zone boundaries, and bottom performance panel are all computed based on this value.
+This is an example.**Nothing.** Using the `display_mode="auto"` protocol common to other AI routines, because `camera.py` returns `config.DISPLAY_SIZE` directly to UI as a practical display resolution after `pl.create()`,**No call `pl.get_display_size()`**. The path menu, the three-sector boundary and the bottom performance panel are calculated on this value.
 
 Therefore, when changing the screen, you cannot only modify `DISPLAY_MODE`; you must **also** change `DISPLAY_SIZE` to the actual resolution of that screen, otherwise UI elements will be misaligned. For example, switching to HDMI:
 
     DISPLAY_MODE = "hdmi"
     DISPLAY_SIZE = [1920, 1080]
 
-For the meaning of `display_mode="auto"` and how other examples handle it, see [PipeLine Module API Manual](../../api/aidemo/pipeline_module_api_manual.md#init).
+`display_mode="auto"` See the meaning of this and other routines. [PipeLine Module API Manual](../../api/aidemo/pipeline_module_api_manual.md#pipeline-constructor)。
 ```
 
 **LED Hardware**
@@ -186,9 +186,9 @@ PWM_FREQ = 1000
 **Gesture-to-Brightness Mapping**
 
 ```python
-CURL_CLOSED = 1.10              # Palm extension value mapped to 0% brightness
-CURL_OPEN   = 1.95              # Palm extension value mapped to 100% brightness
-SMOOTH      = 0.40              # 0~1, how fast brightness follows gesture
+CURL_CLOSED = 1.10              # palm extension value mapped to 0% brightness
+CURL_OPEN   = 1.95              # palm extension value mapped to 100% brightness
+SMOOTH      = 0.40              # 0~1, how quickly brightness follows the gesture
 ```
 
 `CURL_CLOSED` / `CURL_OPEN` are used to calibrate according to your hand shape and distance from the camera. A smaller `SMOOTH` makes the transition slower and softer; a larger value makes it more responsive.
@@ -197,15 +197,15 @@ SMOOTH      = 0.40              # 0~1, how fast brightness follows gesture
 
 ```python
 INTENT_ENABLED = True
-INTENT_TIME_MS = 400            # How many milliseconds the hand must remain "intentional" before LOCK
-INTENT_SLOW    = 0.35           # Speed below this value is considered intentional
-INTENT_FAST    = 1.00           # Speed above this value is considered passing by
+INTENT_TIME_MS = 400            # how many milliseconds the hand must remain "intentional" before LOCK
+INTENT_SLOW    = 0.35           # speeds below this value are considered intentional
+INTENT_FAST    = 1.00           # speeds above this value are considered passing by
 ```
 
 **Common Parameters Overview**
 
 | Parameter | Default | Function |
-|------|--------|------|
+| --- | --- | --- |
 | `CURL_CLOSED` / `CURL_OPEN` | `1.10` / `1.95` | Mapping of palm extension range to 0~100% |
 | `SMOOTH` | `0.40` | How fast brightness follows gesture |
 | `ENGAGE_FRAMES` | `3` | How many consecutive frames a zone must have only 1 hand before relinquishing control |
@@ -217,11 +217,11 @@ INTENT_FAST    = 1.00           # Speed above this value is considered passing b
 | `DET_INTERVAL` | `3` | Run full palm detection every N frames |
 | `PWM_FREQ` | `1000` | LED PWM frequency, in Hz |
 
-```{admonition} Tip
+```{admonition} Message
 `DET_INTERVAL` is the main trade-off point between frame rate and response speed. The detection model (512×512) is much more expensive than the keypoint model. Skipping frames for detection and only running keypoints on intermediate frames can significantly improve frame rate; however, there will be a delay in the first response when a hand quickly enters the frame.
 ```
 
 ```{admonition} Note
 :class: warning
-The example defaults `DISPLAY_MODE = "lcd"`, `DISPLAY_SIZE = [800, 480]`. When using HDMI or other specifications of screens, these two items need to be modified accordingly. For values, refer to [PipeLine Module API Manual](../../api/aidemo/pipeline_module_api_manual.md#init).
+Example Default `DISPLAY_MODE = "lcd"`, `DISPLAY_SIZE = [800, 480]`. Both items need to be modified accordingly when using a screen of HDMI or other specifications, for reference [PipeLine Module API Manual](../../api/aidemo/pipeline_module_api_manual.md#pipeline-constructor)。
 ```

@@ -1,4 +1,4 @@
-# 识别二维码例程讲解
+# 二维码识别示例
 
 ## 概述
 
@@ -99,5 +99,5 @@ finally:
 ```
 
 ```{admonition} 提示
-具体接口定义请参考 [find_qrcodes](../../api/openmv/image.md#find-qrcodes)。
+具体接口定义请参考 [find_qrcodes](../../api/openmv/image.md#find_qrcodes)。
 ```

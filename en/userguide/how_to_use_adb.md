@@ -1,4 +1,4 @@
-# K230 ADB Usage Guide
+# ADB User Guide
 
 ## ADB Function Description
 
@@ -15,11 +15,11 @@ K230 supports Android Debug Bridge (ADB) functionality, providing capabilities f
 ```bash
 make rtsmart-menuconfig
 
-# Find the corresponding configuration item
+# 找到对应的配置项
 Components Configuration > Enable CherryUSB > Enable CherryUSB Device
 
-# Select to enable the feature
-Select CDC + ADB or ADB
+# 选择打开功能
+选择 CDC + ADB 或者 ADB
 ```
 
 ![ENABL ADB](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/a4f124f2eb4b.png)
@@ -41,18 +41,18 @@ Select CDC + ADB or ADB
 
 1. Verify the installation:
 
-```cmd
+```console
    adb version
 ```
 
 #### Linux Environment
 
 ```bash
-# Ubuntu/Debian system
+# Ubuntu/Debian系统
 sudo apt update
 sudo apt install android-tools-adb
 
-# Or download platform-tools
+# 或者下载platform-tools
 wget https://dl.google.com/android/repository/platform-tools-latest-linux.zip
 unzip platform-tools-latest-linux.zip
 export PATH=$PATH:$(pwd)/platform-tools
@@ -64,7 +64,7 @@ export PATH=$PATH:$(pwd)/platform-tools
 
 After connecting the device, execute the following command on the PC to verify the connection:
 
-```cmd
+```console
 # View the list of connected devices
 adb devices
 
@@ -77,7 +77,7 @@ adb devices
 
 #### Entering the Interactive Shell
 
-```cmd
+```console
 adb shell
 ```
 
@@ -85,13 +85,13 @@ adb shell
 
 ##### Basic Syntax
 
-```cmd
+```console
 adb shell <command>
 ```
 
 ##### Usage Examples
 
-```cmd
+```console
 # View memory usage
 adb shell free
 ```
@@ -102,20 +102,20 @@ adb shell free
 
 ##### Basic Syntax
 
-```cmd
+```console
 adb push <local_file_path> <remote_file_path>
 ```
 
 ##### Usage Examples
 
-```cmd
-# 上传单个文件
+```console
+# Upload a single file
 adb push C:\Users\user\test.txt /tmp/test.txt
 
-# 上传文件并重命名
+# Upload a file and rename it
 adb push ./local_config.json /tmp/config.json
 
-# 上传到特定目录
+# Upload to a specific directory
 adb push ./app.bin /tmp
 ```
 
@@ -123,20 +123,20 @@ adb push ./app.bin /tmp
 
 ##### Basic Syntax
 
-```cmd
+```console
 adb pull <remote_file_path> [local_file_path]
 ```
 
 ##### Usage Examples
 
-```cmd
-# 下载单个文件
+```console
+# Download a single file
 adb pull /tmp/syslog ./logs/
 
-# 下载并重命名
+# Download and rename
 adb pull /tmp/debug.log ./debug_backup.log
 
-# 下载到当前目录
+# Download to the current directory
 adb pull /home/user/config.json ./
 ```
 

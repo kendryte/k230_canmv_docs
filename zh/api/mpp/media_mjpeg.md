@@ -1,4 +1,4 @@
-# `MJPEGEncoder` 模块 API 手册
+# MJPEG 编码（media.mjpeg）API 参考
 
 ## 概述
 
@@ -45,41 +45,53 @@ finally:
 
 ## API 参考
 
-### `MJPEGEncoder()`
+### MJPEGEncoder
+
+**描述**
 
 创建一个 MJPEG 编码器对象。构造时不立即占用 VENC 通道，硬件资源在第一次编码时按需创建。
+
+**语法**
 
 ```python
 encoder = MJPEGEncoder(quality=90)
 ```
 
-| 参数 | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `quality` | `int` | `90` | JPEG 编码质量，取值范围为 1～99；值越大，画质和输出数据量通常越高 |
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| `quality` | 类型：`int`；默认值：`90`；JPEG 编码质量，取值范围为 1～99；值越大，画质和输出数据量通常越高 |
 
 当 `quality` 超出有效范围时抛出 `ValueError`。
 
-### `MJPEGEncoder.encode()`
+### MJPEGEncoder.encode
+
+**描述**
 
 将一帧图像编码为完整的 JPEG 文件数据。
+
+**语法**
 
 ```python
 jpeg = encoder.encode(input, timeout_ms=1000)
 ```
 
-| 参数 | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `input` | `image.Image`、`py_video_frame` 或 `py_video_frame_info` | 无 | 待编码的图像或视频帧 |
-| `timeout_ms` | `int` | `1000` | VENC 发送帧和获取码流的超时时间，单位为毫秒；`-1` 表示阻塞等待 |
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| `input` | 类型：`image.Image`、`py_video_frame` 或 `py_video_frame_info`；默认值：无；待编码的图像或视频帧 |
+| `timeout_ms` | 类型：`int`；默认值：`1000`；VENC 发送帧和获取码流的超时时间，单位为毫秒；`-1` 表示阻塞等待 |
 
 **返回值**
 
 返回 `bytes` 对象，内容为单张完整 JPEG 图像，可直接写入 `.jpg` 文件、通过 socket 发送或嵌入 HTTP MJPEG multipart 数据流。
 
-#### 支持的 `image.Image` 格式
+#### 支持的 image.Image 格式
 
 | 图像格式 | 编码前处理 |
-|---|---|
+| --- | --- |
 | `BINARY`、`GRAYSCALE`、`RGB565` | 转换为 RGB888 平面格式 |
 | `RGB888`、`BGR888`、`RGBP888`、`BGRP888` | 转换或整理为 RGB888 平面格式 |
 | `ARGB8888`、`ABGR8888`、`RGBA8888`、`BGRA8888` | 按 VENC 支持的 32 位像素顺序整理 |
@@ -130,30 +142,38 @@ frame = sensor.snapshot(dump_frame=True)
 
 编码必须在该帧被 Sensor 回收前完成。通常应在获取下一帧之前立即调用 `encoder.encode(frame)`。
 
-### `MJPEGEncoder.close()`
+### MJPEGEncoder.close
+
+**描述**
 
 停止并销毁 VENC 通道，同时释放编码器创建的 VB 缓冲池。
+
+该方法可以重复调用。关闭后不能再次使用该对象执行编码。
+
+**语法**
 
 ```python
 encoder.close()
 ```
 
-该方法可以重复调用。关闭后不能再次使用该对象执行编码。
+### MJPEGEncoder.is_closed
 
-### `MJPEGEncoder.is_closed()`
+**描述**
 
 返回编码器是否已经关闭。
+
+返回类型为 `bool`。
+
+**语法**
 
 ```python
 closed = encoder.is_closed()
 ```
 
-返回类型为 `bool`。
-
 ## 只读属性
 
 | 属性 | 类型 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | `quality` | `int` | 构造编码器时设置的 JPEG 质量 |
 | `width` | `int` | 当前 VENC 通道的图像宽度；首次编码前为 0 |
 | `height` | `int` | 当前 VENC 通道的图像高度；首次编码前为 0 |
@@ -170,7 +190,7 @@ closed = encoder.is_closed()
 ## 异常
 
 | 异常 | 常见原因 |
-|---|---|
+| --- | --- |
 | `ValueError` | 质量或超时参数无效、输入格式不支持、图像尺寸无效、视频帧不是 VB 缓冲区或平面地址未对齐 |
 | `MemoryError` | 无法为 JPEG 返回数据分配内存 |
 | `RuntimeError` | VENC 通道、VB 缓冲池、发送帧或获取码流失败 |

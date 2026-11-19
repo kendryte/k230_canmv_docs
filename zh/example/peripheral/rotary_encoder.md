@@ -1,4 +1,4 @@
-# Rotary Encoder 使用教程
+# 旋转编码器示例
 
 ## 什么是 Rotary Encoder？
 
@@ -25,7 +25,7 @@ K230 支持连接增量式旋转编码器，通过 GPIO 引脚读取编码器的
 - 重置编码器计数
 - 释放编码器资源
 
-### 1. 导入模块并初始化编码器
+### 导入模块并初始化编码器
 
 ```python
 from machine import ENCODER
@@ -39,7 +39,7 @@ encoder = ENCODER(id=0, pin_clk=42, pin_dt=43, pin_sw=5)
 - `pin_dt`：数据信号引脚（必需）
 - `pin_sw`：按键信号引脚（可选，不使用时可设为 -1）
 
-### 2. 读取编码器数据
+### 读取编码器数据
 
 ```python
 # 阻塞读取，等待编码器事件
@@ -65,14 +65,14 @@ if data is None:
 - `button_state`：按键状态（0 释放 / 1 按下）
 - `timestamp`：事件时间戳
 
-### 3. 重置编码器计数
+### 重置编码器计数
 
 ```python
 # 重置编码器的总计数值为 0
 encoder.reset()
 ```
 
-### 4. 释放编码器资源
+### 释放编码器资源
 
 ```python
 # 释放编码器资源
@@ -86,7 +86,7 @@ encoder.__del__()
 ENCODER 类提供了以下方向常量：
 
 | 常量 | 值 | 说明 |
-|------|----|----|
+| --- | --- | --- |
 | DIR_NONE | 0 | 无旋转 |
 | DIR_CW | 1 | 顺时针旋转 |
 | DIR_CCW | 2 | 逆时针旋转 |
@@ -118,17 +118,17 @@ print("旋转选择菜单项，按下确认")
 while True:
     # 读取编码器事件，100ms 超时
     data = encoder.read(100)
-    
+
     if data:
         # 根据旋转方向更新菜单索引
         if data.direction == ENCODER.DIR_CW:
             current_index = (current_index + 1) % len(menu_items)
         elif data.direction == ENCODER.DIR_CCW:
             current_index = (current_index - 1) % len(menu_items)
-        
+
         # 显示当前选中项
         print(f"当前选择: {menu_items[current_index]}")
-        
+
         # 检测按键
         if data.button_state == 1:
             print(f"确认选择: {menu_items[current_index]}")
@@ -156,7 +156,7 @@ del encoder
 
 - 旋转编码器默认关闭，如需要打开的话，需要执行`make menuconfig`，打开如下对应的编译选项：
 
-``` c
+```c
 > RT-Smart Configuration > RT-Thread Smart System Features
         [*] Enable Rotary Encoder Support
 ```

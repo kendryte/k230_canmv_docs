@@ -1,4 +1,4 @@
-# K230 ADB使用指南
+# ADB 使用指南
 
 ## ADB功能说明
 
@@ -41,7 +41,7 @@ Components Configuration > Enable CherryUSB > Enable CherryUSB Device
 
 1. 验证安装：
 
-```cmd
+```console
    adb version
 ```
 
@@ -64,7 +64,7 @@ export PATH=$PATH:$(pwd)/platform-tools
 
 连接设备后，在PC端执行以下命令验证连接：
 
-```cmd
+```console
 # 查看连接的设备列表
 adb devices
 
@@ -77,7 +77,7 @@ adb devices
 
 #### 进入交互式shell
 
-```cmd
+```console
 adb shell
 ```
 
@@ -85,13 +85,13 @@ adb shell
 
 ##### 基本语法
 
-```cmd
+```console
 adb shell <command>
 ```
 
 ##### 使用示例
 
-```cmd
+```console
 # 查看内存使用情况
 adb shell free
 ```
@@ -102,13 +102,13 @@ adb shell free
 
 ##### 基本语法
 
-```cmd
+```console
 adb push <local_file_path> <remote_file_path>
 ```
 
 ##### 使用示例
 
-```cmd
+```console
 # 上传单个文件
 adb push C:\Users\user\test.txt /tmp/test.txt
 
@@ -123,13 +123,13 @@ adb push ./app.bin /tmp
 
 ##### 基本语法
 
-```cmd
+```console
 adb pull <remote_file_path> [local_file_path]
 ```
 
 ##### 使用示例
 
-```cmd
+```console
 # 下载单个文件
 adb pull /tmp/syslog ./logs/
 

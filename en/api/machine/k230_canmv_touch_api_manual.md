@@ -1,10 +1,10 @@
-# `TOUCH` Module API Manual
+# Touch Input (machine.TOUCH) API Reference
 
 ## Overview
 
 The touch module is based on RTT's touch framework, supporting single-point and multi-point capacitive touch screens as well as resistive touch screens.
 
-## API Introduction
+## API Reference
 
 The TOUCH class is located under the `machine` module.
 
@@ -15,7 +15,7 @@ from machine import TOUCH
 
 # Instantiate TOUCH device 0 (system default touch)
 tp = TOUCH(0)
-# Get TOUCH data (returns a tuple, each element is a TOUCH_INFO object)
+# Retrieve TOUCH data (returns a tuple, with each element being a TOUCH_INFO object)
 p = tp.read()
 print(p)
 # Print touch point coordinates
@@ -26,54 +26,66 @@ print(p)
 
 ### Constructor
 
+**Syntax**
+
 ```python
 # System default touch
 touch = TOUCH(dev)
 
-# Custom touch device (dev != 0, requires specifying i2c, resolution, etc.)
+# Custom touch device (dev != 0, need to specify i2c, resolution, etc.)
 touch = TOUCH(dev, i2c=my_i2c, range_x=800, range_y=480, rotate=TOUCH.ROTATE_0)
 ```
 
 **Parameters**
 
-- `dev`: Touch device number, 0 is the system default, non-zero is a custom device.
+- `dev`: Touch device number 0 is system default and non-0 is custom equipment.
 - `rotate`: Coordinate rotation, see [Constants](#constants), default -1 (use device default).
 - `range_x`, `range_y`: Only valid for custom devices, specifies touch screen resolution.
 - `i2c`: Only valid for custom devices, I2C bus object, required.
 - `rst`, `int`: Only valid for custom devices, reset/interrupt pin objects, optional.
 - Other parameters (such as type, slave_addr) are deprecated.
 
-### `read` Method
+### read
+
+**Description**
+
+Get touch data.
+
+**Syntax**
 
 ```python
 TOUCH.read([count])
 ```
 
-Get touch data.
-
 **Parameters**
 
-- `count`: Maximum number of touch points to read, range [1, maximum supported number], default 1.
+| Parameter | Description |
+| --- | --- |
+| `count` | Maximum number of touch points read, range [1, maximum support], default 1 |
 
 **Return Value**
 
-Returns touch point data, type is tuple `(<TOUCH_INFO object>, ...)`, each element is a `TOUCH_INFO` instance.
+Returns touch-point data as a tuple of `TOUCH_INFO` instances.
 
-### `deinit` Method
+### deinit
+
+**Description**
+
+Release TOUCH resources.
+
+**Syntax**
 
 ```python
 TOUCH.deinit()
 ```
 
-Release TOUCH resources.
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
 ## TOUCH_INFO Class
 

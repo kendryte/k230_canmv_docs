@@ -1,4 +1,4 @@
-# 公共网络管理例程讲解
+# 网络管理示例
 
 ## 例程位置
 
@@ -37,7 +37,7 @@ NETWORK_TIMEOUT = 20
 
 ## 代码流程
 
-### 1. 创建管理器
+### 创建管理器
 
 ```python
 manager = NetworkManager(
@@ -53,7 +53,7 @@ manager = NetworkManager(
 构造函数只保存配置，不会立即连接。`show=False` 表示连接过程中不重复打印信息，
 例程稍后显式调用 `show_devices()` 和 `show_info()`。
 
-### 2. 查看动态注册的设备
+### 查看动态注册的设备
 
 ```python
 manager.show_devices()
@@ -62,7 +62,7 @@ manager.show_devices()
 该调用打印 `network.get_dev_list()` 返回的完整设备列表，以及当前默认设备。设备
 名称由驱动动态分配，应用不应根据硬件类型假设名称固定不变。
 
-### 3. 连接并等待 IP
+### 连接并等待 IP
 
 ```python
 netif, ip = manager.connect()
@@ -78,7 +78,7 @@ netif, ip = manager.connect()
 LAN 和 Wi-Fi STA 连接成功后，管理器会把接口设置为首选默认上行。接口失效时，
 系统仍可自动切换到其他已就绪的上行接口。
 
-### 4. 查看结果
+### 查看结果
 
 ```python
 manager.show_info()

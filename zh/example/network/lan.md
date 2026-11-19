@@ -1,4 +1,4 @@
-# 使用有线网例程讲解
+# 有线网络示例
 
 ## 例程位置
 
@@ -13,7 +13,7 @@
 
 ## 代码流程
 
-### 1. 导入公共网络函数
+### 导入公共网络函数
 
 ```python
 from libs.Network import configure_ip, connect_network, network_device_name
@@ -23,7 +23,7 @@ from libs.Network import configure_ip, connect_network, network_device_name
 - `configure_ip()`：应用静态地址或 DHCP，并等待地址生效；
 - `network_device_name()`：读取当前 LAN 对应的实际 netdev 名称。
 
-### 2. 使用 DHCP 连接 LAN
+### 使用 DHCP 连接 LAN
 
 ```python
 a, ip = connect_network("lan")
@@ -38,7 +38,7 @@ RT-Smart 上用于查询接口是否可用，不用于关闭设备。`ifconfig()
 (IP 地址, 子网掩码, 默认网关, DNS 服务器)
 ```
 
-### 3. 临时切换为静态地址
+### 临时切换为静态地址
 
 ```python
 configure_ip(a, (
@@ -53,7 +53,7 @@ print(a.ifconfig())
 四个值必须与实际网络匹配。示例地址只用于演示；若网段或网关不匹配，切换后
 网络通信会中断。
 
-### 4. 恢复 DHCP
+### 恢复 DHCP
 
 ```python
 ip = configure_ip(a, "dhcp")
@@ -64,7 +64,7 @@ print("LAN address:", ip)
 `configure_ip()` 不只发起 DHCP，还会等待非零 IP，因此后续 Socket 代码无需
 自行轮询 `ifconfig()`。
 
-### 5. 查询 MAC 地址
+### 查询 MAC 地址
 
 ```python
 print(a.config("mac"))

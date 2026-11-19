@@ -1,4 +1,4 @@
-# NimBLE Bluetooth Low Energy
+# NimBLE Bluetooth Low Energy User Guide
 
 ## Architecture and Support Scope
 

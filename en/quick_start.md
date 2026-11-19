@@ -1,6 +1,6 @@
-# CanMV-K230 Quick Start Guide
+# Quick Start Guide
 
-## CanMV-K230 Introduction
+## CanMV K230 Introduction
 
 The CanMV-K230 development board is based on the latest generation AIoT SoC K230 series chip from Canaan Technology's Kendryte ® series AIoT chips. This chip adopts a brand new multi-heterogeneous unit accelerated computing architecture, integrating 2 RISC-V high-efficiency computing cores, with a built-in next-generation KPU (Knowledge Process Unit) intelligent computing unit, providing multi-precision AI computing power, and widely supporting common AI computing frameworks, with the utilization rate of some typical networks exceeding 70%.
 
@@ -12,10 +12,10 @@ This chip also supports rich peripheral interfaces and integrates multiple dedic
 
 ### Get the Development Board
 
-| Development Board  | Photo                                                  | Introduction                                            |
-|--------------------|--------------------------------------------------------|---------------------------------------------------------|
-| [CanMV-K230](./userguide/boards/canmv_k230.md)   | ![CanMV-K230](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/CanMV-K230_front.png) | Based on K230, with external 512MB LPDDR, larger memory |
-| [BPI-K230D-ZERO](./userguide/boards/canmv_k230d.md) | ![Bpi-K230D-Zero](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/BPI_K230D_Zero.png)| Based on K230D, with built-in 128MB LPDDR4, compact board size |
+| Development Board | Photo | Introduction |
+| --- | --- | --- |
+| [CanMV-K230](./userguide/boards/canmv_k230.md) | ![CanMV-K230](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/CanMV-K230_front.png) | Based on K230, with external 512MB LPDDR, larger memory |
+| [BPI-K230D-ZERO](./userguide/boards/canmv_k230d.md) | ![Bpi-K230D-Zero](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/BPI_K230D_Zero.png) | Based on K230D, with built-in 128MB LPDDR4, compact board size |
 
 ### Flash Firmware
 
@@ -26,7 +26,7 @@ please refer to [Firmware Download Guide](./userguide/how_to_burn_firmware.md#ho
 
 CanMV-K230 recommends using the CanMV Visual Studio Code extension for development. Users can connect to the development board, run code, view running results, preview images, and manage device files in Visual Studio Code. For detailed usage, please refer to [CanMV Extension Instructions](./userguide/how_to_use_ide.md#introduction)
 
-### Run Demo
+### Run the Examples
 
 The CanMV-K230 firmware comes with a large number of pre-installed Demo programs, allowing users to experience them without downloading from the network. You can run examples in the `Examples` view of the CanMV extension, or open the Python example files in the virtual USB drive in Visual Studio Code and run them.
 

@@ -1,6 +1,6 @@
-# CanMV-K230 快速入门指南
+# 快速入门指南
 
-## CanMV-K230 介绍
+## CanMV K230 介绍
 
 CanMV-K230 开发板基于嘉楠科技 Kendryte ® 系列 AIoT 芯片中的最新一代 AIoT SoC K230 系列芯片。该芯片采用全新的多异构单元加速计算架构，集成了 2 个 RISC-V 高能效计算核心，内置新一代 KPU（ Knowledge Process Unit）智能计算单元，具备多精度 AI 算力，广泛支持通用的 AI 计算框架，部分典型网络的利用率超过了 70%。
 
@@ -12,10 +12,10 @@ CanMV-K230 开发板基于嘉楠科技 Kendryte ® 系列 AIoT 芯片中的最�
 
 ### 获取开发板
 
-| 开发板          | 照片                                                   | 简介                                   |
-|-----------------|--------------------------------------------------------|----------------------------------------|
-| [CanMV-K230](./userguide/boards/canmv_k230.md)   | ![CanMV-K230](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/CanMV-K230_front.png) | 基于 K230，外置 512MB LPDDR，内存更大   |
-| [BPI-K230D-ZERO](./userguide/boards/canmv_k230d.md) | ![Bpi-K230D-Zero](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/BPI_K230D_Zero.png)| 基于 K230D，芯片内置 128MB LPDDR4，开发板尺寸小巧 |
+| 开发板 | 照片 | 简介 |
+| --- | --- | --- |
+| [CanMV-K230](./userguide/boards/canmv_k230.md) | ![CanMV-K230](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/CanMV-K230_front.png) | 基于 K230，外置 512MB LPDDR，内存更大 |
+| [BPI-K230D-ZERO](./userguide/boards/canmv_k230d.md) | ![Bpi-K230D-Zero](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/images/BPI_K230D_Zero.png) | 基于 K230D，芯片内置 128MB LPDDR4，开发板尺寸小巧 |
 
 ### 烧录固件
 
@@ -26,7 +26,7 @@ CanMV-K230 开发板基于嘉楠科技 Kendryte ® 系列 AIoT 芯片中的最�
 
 CanMV-K230 推荐使用 CanMV Visual Studio Code 扩展进行开发。用户可在 Visual Studio Code 中连接开发板、运行代码、查看运行结果、预览图像并管理设备文件。详细使用方法请参考 [CanMV 扩展使用说明](./userguide/how_to_use_ide.md#introduction)
 
-### 运行 Demo
+### 运行示例
 
 CanMV-K230 固件中预置了大量 Demo 程序，用户无需从网络下载即可体验。可以在 CanMV 扩展的 `Examples` 视图中运行示例，也可以在 Visual Studio Code 中打开虚拟 U 盘中的 Python 示例文件并运行。
 

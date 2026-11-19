@@ -1,4 +1,4 @@
-# `LVGL` User Manual
+# Graphical Interface (LVGL) User Guide
 
 This manual aims to provide users with guidance on using LVGL (Light and Versatile Graphics Library), especially its application in the MicroPython environment.
 

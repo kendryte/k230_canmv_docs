@@ -1,4 +1,4 @@
-# K230 触摸屏（TOUCH）使用教程
+# 触摸输入（TOUCH）示例
 
 ## 概述
 
@@ -52,7 +52,7 @@ print(p)
 
 ## 示例详解
 
-### 1. 实例化设备
+### 实例化设备
 
 ```python
 # 系统默认触摸
@@ -62,7 +62,7 @@ tp = TOUCH(0)
 # tp = TOUCH(1, i2c=my_i2c, range_x=800, range_y=480)
 ```
 
-### 2. 读取触摸数据
+### 读取触摸数据
 
 ```python
 p = tp.read()
@@ -76,7 +76,7 @@ print(p)
 - `event`: 触摸事件（如 EVENT_DOWN、EVENT_MOVE、EVENT_UP）
 - `track_id`, `width`, `timestamp` 等
 
-### 3. 示例输出参考
+### 示例输出参考
 
 ```text
 (<TOUCH_INFO x=120 y=65 event=0 ...>,)

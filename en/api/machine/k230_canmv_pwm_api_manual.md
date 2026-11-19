@@ -1,10 +1,10 @@
-# `PWM` Module API Manual
+# Pulse-Width Modulation (machine.PWM) API Reference
 
 ## Overview
 
 The K230 contains two PWM hardware modules internally, each with three output channels. The output frequency of each module is adjustable, but the three channels share the same clock, while the duty cycle can be adjusted independently. Therefore, channels 0, 1, and 2 have the same output frequency, and channels 3, 4, and 5 also have the same output frequency. For the I/O configuration of channel output, please refer to the IOMUX module.
 
-## API Introduction
+## API Reference
 
 The PWM class is located in the `machine` module.
 
@@ -74,6 +74,8 @@ print("[DONE] PWM test completed")
 
 ### Constructor
 
+**Syntax**
+
 ```python
 pwm = PWM(pin, freq = -1, duty = -1, duty_u16 = -1, duty_ns = -1)
 ```
@@ -88,7 +90,9 @@ pwm = PWM(pin, freq = -1, duty = -1, duty_u16 = -1, duty_ns = -1)
 
 > Only one of `duty`, `duty_ns`, and `duty_u16` can be set.
 
-### `init` Method
+### init
+
+**Syntax**
 
 ```python
 PWM.init(freq = -1, duty = -1, duty_u16 = -1, duty_ns = -1)
@@ -98,49 +102,65 @@ PWM.init(freq = -1, duty = -1, duty_u16 = -1, duty_ns = -1)
 
 Refer to [Constructor](#pwm-constructor)
 
-### `deinit` Method
+### deinit
+
+**Description**
+
+Release the resources of the PWM channel.
+
+**Syntax**
 
 ```python
 PWM.deinit()
 ```
 
-Release the resources of the PWM channel.
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
-### `freq` Method
+### freq
+
+**Description**
+
+Get or set the output frequency of the PWM channel.
+
+**Syntax**
 
 ```python
 PWM.freq([freq])
 ```
 
-Get or set the output frequency of the PWM channel.
-
 **Parameters**
 
-- `freq`: PWM channel output frequency, optional parameter. If no parameter is passed in, the current frequency is returned.
+| Parameter | Description |
+| --- | --- |
+| `freq` | PWM channel output frequency, optional parameter. If no parameters are entered, return the current frequency |
 
 **Return Value**
 
 Returns the output frequency of the current PWM channel or empty.
 
-### `duty` Method
+### duty
+
+**Description**
+
+Get or set the output duty cycle of the PWM channel.
+
+**Syntax**
 
 ```python
 PWM.duty([duty])
 ```
 
-Get or set the output duty cycle of the PWM channel.
-
 **Parameters**
 
-- `duty`: PWM channel output duty cycle, optional parameter. If no parameter is passed in, the current duty cycle is returned.
+| Parameter | Description |
+| --- | --- |
+| `duty` | PWM channel output duty cycle, optional argument. If no parameters are entered, return the current duty cycle |
 
 **Return Value**
 
@@ -148,19 +168,25 @@ Returns the output duty cycle of the current PWM channel or empty.
 
 **Return Value**
 
-None
+None.
 
-### `duty_u16` Method
+### duty_u16
+
+**Description**
+
+Get or set the output duty cycle of the PWM channel.
+
+**Syntax**
 
 ```python
 PWM.duty_u16([duty_u16])
 ```
 
-Get or set the output duty cycle of the PWM channel.
-
 **Parameters**
 
-- `duty_u16`: PWM channel output duty cycle, optional parameter. If no parameter is passed in, the current duty cycle is returned.
+| Parameter Name | Description |
+| --- | --- |
+| `duty_u16` | PWM channel output duty cycle, optional argument. If no parameters are entered, return the current duty cycle |
 
 **Return Value**
 
@@ -168,19 +194,25 @@ Returns the output duty cycle of the current PWM channel or empty.
 
 **Return Value**
 
-None
+None.
 
-### `duty_ns` Method
+### duty_ns
+
+**Description**
+
+Get or set the output duty cycle of the PWM channel.
+
+**Syntax**
 
 ```python
 PWM.duty_ns([duty_ns])
 ```
 
-Get or set the output duty cycle of the PWM channel.
-
 **Parameters**
 
-- `duty_ns`: PWM channel output duty cycle, optional parameter. If no parameter is passed in, the current duty cycle is returned.
+| Parameter | Description |
+| --- | --- |
+| `duty_ns` | PWM channel output duty cycle, optional argument. If no parameters are entered, return the current duty cycle |
 
 **Return Value**
 
@@ -188,14 +220,14 @@ Returns the output duty cycle of the current PWM channel or empty.
 
 **Return Value**
 
-None
+None.
 
 <a id="pwm-pinmux"></a>
 
 ## PWM Pin Multiplexing
 
 | PWM | Alternative Pins |
-|-----|---------------------|
+| --- | --- |
 | PWM0 | GPIO42, GPIO54, GPIO60 |
 | PWM1 | GPIO43, GPIO55, GPIO61 |
 | PWM2 | GPIO7, GPIO46, GPIO56 |

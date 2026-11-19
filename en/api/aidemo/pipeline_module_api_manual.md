@@ -1,12 +1,14 @@
-# `Pipeline` Module API Manual
+# AI Collection and Display Pipeline (PipeLine) API Reference
 
 ## Overview
 
 This manual is intended to guide developers in building a complete Media pipeline when developing AI Demos with MicroPython, implementing the functionality of capturing images from a Camera and displaying AI inference results. This module encapsulates the default configuration of a single-camera dual-channel setup: one channel sends the Camera image directly to the Display module for display; the other channel uses the `get_frame` interface to obtain a frame of image for use by the AI program.
 
-## API Introduction
+## API Reference
 
-### init
+<a id="pipeline-constructor"></a>
+
+### Constructor
 
 **Description**
 
@@ -22,19 +24,19 @@ pl=PipeLine(rgb888p_size=[1920,1080],display_mode='hdmi',display_size=None,osd_l
 
 **Parameters**
 
-| Parameter | Description | Input / Output | Notes |
-|----------|-------------------------------|-----------|------|
-| rgb888p_size | Input image resolution for the AI program, list type, including width and height, e.g. [1920,1080] | Input | Default [224,224], depends on the AI program |
-| display_mode | Display mode, str type, see the table below for values | Input | Default `hdmi`. Recommended to use `auto`, automatically selected based on the development board model |
-| display_size | Display resolution, list type, including width and height, e.g. [1920,1080]; if None, depends on the display screen; otherwise, set according to input | Input | Default None, determined by the display screen |
-| osd_layer_num| Number of osd display layers, the number of layers the user program overlays on the original image | Input | Default is 1 |
-| debug_mode   | Debug timing mode, int type, 0 for no timing, 1 for timing | Input | Default is 0 |
+| Parameter | Description |
+| --- | --- |
+| rgb888p_size | AI program input image resolution, type of list, including width, e. g. 1920,1080; default [224,224], determined under AI procedure |
+| display_mode | Display mode, type of str, values taken in the table below; default `hdmi`. Suggested use `auto`, select automatically from the development board model |
+| display_size | Display resolution, list type, including width, such as 1920,1080, if it is Noone, based on the screen; otherwise it is based on input settings; default Noone, based on the screen |
+| osd_layer_num | Osd displays layers, the number of layers that the user program has superimposed on the original painting; default is 1 |
+| debug_mode | Debug timer mode, int type, 0 is no time, 1 is time; default is 0 |
 
 💡 **display_mode values**:
 
 | Value | Corresponding Display Driver | Description |
-|------|--------------|------|
-| `auto` | Determined by the development board model | **Recommended**. Based on `os.uname()[-1]`, look up a table to select the default screen driver for that board, allowing the same code to run across different boards without modification. If the board type is not included, a `ValueError` will be raised; in that case, please specify the driver explicitly |
+| --- | --- | --- |
+| `auto` | Determined by the development board model | **Recommended**. According to the last item of the tuple returned by `os.uname()`, look up the table to select the default screen driver for the development board, enabling cross-board operation without modifying the code. If the board model is not included, a `ValueError` will be raised; in this case, explicitly specify the driver |
 | `hdmi` / `lt9611` | LT9611 | HDMI output, default 1920x1080 |
 | `lcd` / `st7701` | ST7701 | Common MIPI LCD, default 800x480 |
 | `hx8399` | HX8399 | |
@@ -54,7 +56,7 @@ Passing an unrecognized string will not throw an error and will fall back to ST7
 **Return Value**
 
 | Return Value | Description |
-|--------|---------------------------------|
+| --- | --- |
 | PipeLine | PipeLine instance |
 
 ### create
@@ -68,13 +70,13 @@ PipeLine initialization function, initializes Sensor/Display/OSD configuration i
 ```python
 # Default configuration
 pl.create()
-# Users can also create an instance and pass it in
+# Users can also create an instance themselves and pass it in
 from media.sensor import *
 sensor=Sensor()
 pl.create(sensor=sensor)
 ```
 
-```{admonition} Tip
+```{admonition} Message
 :class: note
 It is recommended to use it with `display_mode="auto"`, so that the same script can produce correct output on different development boards:
 
@@ -85,27 +87,25 @@ It is recommended to use it with `display_mode="auto"`, so that the same script 
 
 **Parameters**
 
-| Parameter | Description | Input / Output | Notes |
-|----------|-------------------------------|-----------|------|
-| sensor   | Sensor instance; users can create a sensor instance externally and pass it in | Input | Optional; different development boards have default configurations |
-| sensor_id| Sensor ID; users can configure this parameter to set the camera | Input | Optional; different development boards have default configurations |
-| hmirror  | Horizontal mirror parameter | Input | Optional, default is `None`, depending on the development board default configuration; when set, it is of bool type, set to True or False |
-| vflip    | Vertical flip parameter | Input | Optional, default is `None`, depending on the development board default configuration; when set, it is of bool type, set to True or False |
-| fps      | sensor frame rate parameter | Input | Optional, default 60. Some development boards (`k230d_canmv_bpi_zero`, `k230_canmv_lckfb`, `k230d_canmv_atk_dnk230d`) and the `nt35516` screen will force 30fps, and this parameter will not take effect |
-| to_ide   | Whether to transmit the screen display to the IDE | Input | Enabling this will consume more memory |
-| crop_vertical   | Whether to adapt to vertical screen display | Input | When the sensor outputs a horizontal image but the display is a vertical screen, cropping is used to achieve vertical screen display |
+| Parameter | Description |
+| --- | --- |
+| sensor | Sensor instance; the user can create a sensor instance externally and pass it in; optional, different development boards have default configurations |
+| sensor_id | Sensor ID; the user can configure this parameter to set the camera; optional, different development boards have default configurations |
+| hmirror | Horizontal mirror parameter; optional, defaults to `None`, and uses the default configuration for different development boards; when set, the type is bool, set to True or False |
+| vflip | Vertical flip parameter; optional, defaults to `None`, and uses the default configuration for different development boards; when set, the type is bool, set to True or False |
+| fps | sensor frame rate parameter; optional, defaults to 60. Some development boards (`k230d_canmv_bpi_zero`, `k230_canmv_lckfb`, `k230d_canmv_atk_dnk230d`) and `nt35516` screens force the use of 30fps, so this parameter does not take effect |
+| to_ide | Whether to transfer the screen display to the IDE display; occupies more memory when enabled |
+| crop_vertical | Whether to adapt to portrait display; when the sensor output is a landscape image and the display is portrait, portrait display is achieved through cropping |
 
 **Return Value**
 
-| Return Value | Description |
-|--------|---------------------------------|
-| None     |                                 |
+None.
 
 ```{admonition} Note
 :class: warning
 - **Cannot be called repeatedly**. If PipeLine has already been initialized, calling `create()` again will raise `RuntimeError: PipeLine must be destroyed before create`. If you need to reconfigure, please call [`destroy`](#destroy) first, then `create`.
 - The passed-in `sensor` instance will be taken over by PipeLine and will be stopped along with `destroy()`.
-- After `create()` succeeds, the `display_size` set in the constructor will be **overridden by the actual resolution of the display driver**, so please use [`get_display_size`](#get_display_size) to obtain the display resolution after `create()`, rather than directly using the value passed in during construction.
+- After `create()` has succeeded, the `display_size` set in the construction function will be **Show driver 's actual resolution overlay**, So, please. `create()` We'll use it later. [`get_display_size`](#get_display_size) Gets the display resolution and does not directly follow the values passed on when the construction is made.
 - If any step fails during the initialization process, PipeLine will automatically roll back the requested sensor/display resources before throwing an exception, no manual cleanup is required.
 ```
 
@@ -123,15 +123,13 @@ img=pl.get_frame()
 
 **Parameters**
 
-| Parameter | Description | Input / Output | Notes |
-|----------|-------------------------------|-----------|------|
-| None  |                   |       |   |
+None.
 
 **Return Value**
 
 | Return Value | Description |
-|--------|---------------------------------|
-| img     | Type `ulab.numpy.ndarray`, **3-dimensional CHW** data with shape `[3, height, width]`, where the width and height are determined by the `rgb888p_size` at construction time (width is 16-byte aligned). Note that it is not four-dimensional `[1,3,H,W]` |
+| --- | --- |
+| img | `ulab.numpy.ndarray` type,**CHW 3D** Data, Shape is `[3, height, width]`, where width is determined by `rgb888p_size` at the time of construction (the width has been aligned by 16). Note that `[1,3,H,W]` is not a 4-D |
 
 ```{admonition} Note
 :class: warning
@@ -142,7 +140,7 @@ What is returned is a **reference** to the current frame, not a copy. It must be
 
 **Description**
 
-Overlay the AI result drawn on `pl.osd_img` onto the Display. `pl.osd_img` is a blank image with format `image.ARGB8888` initialized by the `create` interface, used for drawing AI results.
+The AI results that will be drawn on `pl.osd_img` are shown in a stack on Display. `pl.osd_img` is a blank image in the `create` interface format that was initialized in a `image.ARGB8888` format, used to draw the AI results.
 
 **Syntax**
 
@@ -152,15 +150,13 @@ pl.show_image()
 
 **Parameters**
 
-| Parameter | Description | Input / Output | Notes |
-|----------|-------------------------------|-----------|------|
-| flag | Flag bit transparently passed to `Display.show_image()` | Input | Optional, default `None` means not passed |
+| Parameter | Description |
+| --- | --- |
+| flag | Passover to `Display.show_image()` marker; optional, default `None` means no pass |
 
 **Return Value**
 
-| Return Value | Description |
-|--------|---------------------------------|
-| None     |                                 |
+None.
 
 ### get_display_size
 
@@ -176,15 +172,13 @@ display_size=pl.get_display_size()
 
 **Parameters**
 
-| Parameter | Description | Input / Output | Notes |
-|----------|-------------------------------|-----------|------|
-| None  |                   |       |   |
+None.
 
 **Return Value**
 
 | Return Value | Description |
-|--------|---------------------------------|
-| list    | Returns the configured display width and height [display_width,display_height] |
+| --- | --- |
+| list | Returns the configured display width and height [display_width,display_height] |
 
 ### destroy
 
@@ -200,17 +194,13 @@ pl.destroy()
 
 **Parameters**
 
-| Parameter | Description | Input / Output | Notes |
-|----------|-------------------------------|-----------|------|
-| None  |                   |       |   |
+None.
 
 **Return Value**
 
-| Return Value | Description |
-|--------|---------------------------------|
-| None    |                                  |
+None.
 
-## Example Program
+## Usage Example
 
 The following is an example program:
 
@@ -222,21 +212,21 @@ import gc
 import sys,os
 
 if __name__ == "__main__":
-    # 显示模式，推荐"auto"由开发板型号自动选择屏驱动，也可显式指定"hdmi"/"lcd"/"st7701"等
+    # Display mode. It is recommended to use "auto" to automatically select the screen driver based on the development board model; you can also explicitly specify "hdmi"/"lcd"/"st7701", etc.
     display_mode="auto"
-    # None表示使用屏驱动的默认分辨率；需要指定时填[宽, 高]
+    # None indicates the default resolution of the screen driver; fill in [width, height] when specifying a resolution
     display_size=None
 
-    # 初始化PipeLine，用于图像处理流程
+    # Initialize PipeLine for the image processing pipeline
     pl = PipeLine(rgb888p_size=[1920,1080], display_mode=display_mode, display_size=display_size)
-    pl.create()  # 创建PipeLine实例
-    display_size = pl.get_display_size()    # create之后再取实际显示分辨率
+    pl.create()  # Create PipeLine instance
+    display_size = pl.get_display_size()    # Get the actual display resolution after create
     while True:
         with ScopedTiming("total",1):
-            img = pl.get_frame()            # 获取当前帧数据
-            print(img.shape)                # CHW三维数据，shape为[3, height, width]
-            gc.collect()                    # 垃圾回收
-    pl.destroy()                            # 销毁PipeLine实例
+            img = pl.get_frame()            # Get current frame data
+            print(img.shape)                # CHW 3D data, shape is [3, height, width]
+            gc.collect()                    # Garbage collection
+    pl.destroy()                            # Destroy PipeLine instance
 ```
 
 In the above code, the `pl.get_frame()` interface is used to obtain a frame of image with resolution rgb888p_size, of type ulab.numpy.ndarray, arranged in CHW format. Based on this code, you can focus on the AI inference operations.

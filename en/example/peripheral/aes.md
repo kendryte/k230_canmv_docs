@@ -1,4 +1,4 @@
-# K230 AES Encryption/Decryption Tutorial
+# AES Encryption and Decryption Example
 
 ## What is AES?
 
@@ -8,11 +8,11 @@ The K230 chip has a built-in hardware acceleration module that can quickly imple
 
 ## Supported AES Modes
 
-| Mode     | Feature Description                |
-| -------- | ---------------------------------- |
-| ECB      | Electronic Codebook mode, basic but insecure |
-| CBC      | Cipher Block Chaining mode, stronger security |
-| CTR      | Counter mode, suitable for streaming data      |
+| Mode | Feature Description |
+| --- | --- |
+| ECB | Electronic Codebook mode, basic but insecure |
+| CBC | Cipher Block Chaining mode, stronger security |
+| CTR | Counter mode, suitable for streaming data |
 
 ## Contents of This Example
 
@@ -29,7 +29,7 @@ This tutorial uses **AES-CBC (Cipher Block Chaining) mode** to demonstrate how t
 import urandom
 from ucryptolib import aes
 
-# ========== Helper Functions: Padding and Unpadding ==========
+# ========== 辅助函数：填充与去填充 ==========
 def pad(data):
     pad_len = 16 - len(data) % 16
     return data + bytes([pad_len] * pad_len)
@@ -38,15 +38,15 @@ def unpad(data):
     pad_len = data[-1]
     return data[:-pad_len]
 
-# ========== Encryption Function ==========
+# ========== 加密函数 ==========
 def aes_encrypt(plaintext: bytes, key: bytes) -> bytes:
-    iv = bytes([urandom.getrandbits(8) for _ in range(16)])  # Generate random IV
-    cipher = aes(key, 2, iv)  # Mode 2 = CBC
+    iv = bytes([urandom.getrandbits(8) for _ in range(16)])  # 生成随机 IV
+    cipher = aes(key, 2, iv)  # 模式 2 = CBC
     padded = pad(plaintext)
     ciphertext = cipher.encrypt(padded)
-    return iv + ciphertext  # Return IV + ciphertext
+    return iv + ciphertext  # 返回 IV + 密文
 
-# ========== Decryption Function ==========
+# ========== 解密函数 ==========
 def aes_decrypt(data: bytes, key: bytes) -> bytes:
     iv = data[:16]
     ciphertext = data[16:]
@@ -54,22 +54,22 @@ def aes_decrypt(data: bytes, key: bytes) -> bytes:
     padded_plaintext = cipher.decrypt(ciphertext)
     return unpad(padded_plaintext)
 
-# ========== Example Usage ==========
-key = b"0123456789abcdef"              # 16-byte key
-plaintext = b"This is a raw data"      # Plaintext (not necessarily a multiple of 16)
+# ========== 示例使用 ==========
+key = b"0123456789abcdef"              # 16字节密钥
+plaintext = b"This is a raw data"      # 明文（不一定是16的倍数）
 
 encrypted_data = aes_encrypt(plaintext, key)
-print("Ciphertext (IV + Ciphertext):", encrypted_data)
+print("密文 (IV + Ciphertext):", encrypted_data)
 
 decrypted_data = aes_decrypt(encrypted_data, key)
-print("Decrypted plaintext:", decrypted_data)
+print("解密后明文:", decrypted_data)
 
-assert decrypted_data == plaintext, "Plaintext decryption mismatch!"
+assert decrypted_data == plaintext, "明文解密不一致！"
 ```
 
 ## Core Workflow Analysis
 
-### 1. Padding the Plaintext
+### Padding the Plaintext
 
 Since the AES encryption block size is 16 bytes, the plaintext needs to be padded using PKCS#7:
 
@@ -78,7 +78,7 @@ pad_len = 16 - len(data) % 16
 data + bytes([pad_len] * pad_len)
 ```
 
-### 2. Random IV Generation
+### Random IV Generation
 
 In CBC mode, a new random initialization vector (IV) is required for each encryption:
 
@@ -86,7 +86,7 @@ In CBC mode, a new random initialization vector (IV) is required for each encryp
 iv = bytes([urandom.getrandbits(8) for _ in range(16)])
 ```
 
-### 3. CBC Mode Encryption & Decryption
+### CBC Mode Encryption & Decryption
 
 ```python
 cipher = aes(key, 2, iv)   # Mode 2: CBC
@@ -98,25 +98,25 @@ Note: CBC mode cannot verify data integrity; consider GCM mode if authentication
 
 ## Module Interface Description
 
-| Function/Class Name       | Description                              |
-| --------------------- | ---------------------------------------- |
+| Function/Class Name | Description |
+| --- | --- |
 | `aes(key, mode, iv)` | Create an AES encryptor/decryptor, `mode=2` is CBC mode |
-| `.encrypt(data)`     | Encrypt byte string (length must be a multiple of 16) |
-| `.decrypt(data)`     | Decrypt byte string (same as above)              |
+| `.encrypt(data)` | Encrypt byte string (length must be a multiple of 16) |
+| `.decrypt(data)` | Decrypt byte string (same as above) |
 
 ## Parameter Description
 
-| Parameter | Type    | Description                                |
-| ------ | ----- | ------------------------------------------ |
-| `key`  | bytes | 16-byte key (supports 128-bit)               |
-| `iv`   | bytes | 16-byte initialization vector, used for CBC encryption |
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | bytes | 16-byte key (supports 128-bit) |
+| `iv` | bytes | 16-byte initialization vector, used for CBC encryption |
 | `data` | bytes | Original plaintext / ciphertext (requires pad/unpad handling) |
 
 ## Application Recommendations
 
-| Application Scenario   | Recommended Description                          |
-| ------ | ---------------------------------------------- |
-| Data storage encryption | Use AES-CBC to encrypt configuration files or logs      |
+| Application Scenario | Recommended Description |
+| --- | --- |
+| Data storage encryption | Use AES-CBC to encrypt configuration files or logs |
 | Serial transmission encryption | Encrypt transmitted data, combined with IV for secure communication |
 | Simple authenticated communication | Recommended to use with HMAC, otherwise CBC does not provide data integrity verification |
 

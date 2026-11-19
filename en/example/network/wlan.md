@@ -1,4 +1,4 @@
-# Explanation of Wireless Network Examples
+# Wi-Fi Network Example
 
 ## Example Locations
 
@@ -37,7 +37,7 @@ different vendors or models on the same bus.
 
 STA mode is used to connect to an existing wireless router or hotspot.
 
-### 1. Configure Credentials
+### Configure Credentials
 
 ```python
 SSID = "TEST"
@@ -48,7 +48,7 @@ WLAN_DEVICE = "auto"
 Modify the SSID and password to match the on-site hotspot information. SSID is
 case-sensitive.
 
-### 2. Connect and Wait for Address
+### Connect and Wait for Address
 
 ```python
 from libs.Network import connect_network
@@ -68,7 +68,7 @@ configuration. An exception is thrown on failure or if no address is obtained
 within 10 seconds, so the application does not need to poll indefinitely on its
 own.
 
-### 3. Check Status
+### View Status
 
 ```python
 print(sta.ifconfig())
@@ -79,7 +79,7 @@ print(sta.status())
 status. To view the dynamic device name corresponding to the current Wi-Fi
 STA, you can additionally call `sta.netdev_name()`.
 
-### 4. Disconnection Test
+### Disconnection Test
 
 ```python
 sta.disconnect()
@@ -94,7 +94,7 @@ ready LAN or Wi-Fi STA.
 
 ## Example LocationWi-Fi STA example
 
-### 1. Create a Hotspot
+### Create a Hotspot
 
 ```python
 from libs.Network import connect_network
@@ -110,7 +110,7 @@ ap, ip = connect_network(
 The common network library selects the WLAN AP device, creates an encrypted hotspot, and waits for the AP address. The Wi-Fi AP is a local
 access interface and will not be set as the default Internet uplink.
 
-### 2. View hotspot information
+### View hotspot information
 
 ```python
 print(ap.info())
@@ -120,7 +120,7 @@ print(ap.status())
 `info()` returns the hotspot configuration, and `status()` returns the AP status. To view the dynamic device name, call
 `ap.netdev_name()`; to view connected terminals, use `ap.status("stations")`.
 
-### 3. Stop Hotspot
+### Stop Hotspot
 
 The example keeps the hotspot running. If you need to stop it proactively before the application exits, call:
 

@@ -1,4 +1,4 @@
-# `I2C_Slave` 模块 API 手册
+# I2C 从机（machine.I2C_Slave）API 参考
 
 ## 概述
 
@@ -6,7 +6,7 @@ K230 I2C 控制器默认工作在主机模式，但也能通过定制固件，�
 
 ![menuconfig](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/2d42e41b5e60.png)
 
-## 从设备 API 介绍
+## API 参考
 
 `I2C_Slave` 类位于 `machine` 模块中。
 
@@ -83,7 +83,7 @@ buf = i2c.readfrom_mem(0x10, 0, 20)
 print(buf.hex())
 ```
 
-### `list` 方法
+### list
 
 获取当前系统中所有可用的 I2C 从机设备 ID 列表。该列表在初始化 `I2C_Slave` 对象时指定正确的设备 ID 至关重要。
 
@@ -102,52 +102,70 @@ print(buf.hex())
 
 ### 构造函数
 
+**描述**
+
+此构造函数用于创建一个 I2C 从机对象，使设备能够以从机模式运行，并模拟具有指定内存大小的 EEPROM。
+
+**语法**
+
 ```python
 i2c = I2C_Slave(id, addr=0x01, mem_size=10)
 ```
 
-此构造函数用于创建一个 I2C 从机对象，使设备能够以从机模式运行，并模拟具有指定内存大小的 EEPROM。
-
 **参数**
 
-- `id`: I2C 从设备的 ID，唯一标识符。可通过调用 `I2C_Slave.list()` 方法获取可用的从设备 ID 列表。
-- `addr`: 从机模式下的 I2C 地址，用于主设备识别并与之通信。
-- `mem_size`: 模拟 EEPROM 映射的内存大小，以字节为单位。
+| 参数名称 | 描述 |
+| --- | --- |
+| `id` | I2C 从设备的 ID，唯一标识符。可通过调用 `I2C_Slave.list()` 方法获取可用的从设备 ID 列表 |
+| `addr` | 从机模式下的 I2C 地址，用于主设备识别并与之通信 |
+| `mem_size` | 模拟 EEPROM 映射的内存大小，以字节为单位 |
 
 **返回值**
 
 返回创建的 I2C 从设备对象。
 
-### `readfrom_mem` 方法
+### readfrom_mem
+
+**描述**
+
+从映射的内存地址读取数据（主设备通过 EEPROM 时序写入的数据）。
+
+**语法**
 
 ```python
 i2c.readfrom_mem(addr, n)
 ```
 
-从映射的内存地址读取数据（主设备通过 EEPROM 时序写入的数据）。
-
 **参数**
 
-- `addr`: 起始内存地址，从该地址开始读取数据。
-- `n`: 要读取的字节数。
+| 参数名称 | 描述 |
+| --- | --- |
+| `addr` | 起始内存地址，从该地址开始读取数据 |
+| `n` | 要读取的字节数 |
 
 **返回值**
 
 返回一个字节数组（`bytearray`），包含从指定地址读取的 n 个字节的数据。
 
-### `writeto_mem` 方法
+### writeto_mem
+
+**描述**
+
+向映射的内存地址写入数据（主设备通过 EEPROM 时序读取的数据）。
+
+**语法**
 
 ```python
 i2c.writeto_mem(addr, data)
 ```
 
-向映射的内存地址写入数据（主设备通过 EEPROM 时序读取的数据）。
-
 **参数**
 
-- `addr`: 起始内存地址，从该地址开始写入数据。
-- `data`: 一个字节数组（`bytearray`），包含要写入的数据。
+| 参数名称 | 描述 |
+| --- | --- |
+| `addr` | 起始内存地址，从该地址开始写入数据 |
+| `data` | 一个字节数组（`bytearray`），包含要写入的数据 |
 
 **返回值**
 
-无
+无。

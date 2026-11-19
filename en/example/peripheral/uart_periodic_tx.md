@@ -1,4 +1,4 @@
-# UARTPeriodicTx Hardware Periodic Transmission
+# Serial Port Periodic Transmission Example
 
 `UARTPeriodicTx` uses a hardware timer to periodically send prepared UART frames. It is suited for periodic status frames, control frames, and similar transmission tasks: Python code is responsible for preparing and updating data, while the hardware timer triggers the native send path at fixed intervals.
 

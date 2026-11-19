@@ -1,4 +1,4 @@
-# UDP Server Example Explanation
+# UDP Server Example
 
 ## Example Location
 
@@ -23,7 +23,7 @@ The computer needs a UDP debugging tool and must be able to access the IP obtain
 
 ## Code Flow
 
-### 1. Connect to the Network and Resolve the Listening Address
+### Connect to the Network and Resolve the Listening Address
 
 ```python
 netif, ip = connect_network(...)
@@ -32,7 +32,7 @@ addr = socket.getaddrinfo("0.0.0.0", 8080)[0][-1]
 
 `ip` is used to print the address the client should visit, while `0.0.0.0` makes the service listen on all current IPv4 interfaces.
 
-### 2. Create and Bind UDP Socket
+### Create and Bind UDP Socket
 
 ```python
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -45,7 +45,7 @@ s.settimeout(0)
 - `SO_REUSEADDR` makes it easy to rebind the port after restarting the script.
 - `settimeout(0)` sets the Socket to non-blocking mode.
 
-### 3. Receive Datagram
+### Receive Datagram
 
 ```python
 data, peer_addr = s.recvfrom(800)
@@ -53,7 +53,7 @@ data, peer_addr = s.recvfrom(800)
 
 Reads up to 800 bytes at a time. `recvfrom()` returns both the data and the sender's address, so UDP can send replies back to the correct client without establishing a connection. The script waits 1 second before entering the loop; to prevent the non-blocking read from raising an error immediately when there is no data yet, the test client should send data promptly after the service starts.
 
-### 4. Reply to the Sender
+### Reply to the Sender
 
 ```python
 s.sendto(b"%s have recv count=%d " % (data, counter), peer_addr)

@@ -1,4 +1,4 @@
-# WDT Watchdog Tutorial
+# Watchdog (WDT) Example
 
 ## What is WDT?
 
@@ -14,7 +14,7 @@ Typical uses include:
 ## K230 WDT Features
 
 | Feature | Description |
-| ------ | --------------------------- |
+| --- | --- |
 | Supported channels | Built-in **2 WDT channels** (WDT0 / WDT1) |
 | Minimum timeout | Second-level precision, timeout is usually 1 second or more |
 | Reset mechanism | Automatically triggers **system reset** upon timeout |
@@ -30,43 +30,43 @@ The following example sets a 3-second timeout through WDT1, and simulates a "fee
 import time
 from machine import WDT
 
-# ========== Initialize WDT1 ==========
-wdt1 = WDT(1, 3)  # Channel 1, timeout 3 seconds
+# ========== 初始化 WDT1 ==========
+wdt1 = WDT(1, 3)  # 通道 1，超时时间 3 秒
 
-# ========== Wait 2 seconds ==========
+# ========== 等待 2 秒 ==========
 time.sleep(2)
 
-# ========== Feed the dog operation ==========
-wdt1.feed()       # Reset the watchdog counter to avoid triggering a system reset
+# ========== 喂狗操作 ==========
+wdt1.feed()       # 重置看门狗计数器，避免触发系统复位
 
-# ========== Wait another 2 seconds ==========
+# ========== 再次等待 2 秒 ==========
 time.sleep(2)
 
-# If feed() is not called again, the system will automatically restart after 3 seconds
+# 若不再调用 feed()，超过 3 秒后系统将自动重启
 ```
 
 ## Interface Description
 
-| Method Name                | Description                                              |
-| ----------------------- | -------------------------------------------------- |
+| Method Name | Description |
+| --- | --- |
 | `WDT(channel, timeout)` | Create a watchdog object, with parameters being the channel number and timeout duration (in seconds) |
-| `feed()`                | Feed the watchdog operation, resets the countdown counter               |
+| `feed()` | Feed the watchdog operation, resets the countdown counter |
 
 ## Usage Recommendations
 
-| Scenario                  | Recommended Operation                          |
-| --------------------- | ---------------------------------------- |
-| System task deadlock prevention | Call `feed()` in each main loop to feed the watchdog       |
-| Serial/Network stall detection | Feed the watchdog only after successfully receiving data     |
-| Multi-threaded applications    | Use a message queue to notify the main thread to feed the watchdog periodically |
+| Scenario | Recommended Operation |
+| --- | --- |
+| System task deadlock prevention | Call `feed()` in each main loop to feed the watchdog |
+| Serial/Network stall detection | Feed the watchdog only after successfully receiving data |
+| Multi-threaded applications | Use a message queue to notify the main thread to feed the watchdog periodically |
 
 ## Frequently Asked Questions and Troubleshooting
 
-| Issue                           | Cause and Solution                                |
-| ---------------------------- | ----------------------------------------- |
-| Program auto-restarts after running for a while | The watchdog was not fed, and the timeout reset has been triggered         |
-| Still restarts after feeding the watchdog        | Feed frequency is lower than the timeout, or the call location is not in the main loop |
-| Want to disable the watchdog                     | K230 currently has no disable interface; it is recommended to adapt and avoid it at the logic level |
+| Issue | Cause and Solution |
+| --- | --- |
+| Program auto-restarts after running for a while | The watchdog was not fed, and the timeout reset has been triggered |
+| Still restarts after feeding the watchdog | Feed frequency is lower than the timeout, or the call location is not in the main loop |
+| Want to disable the watchdog | K230 currently has no disable interface; it is recommended to adapt and avoid it at the logic level |
 
 ## Further Reading
 

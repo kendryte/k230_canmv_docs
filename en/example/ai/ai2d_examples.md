@@ -1,4 +1,4 @@
-# Ai2d Preprocessing Examples
+# AI2D Image Preprocessing Example
 
 ## Overview
 

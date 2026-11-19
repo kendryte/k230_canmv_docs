@@ -1,4 +1,4 @@
-# `DisplayConfig` Module API Manual
+# AI Display Configuration (DisplayConfig) API Reference
 
 ## Overview
 
@@ -7,24 +7,24 @@
 The module provides three functions and one class:
 
 | Name | Purpose |
-|------|------|
+| --- | --- |
 | `get_default_display_mode` | Queries the default screen driver name for the current development board |
 | `get_display_type` | Resolves the driver name into the driver constant required by `Display.init()` |
 | `init_display` | Initializes the display and returns the **actual** display resolution, suitable for scenarios that do not use `PipeLine` |
 | `DisplayImage` | Uses AI2D to scale RGB888 data of any resolution to the display resolution |
 
-```{admonition} Tip
+```{admonition} Message
 :class: note
 AI programs that use [`PipeLine`](./pipeline_module_api_manual.md) do not need to call this module directly; just set `display_mode` to `"auto"`, and `PipeLine` will automatically handle the resolution internally. This module is mainly intended for scenarios that do not use `PipeLine`, such as UVC cameras, MP4 decoding playback, LVGL applications, etc.
 ```
 
-## API Introduction
+## API Reference
 
 ### get_default_display_mode
 
 **Description**
 
-Returns the default screen driver name for the development board based on the board model. The board type is obtained through `os.uname()[-1]`.
+Returns the default screen driver name of the panel according to the development board model. The board type is taken from the last item of the tuple returned by `os.uname()`.
 
 ```{admonition} Note
 :class: warning
@@ -37,25 +37,25 @@ The return value is the **recommended** driver that comes with the development b
 from libs.DisplayConfig import get_default_display_mode
 
 mode = get_default_display_mode()          # Query the current development board
-mode = get_default_display_mode("k230_canmv_01studio")   # Query a specific board type
+mode = get_default_display_mode("k230_canmv_01studio")   # Query a specified board model
 ```
 
 **Parameters**
 
-| Parameter Name | Description | Input / Output | Notes |
-|----------|------|-----------|------|
-| board_type | Development board model string | Input | Optional, default `None` means querying the currently running firmware |
+| Parameter | Description |
+| --- | --- |
+| board_type | Development board model string; optional, default `None` means querying the currently running firmware |
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | str | Screen driver name, such as `hdmi`, `st7701`, `hx8399`, etc., which can be passed directly to `PipeLine`'s `display_mode` |
 
 Supported development boards and their default screen drivers:
 
 | Default Driver | Development Board |
-|----------|--------|
+| --- | --- |
 | `hdmi` | `k230_canmv`、`k230_canmv_v3p0` |
 | `hx8399` | `k230_evb`、`k230d_evb` |
 | `nt35516` | `k230_canmv_rtt_evb` |
@@ -66,7 +66,7 @@ Supported development boards and their default screen drivers:
 
 ```{admonition} Note
 :class: warning
-When the board type is not in the table above, `ValueError: No default display for board <model>; set display_mode explicitly` will be raised. In this case, please explicitly specify the screen driver instead of using `auto`.
+The plate will be thrown when it's not on the table. `ValueError: No default display for board < model >; set display_mode explicitly`. Please specify a screen driver clearly at this time. Do not use `auto`.
 ```
 
 ### get_display_type
@@ -87,14 +87,14 @@ Display.init(display_type)
 
 **Parameters**
 
-| Parameter Name | Description | Input / Output | Notes |
-|----------|------|-----------|------|
-| display_mode | Screen driver name or `Display` constant | Input | Default `"auto"`. See the [display_mode value table in the PipeLine manual](./pipeline_module_api_manual.md#init) for valid values. When an int type (i.e., `Display.XXX` constant) is passed, it is returned as-is |
+| Parameter | Description |
+| --- | --- |
+| display_mode | Screen driver name or `Display` constant; defaults to `"auto"`. See [display_mode value table in the PipeLine manual](./pipeline_module_api_manual.md#pipeline-constructor). If an int type (i.e., a `Display.XXX` constant) is passed, it is returned unchanged. |
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | int | Driver constant accepted by `Display.init()` |
 
 ```{admonition} Note
@@ -119,16 +119,16 @@ width, height = display_size
 
 **Parameters**
 
-| Parameter Name | Description | Input / Output | Notes |
-|----------|------|-----------|------|
-| display_mode | Screen driver name or `Display` constant | Input | Default `"auto"` |
-| display_size | Expected display resolution `[width, height]` | Input | Optional, default `None` means using the driver's default resolution. Please use this parameter instead of the `width`/`height` keyword arguments |
-| **kwargs | Other parameters passed through to `Display.init()` | Input | Such as `osd_num`, `to_ide`, etc. |
+| Parameter | Description |
+| --- | --- |
+| display_mode | Screen Drive Name or `Display` constants; defaults `"auto"` |
+| display_size | Expected display resolution `[width, height]`;optional, default `None` is the default resolution with the driver. Please use this parameter instead of `width` / `height` Keywords |
+| **kwargs | Transmit. `Display.init()` other parameters; e.g. `osd_num`, `to_ide` Wait. |
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | list[int] | Actual display resolution `[width, height]` |
 
 ```{admonition} Note
@@ -159,21 +159,21 @@ while True:
 resizer.deinit()
 ```
 
-**Constructor Parameters**
+**Parameters**
 
-| Parameter Name | Description | Input / Output | Notes |
-|----------|------|-----------|------|
-| display_size | Target resolution `[width, height]` | Input | Required, usually pass the return value of `init_display()` directly |
-| planar | Whether the input data is in planar layout | Input | `True` means the input is in CHW layout, `False` (default) means HWC layout |
+| Parameter | Description |
+| --- | --- |
+| display_size | Target resolution `[width, height]`; mandatory, usually directly pass the return value of `init_display()` |
+| planar | Whether the input data is in planar layout; `True` indicates CHW layout, and `False` (default) indicates HWC layout |
 
 **run Method**
 
-| Parameter Name | Description | Input / Output | Notes |
-|----------|------|-----------|------|
-| input_np | Data to be scaled, of type `ulab.numpy.ndarray` | Input | Contiguous uint8 RGB data; the layout must match the `planar` setting during construction |
+| Parameter | Description |
+| --- | --- |
+| input_np | Data to be scaled, of the `ulab.numpy.ndarray` type; continuous uint8 RGB data, whose layout must match `planar` at construction time |
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | image.Image | An Image instance in RGB888 format, with the resolution specified during construction |
 
 **deinit Method**
@@ -187,7 +187,7 @@ Releases the AI2D resources held by `DisplayImage`; no parameters and no return 
 - The underlying AI2D pipeline is only rebuilt when the input shape changes, so the overhead of per-frame calls is very low.
 ```
 
-## Example Program
+## Usage Example
 
 Below is the framework code that does not use `PipeLine` and directly uses this module to adapt the display:
 
@@ -198,11 +198,11 @@ import gc
 
 resizer = None
 try:
-    # Automatically select the screen according to the development board model, return the actual resolution
+    # Automatically select the screen based on the development board model and return the actual resolution
     display_size = init_display(display_mode="auto", osd_num=1, to_ide=True)
     print("display size:", display_size)
 
-    # When the source frame resolution does not match the screen, use DisplayImage to scale
+    # Use DisplayImage to scale when the source image resolution differs from the screen resolution
     resizer = DisplayImage(display_size, planar=False)
 
     while True:
@@ -213,5 +213,5 @@ try:
 finally:
     if resizer is not None:
         resizer.deinit()
-    Display.deinit()      # init_display is not responsible for deinitialization, you need to call it yourself
+    Display.deinit()      # init_display does not handle deinitialization; you must call it yourself
 ```

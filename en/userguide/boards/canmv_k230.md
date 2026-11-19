@@ -1,4 +1,4 @@
-# CanMV-K230 Development Board
+# K230 Development Board Guide
 
 ## Overview
 

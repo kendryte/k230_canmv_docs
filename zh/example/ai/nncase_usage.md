@@ -1,4 +1,4 @@
-# nncase_runtime 模块使用说明
+# nncase_runtime 模块使用指南
 
 ## 概述
 
@@ -10,7 +10,7 @@
 
 在使用nncase_runtime模块之前，需要导入相关库：
 
-```Python
+```python
 import nncase_runtime as nn
 import ulab.numpy as np
 ```
@@ -19,7 +19,7 @@ import ulab.numpy as np
 
 初始化模型推理模块：
 
-```Python
+```python
 kpu = nn.kpu()
 ```
 
@@ -27,7 +27,7 @@ kpu = nn.kpu()
 
 初始化图像处理模块：
 
-```Python
+```python
 ai2d = nn.ai2d()
 ```
 
@@ -35,7 +35,7 @@ ai2d = nn.ai2d()
 
 加载 kmodel 使用 `kpu.load_kmodel()`，支持传入文件路径或二进制数据两种方式。
 
-```Python
+```python
 # 方式一：传入文件路径
 kpu.load_kmodel('/sdcard/examples/kmodel/test.kmodel')
 
@@ -47,7 +47,7 @@ with open("/sdcard/examples/kmodel/test.kmodel", "rb") as f:
 
 加载完成后，可以通过下面的接口查询模型的输入输出信息：
 
-```Python
+```python
 print(kpu.inputs_size())        # 输入个数
 print(kpu.outputs_size())       # 输出个数
 print(kpu.inputs_desc(0))       # 第0个输入的描述，dict，含 tensor_datatype/tensor_start/tensor_size
@@ -60,7 +60,7 @@ print(kpu.outputs_desc(0))      # 第0个输出的描述
 
 在模型推理之前，需要设置对应的模型输入数据：
 
-```Python
+```python
 data = np.zeros((1, 3, 320, 320), dtype=np.uint8)
 kpu_input = nn.from_numpy(data)
 kpu.set_input_tensor(0, kpu_input)
@@ -74,7 +74,7 @@ kpu.set_input_tensor(2, kpu_input_2)
 
 执行推理并获取结果：
 
-```Python
+```python
 kpu.run()
 
 result = kpu.get_output_tensor(i)  # 返回第i个输出tensor
@@ -89,7 +89,7 @@ data = result.to_numpy()  # 将输出tensor转换为numpy对象
 
 AI2D 功能包括`crop`、`shift`、`pad`、`resize`、`affine`。根据需求配置相应参数，未使用的功能可忽略。
 
-```Python
+```python
 # 基础配置：输入、输出layout，输入、输出dtype
 ai2d.set_dtype(nncase_runtime.ai2d_format.NCHW_FMT,
                nncase_runtime.ai2d_format.NCHW_FMT, 
@@ -107,7 +107,7 @@ ai2d_builder = ai2d.build([1, 3, 224, 224], [1, 3, 256, 256])
 
 执行 AI2D 与 KPU 结合的推理：
 
-```Python
+```python
 data = np.zeros((1, 3, 224, 224), dtype=np.uint8)
 ai2d_input = nn.from_numpy(data)
 
@@ -129,7 +129,7 @@ nncase 的内存池**只增不减**：加载过的 kmodel 即使对象被回收�
 
 推荐使用各对象的 `release()` 方法主动释放，不要依赖垃圾回收的时机：
 
-```Python
+```python
 import nncase_runtime as nn
 import gc
 

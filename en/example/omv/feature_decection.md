@@ -1,4 +1,4 @@
-# Feature Detection Routine Explanation
+# Feature Detection Example
 
 ## Overview
 

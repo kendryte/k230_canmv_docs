@@ -1,14 +1,14 @@
-# `VENC` 模块 API 手册
+# 视频编码（media.vencoder）API 参考
 
 ## 概述
 
 本手册详细介绍了 K230_CanMV VENC 模块的 API。开发者可以通过调用这些 API 进行视频编码，生成不同分辨率和编码格式的码流。VENC 模块需与相机模块结合使用以实现编码功能。
 
-## API 介绍
+## API 参考
 
 VENC 模块提供了 `Encoder` 类，该类包含以下方法：
 
-### Encoder.\_\_init__
+### `Encoder.__init__`
 
 **描述**
 
@@ -22,17 +22,15 @@ encoder = Encoder()
 
 **参数**
 
-| 参数名称 | 描述         | 输入/输出 |
-|----------|--------------|-----------|
-| 无     |||
+无。
 
 **返回值**
 
-| 返回值 | 描述    |
-|--------|---------|
-| Encoder 对象 |  编码器对象   |
+| 返回值 | 描述 |
+| --- | --- |
+| Encoder 对象 | 编码器对象 |
 
-### `Encoder.SetOutBufs`
+### Encoder.SetOutBufs
 
 **描述**
 
@@ -46,23 +44,21 @@ Encoder.SetOutBufs(buf_num, width, height)
 
 **参数**
 
-| 参数名称 | 描述           | 输入/输出 |
-|----------|----------------|-----------|
-| buf_num  | 输出缓冲区数量 | 输入      |
-| width    | 编码图像宽度   | 输入      |
-| height   | 编码图像高度   | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| buf_num | 输出缓冲区数量 |
+| width | 编码图像宽度 |
+| height | 编码图像高度 |
 
 **返回值**
 
-| 返回值 | 描述    |
-|--------|---------|
-| 无 ||
+无。
 
 **注意事项**
 
 **`必须在 Encoder.Create() 之前调用`**
 
-### `Encoder.Create`
+### Encoder.Create
 
 **描述**
 
@@ -76,21 +72,19 @@ Encoder.Create(chnAttr)
 
 **参数**
 
-| 参数名称  | 描述               | 输入/输出 |
-|-----------|--------------------|-----------|
-| chnAttr   | 编码通道属性结构   | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| chnAttr | 编码通道属性结构 |
 
 **返回值**
 
-| 返回值 | 描述    |
-|--------|---------|
-| 无 ||
+无。
 
 **注意事项**
 
 编码通道号在 `Create` 时自动申请，可通过 `encoder.chn` 获取。`Destroy` 时自动释放通道。
 
-### `Encoder.Start`
+### Encoder.Start
 
 **描述**
 
@@ -104,17 +98,13 @@ Encoder.Start()
 
 **参数**
 
-| 参数名称 | 描述         | 输入/输出 |
-|----------|--------------|-----------|
-| 无 |||
+无。
 
 **返回值**
 
-| 返回值 | 描述    |
-|--------|---------|
-| 无 ||
+无。
 
-### `Encoder.RequestIDR`
+### Encoder.RequestIDR
 
 **描述**
 
@@ -133,7 +123,7 @@ Encoder.RequestIDR()
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | 无 | 请求成功时不返回值；底层请求失败时抛出 `OSError`。 |
 
 **注意事项**
@@ -142,7 +132,7 @@ Encoder.RequestIDR()
 - 请求异步生效，调用本身不返回编码数据。
 - 若接收端需要从关键帧开始解码，仍应一并发送 H.264 的 SPS/PPS 或 H.265 的 VPS/SPS/PPS。
 
-### `Encoder.SendFrame`
+### Encoder.SendFrame
 
 **描述**
 
@@ -156,22 +146,22 @@ Encoder.SendFrame(frame_info)
 
 **参数**
 
-| 参数名称   | 描述               | 输入/输出 |
-|------------|--------------------|-----------|
-| frame_info | 原始图像信息结构   | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| frame_info | 原始图像信息结构 |
 
 **返回值**
 
-| 返回值 | 描述   |
-|--------|--------|
-| 0      | 成功   |
-| 非0    | 失败   |
+| 返回值 | 描述 |
+| --- | --- |
+| 0 | 成功 |
+| 非0 | 失败 |
 
 **注意事项**
 
 可编码完整的一帧数据或不定长度的数据流。
 
-### `Encoder.GetStream`
+### Encoder.GetStream
 
 **描述**
 
@@ -185,19 +175,19 @@ Encoder.GetStream(streamData, timeout=-1)
 
 **参数**
 
-| 参数名称   | 描述               | 输入/输出 |
-|------------|--------------------|-----------|
-| streamData | 编码码流结构体     | 输出      |
-| timeout    | 获取码流超时时间. 取值范围： [-1, +∞ ) -1：阻塞。 0：非阻塞。 大于0：超时时间     | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| streamData | 编码码流结构体；输入/输出：输出 |
+| timeout | 获取码流超时时间. 取值范围： [-1, +∞ ) -1：阻塞。 0：非阻塞。 大于0：超时时间 |
 
 **返回值**
 
-| 返回值 | 描述   |
-|--------|--------|
-| 0      | 成功   |
-| 非0    | 失败   |
+| 返回值 | 描述 |
+| --- | --- |
+| 0 | 成功 |
+| 非0 | 失败 |
 
-### `Encoder.ReleaseStream`
+### Encoder.ReleaseStream
 
 **描述**
 
@@ -211,17 +201,15 @@ Encoder.ReleaseStream(streamData)
 
 **参数**
 
-| 参数名称   | 描述               | 输入/输出 |
-|------------|--------------------|-----------|
-| streamData | 编码码流结构体     | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| streamData | 编码码流结构体 |
 
 **返回值**
 
-| 返回值 | 描述    |
-|--------|---------|
-| 无 ||
+无。
 
-### `Encoder.Stop`
+### Encoder.Stop
 
 **描述**
 
@@ -235,17 +223,13 @@ Encoder.Stop()
 
 **参数**
 
-| 参数名称 | 描述         | 输入/输出 |
-|----------|--------------|-----------|
-| 无 |||
+无。
 
 **返回值**
 
-| 返回值 | 描述    |
-|--------|---------|
-| 无 ||
+无。
 
-### `Encoder.Destroy`
+### Encoder.Destroy
 
 **描述**
 
@@ -259,29 +243,25 @@ Encoder.Destroy()
 
 **参数**
 
-| 参数名称 | 描述         | 输入/输出 |
-|----------|--------------|-----------|
-| 无 |||
+无。
 
 **返回值**
 
-| 返回值 | 描述    |
-|--------|---------|
-| 无 ||
+无。
 
 **注意事项**
 
 `Destroy` 会自动调用 `kd_mpi_venc_release_chn` 释放编码通道，并销毁 `SetOutBufs` 创建的 VB pool。若需要再次使用编码器，需重新调用 `SetOutBufs` 创建 VB pool。
 
-## 数据结构描述
+## 数据类型与常量
 
-### `ChnAttrStr`
+### ChnAttrStr
 
 **说明**
 
 编码通道属性结构。
 
-**定义**
+**语法**
 
 ```python
 class ChnAttrStr:
@@ -299,25 +279,25 @@ class ChnAttrStr:
 
 **成员**
 
-| 成员名称       | 描述            |
-|----------------|-----------------|
-| payload_type   | 编码格式（h264/h265） |
-| profile        | 编码 Profile         |
-| pic_width      | 图像宽度             |
-| pic_height     | 图像高度             |
-| gop_len        | 编码 GOP 长度        |
-| bit_rate       | 目标码率，单位为 Kbit/s，默认 `512` |
-| src_frame_rate        | 输入帧率      |
-| dst_frame_rate        | 输出帧率      |
-| mjpeg_quality_factor  | MJPEG 编码质量因子（画质压缩比参数）   |
+| 成员名称 | 描述 |
+| --- | --- |
+| payload_type | 编码格式（h264/h265） |
+| profile | 编码 Profile |
+| pic_width | 图像宽度 |
+| pic_height | 图像高度 |
+| gop_len | 编码 GOP 长度 |
+| bit_rate | 目标码率，单位为 Kbit/s，默认 `512` |
+| src_frame_rate | 输入帧率 |
+| dst_frame_rate | 输出帧率 |
+| mjpeg_quality_factor | MJPEG 编码质量因子（画质压缩比参数） |
 
-### `StreamData`
+### StreamData
 
 **说明**
 
 码流结构体。
 
-**定义**
+**语法**
 
 ```python
 class StreamData:
@@ -332,20 +312,20 @@ class StreamData:
 
 **成员**
 
-| 成员名称      | 描述             |
-|---------------|-----------------|
-| data          | 码流数据地址     |
-| phy_addr      | 码流物理地址     |
-| data_size     | 码流数据大小     |
-| stream_type   | 帧类型           |
-| pts           | 显示时间戳         |
-| pack_cnt      | 码流中 pack 的个数 |
+| 成员名称 | 描述 |
+| --- | --- |
+| data | 码流数据地址 |
+| phy_addr | 码流物理地址 |
+| data_size | 码流数据大小 |
+| stream_type | 帧类型 |
+| pts | 显示时间戳 |
+| pack_cnt | 码流中 pack 的个数 |
 
 **注意事项**
 
 `VENC_PACK_CNT_MAX` 表示码流结构体中 pack 的最大个数，当前设定为 12。
 
-### `payload_type`
+### payload_type
 
 **描述**
 
@@ -353,12 +333,12 @@ class StreamData:
 
 **成员**
 
-| 成员名称               | 描述           |
-|-----------------------|----------------|
-| PAYLOAD_TYPE_H264     | H.264 编码格式 |
-| PAYLOAD_TYPE_H265     | H.265 编码格式 |
+| 成员名称 | 描述 |
+| --- | --- |
+| PAYLOAD_TYPE_H264 | H.264 编码格式 |
+| PAYLOAD_TYPE_H265 | H.265 编码格式 |
 
-### `profile`
+### profile
 
 **描述**
 
@@ -366,14 +346,14 @@ class StreamData:
 
 **成员**
 
-| 成员名称                | 描述                   |
-|------------------------|------------------------|
-| H264_PROFILE_BASELINE  | H.264 Baseline Profile  |
-| H264_PROFILE_MAIN      | H.264 Main Profile      |
-| H264_PROFILE_HIGH      | H.264 High Profile      |
-| H265_PROFILE_MAIN      | H.265 Main Profile      |
+| 成员名称 | 描述 |
+| --- | --- |
+| H264_PROFILE_BASELINE | H.264 Baseline Profile |
+| H264_PROFILE_MAIN | H.264 Main Profile |
+| H264_PROFILE_HIGH | H.264 High Profile |
+| H265_PROFILE_MAIN | H.265 Main Profile |
 
-### `stream_type`
+### stream_type
 
 **描述**
 
@@ -381,13 +361,13 @@ class StreamData:
 
 **成员**
 
-| 成员名称            | 描述       |
-|---------------------|------------|
-| STREAM_TYPE_HEADER   | 码流 Header |
-| STREAM_TYPE_I       | I 帧       |
-| STREAM_TYPE_P       | P 帧       |
+| 成员名称 | 描述 |
+| --- | --- |
+| STREAM_TYPE_HEADER | 码流 Header |
+| STREAM_TYPE_I | I 帧 |
+| STREAM_TYPE_P | P 帧 |
 
-## 示例程序
+## 使用示例
 
 ### 例程 1
 

@@ -1,4 +1,4 @@
-# `PlatTasks` 模块API手册
+# AI 任务封装（PlatTasks）API 参考
 
 ## 概述
 
@@ -7,7 +7,7 @@
 所有类都继承自 [`AIBase`](./aibase_module_api_manual.md)，因此都具备 `run`、`config_preprocess`、`deinit` 等基础能力，并统一实现了 `postprocess`、`draw_result`、`get_cur_result` 三个方法。
 
 | 类 | 对应平台任务 | 后处理依赖 |
-|----|--------------|------------|
+| --- | --- | --- |
 | `ClassificationApp` | 图像分类 | softmax |
 | `DetectionApp` | 图像检测 | `aicube` 原生模块 |
 | `SegmentationApp` | 语义分割 | `aicube` 原生模块 |
@@ -29,21 +29,23 @@
 
 除 `OCRDetectionApp` 和 `OCRRecognitionApp` 外，各类的构造函数都包含以下参数：
 
-| 参数名称 | 描述 | 说明 | 类型 |
-|----------|------|------|------|
-| mode | 推理模式 | `'image'` 表示推理单张图片，`'video'` 表示推理摄像头实时视频流。该参数会影响 `draw_result` 的绘制目标 | str |
-| kmodel_path | kmodel 路径 | 部署包中 kmodel 在开发板上的路径 | str |
-| labels | 类别标签列表 | 来自部署包的配置文件 | list[str] |
-| model_input_size | 模型输入分辨率 | 训练时指定的输入分辨率，来自部署包的配置文件 | list[int] |
-| confidence_threshold | 置信度阈值 | 低于该值的结果被丢弃 | float [0~1] |
-| rgb888p_size | 推理帧分辨率 | 送入 AI 的图像分辨率 | list[int] |
-| display_size | 显示分辨率 | `mode='video'` 时设置，建议传 `PipeLine.get_display_size()` 的返回值 | list[int] |
-| debug_mode | 调试模式 | 0 为不计时，1 为计时 | int [0/1] |
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| mode | 推理模式；`'image'` 表示推理单张图片，`'video'` 表示推理摄像头实时视频流。该参数会影响 `draw_result` 的绘制目标；类型：str |
+| kmodel_path | kmodel 路径；部署包中 kmodel 在开发板上的路径；类型：str |
+| labels | 类别标签列表；来自部署包的配置文件；类型：list[str] |
+| model_input_size | 模型输入分辨率；训练时指定的输入分辨率，来自部署包的配置文件；类型：list[int] |
+| confidence_threshold | 置信度阈值；低于该值的结果被丢弃；类型：float [0~1] |
+| rgb888p_size | 推理帧分辨率；送入 AI 的图像分辨率；类型：list[int] |
+| display_size | 显示分辨率；`mode='video'` 时设置，建议传 `PipeLine.get_display_size()` 的返回值；类型：list[int] |
+| debug_mode | 调试模式；0 为不计时，1 为计时；类型：int [0/1] |
 
 ### 公共方法
 
 | 方法 | 描述 |
-|------|------|
+| --- | --- |
 | `config_preprocess(input_image_size=None)` | 配置 AI2D 预处理。`input_image_size` 为 `None` 时使用构造时的 `rgb888p_size` |
 | `run(input_np)` | 继承自 `AIBase`，完成"预处理 → 推理 → 后处理"完整流程，返回后处理结果 |
 | `postprocess(results)` | 后处理，返回值为 dict，各类的字段不同，详见下文 |
@@ -51,7 +53,7 @@
 | `get_cur_result()` | 获取最近一次 `postprocess` 的结果，内容与 `postprocess` 返回值一致。适合在绘制之外的地方（如上报、联动控制）取用结果 |
 | `deinit()` | 释放 kmodel、AI2D 等原生资源，退出前必须调用 |
 
-## API 介绍
+## API 参考
 
 ### ClassificationApp
 
@@ -77,8 +79,8 @@ app = ClassificationApp(mode="video", kmodel_path="best.kmodel", labels=labels,
 
 构造函数返回 `ClassificationApp` 实例。`postprocess` 返回 dict：
 
-| 键 | 类型 | 描述 |
-|----|------|------|
+| 键 | 返回值 | 描述 |
+| --- | --- | --- |
 | label | str | 分类结果的类别名称 |
 | score | float | 对应的分数 |
 
@@ -112,18 +114,18 @@ app = DetectionApp(mode="video", kmodel_path="best.kmodel", labels=labels,
 
 除[公共构造参数](#common-constructor-params)外，还包括：
 
-| 参数名称 | 描述 | 说明 | 类型 |
-|----------|------|------|------|
-| anchors | 锚框尺寸列表 | `model_type='AnchorBaseDet'` 时**必须为 18 个值**，否则抛出异常。取自部署包配置文件 | list |
-| model_type | 检测头类型 | 可选 `'AnchorBaseDet'`、`'AnchorFreeDet'`、`'GFLDet'`，取自部署包配置文件，不要随意更改 | str |
-| nms_threshold | NMS 阈值 | 非极大值抑制阈值，默认 0.25 | float [0~1] |
+| 参数名称 | 描述 |
+| --- | --- |
+| anchors | 锚框尺寸列表；`model_type='AnchorBaseDet'` 时**必须为 18 个值**，否则抛出异常。取自部署包配置文件；类型：list |
+| model_type | 检测头类型；可选 `'AnchorBaseDet'`、`'AnchorFreeDet'`、`'GFLDet'`，取自部署包配置文件，不要随意更改；类型：str |
+| nms_threshold | NMS 阈值；非极大值抑制阈值，默认 0.25；类型：float [0~1] |
 
 **返回值**
 
 构造函数返回 `DetectionApp` 实例。`postprocess` 返回 dict：
 
-| 键 | 类型 | 描述 |
-|----|------|------|
+| 键 | 返回值 | 描述 |
+| --- | --- | --- |
 | boxes | ndarray | 检测框列表，每个框为 `[x1, y1, x2, y2]`，坐标基于 `rgb888p_size` |
 | scores | ndarray | 每个框对应的置信度 |
 | idx | ndarray | 每个框对应的类别索引，可用于索引 `labels` |
@@ -152,8 +154,8 @@ app = SegmentationApp(mode="video", kmodel_path="best.kmodel", labels=labels,
 
 构造函数返回 `SegmentationApp` 实例。`postprocess` 返回 dict：
 
-| 键 | 类型 | 描述 |
-|----|------|------|
+| 键 | 返回值 | 描述 |
+| --- | --- | --- |
 | mask | image.Image | 与 `display_size` 同分辨率的 mask 图像。`mode='video'` 时为 ARGB8888 格式，可直接叠加到 OSD；`mode='image'` 时为 RGB888 格式 |
 
 ```{admonition} 注意
@@ -182,17 +184,17 @@ app = OCRDetectionApp(mode="video", kmodel_path="ocr_det.kmodel",
 
 不含 `labels` 和 `confidence_threshold`，其余同[公共构造参数](#common-constructor-params)，另有：
 
-| 参数名称 | 描述 | 说明 | 类型 |
-|----------|------|------|------|
-| mask_threshold | 文本区域二值化阈值 | 概率图二值化的阈值，默认 0.5 | float [0~1] |
-| box_threshold | 文本框置信度阈值 | 低于该值的文本框被丢弃，默认 0.5 | float [0~1] |
+| 参数名称 | 描述 |
+| --- | --- |
+| mask_threshold | 文本区域二值化阈值；概率图二值化的阈值，默认 0.5；类型：float [0~1] |
+| box_threshold | 文本框置信度阈值；低于该值的文本框被丢弃，默认 0.5；类型：float [0~1] |
 
 **返回值**
 
 构造函数返回 `OCRDetectionApp` 实例。`postprocess` 返回 dict：
 
-| 键 | 类型 | 描述 |
-|----|------|------|
+| 键 | 返回值 | 描述 |
+| --- | --- | --- |
 | boxes | list | 每个元素是 8 个坐标值 `[p1_x, p1_y, p2_x, p2_y, p3_x, p3_y, p4_x, p4_y]`，依次为文本框的左上、右上、右下、左下角，坐标基于 `rgb888p_size` |
 | crop_images | list | 与 `boxes` 一一对应的裁剪图像（HWC 排布数组），可直接送入 `OCRRecognitionApp` |
 
@@ -223,22 +225,22 @@ app = OCRRecognitionApp(mode="video", kmodel_path="ocr_rec.kmodel",
 
 不含 `labels` 和 `confidence_threshold`，其余同[公共构造参数](#common-constructor-params)，另有：
 
-| 参数名称 | 描述 | 说明 | 类型 |
-|----------|------|------|------|
-| ocr_dict | 字符字典 | 来自部署包的字典文件，**最后一个元素被当作 CTC 的 blank 符号** | list[str] |
+| 参数名称 | 描述 |
+| --- | --- |
+| ocr_dict | 字符字典；来自部署包的字典文件，**最后一个元素被当作 CTC 的 blank 符号**；类型：list[str] |
 
 **返回值**
 
 构造函数返回 `OCRRecognitionApp` 实例。`postprocess` 返回 dict：
 
-| 键 | 类型 | 描述 |
-|----|------|------|
+| 键 | 返回值 | 描述 |
+| --- | --- | --- |
 | text | str | 识别出的文本内容 |
 
 **专有方法**
 
 | 方法 | 描述 |
-|------|------|
+| --- | --- |
 | `print_result(osd_img, res)` | 打印识别文本，`mode='video'` 时同时清空 OSD |
 | `draw_result(osd_img, det_boxes, ocr_texts)` | 与其它类签名不同，需要同时传入检测框和识别文本，用于把检测 + 识别的结果一起绘制 |
 
@@ -264,7 +266,7 @@ app.load_image("/sdcard/examples/utils/db_img/banana.jpg", "banana")
 **专有方法**
 
 | 方法 | 描述 |
-|------|------|
+| --- | --- |
 | `load_image(image_path, label)` | 从图片中提取特征并以 `label` 为标签存入特征库。内部会临时切换预处理配置，调用结束后自动恢复，因此可以在任意时刻调用 |
 | `compute_similar(embedding)` | 在特征库中查找与 `embedding` 余弦相似度最高的向量，返回 `(索引, 相似度)`。特征库为空或无有效匹配时返回 `(-1, 0.0)` |
 
@@ -276,8 +278,8 @@ app.load_image("/sdcard/examples/utils/db_img/banana.jpg", "banana")
 
 构造函数返回 `MetricLearningApp` 实例。`postprocess` 返回 dict：
 
-| 键 | 类型 | 描述 |
-|----|------|------|
+| 键 | 返回值 | 描述 |
+| --- | --- | --- |
 | label | str | 匹配到的标签。特征库为空、无匹配或相似度低于阈值时为空字符串 |
 | score | float | 余弦相似度 |
 
@@ -310,12 +312,12 @@ app = MultiLabelClassificationApp(mode="video", kmodel_path="best.kmodel", label
 
 构造函数返回 `MultiLabelClassificationApp` 实例。`postprocess` 返回 dict：
 
-| 键 | 类型 | 描述 |
-|----|------|------|
+| 键 | 返回值 | 描述 |
+| --- | --- | --- |
 | labels | list[str] | 所有 sigmoid 分数超过 `confidence_threshold` 的类别名称 |
 | scores | list[float] | 与 `labels` 一一对应的分数 |
 
-## 示例程序
+## 使用示例
 
 以下给出视频流推理的通用框架，以图像分类为例：
 

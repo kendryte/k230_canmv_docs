@@ -1,8 +1,9 @@
-# FFT Routine
+# FFT Usage Example
 
 ## What is FFT?
 
 **FFT (Fast Fourier Transform)** is an efficient algorithm used to convert a signal from the time domain to the frequency domain, thereby analyzing the frequency components contained in the signal and their amplitudes. In other words, FFT tells us:
+It's an efficient algorithm for converting signals from the time to the frequency area, so that they can analyse the frequency components and their range. In other words, the FFT can tell us:
 
 * What frequencies are present in the signal
 * The intensity (amplitude) corresponding to each frequency
@@ -18,7 +19,7 @@
 
 This example first synthesizes a known composite signal, then uses FFT to analyze it, visually demonstrating the correspondence between the time-domain waveform and the frequency-domain spectrum.
 
-### 1. Import Necessary Modules
+### Import Necessary Modules
 
 ```python
 import ulab
@@ -26,7 +27,7 @@ from ulab import numpy as np
 import math
 ```
 
-### 2. Synthesize Composite Signal
+### Synthesize Composite Signal
 
 The mathematical expression of a sine wave is usually represented as:
 
@@ -44,19 +45,19 @@ Where the meanings are as follows:
 
 In embedded systems, floating-point computation (especially double precision) is costly, so fixed-point numbers are commonly used for computation.
 
-The following code synthesizes a signal composed of a 50 Hz fundamental frequency and its 3rd harmonic (150 Hz) and 5th harmonic (250 Hz), with decreasing amplitudes.
+The code below will synthesize a signal consisting of 50 Hz base frequency and its 3-fold frequency (150 Hz), 5-fold frequency (250 Hz) and reduce the range in step.
 
 ```python
 fs = 1280       # Sampling rate
 duration = 1     # Seconds
-amplitude = 32767 # Maximum amplitude for fixed-point (int16)
-N = 128  # FFT points
+amplitude = 32767 # Maximum amplitude of a fixed-point number (int16)
+N = 128  # Number of FFT points
 
 n_samples = int(fs * duration)
 # Create an array from 0 to n_samples-1
 n = np.arange(n_samples, dtype=np.int16)
 
-# Set three fundamental frequencies
+# Set the three fundamental frequencies
 f1, f2, f3 = 50, 150, 250
 
 # Generate three sine waves
@@ -64,10 +65,10 @@ sin_f1 = np.sin(2 * math.pi * f1 * n / fs)/3
 sin_f2 = np.sin(2 * math.pi * f2 * n / fs)/3
 sin_f3 = np.sin(2 * math.pi * f3 * n / fs)/3
 
-# Combine waveforms
+# Combine the waveforms
 signal = amplitude * 0.5 * sin_f1 + amplitude * 0.25 * sin_f2 + amplitude * 0.125 * sin_f3
 
-# Convert floating-point results to int16 type
+# Convert the floating-point results to the int16 type
 signal_fixed = np.zeros(len(signal), dtype=np.int16)
 for i in range(len(signal)):
     signal_fixed[i] = int(signal[i])
@@ -79,7 +80,7 @@ print(signal_fixed[0:20])
 Synthesized waveform diagram:
 ![Origal Waveform](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/f5f0b06ec35e.png)
 
-### 3. FFT Analysis
+### FFT Analysis
 
 Use the K230's FFT hardware module to analyze the signal:
 
@@ -88,7 +89,7 @@ Use the K230's FFT hardware module to analyze the signal:
 fft = FFT(signal_fixed, N, 0x555)   
 res = fft.run()
 
-amps = fft.amplitude(res)  # Get the amplitude of each frequency point
+amps = fft.amplitude(res)  # Get the amplitude at each frequency point
 print(amps)
 
 freqs = fft.freq(N, 1280)  # Get the frequency values of all frequency points
@@ -98,7 +99,7 @@ print(freqs)
 The spectrum result is shown in the figure below. It can be seen that there are significant peaks at 50 Hz, 150 Hz, and 250 Hz, and the amplitude ratio is approximately 4:2:1, consistent with the settings during signal synthesis.
 ![FFT waveform](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/fc2191209c15.png)
 
-## 4. Frequency Resolution Δf
+## Frequency Resolution Δf
 
 The number of FFT points \$N\$ represents the number of sampling points used in a single transform, **frequency resolution** is:
 
@@ -111,24 +112,24 @@ where \$f\_s\$ is the sampling rate.
 For example, when \$f\_s = 16,\text{kHz}\$:
 
 | FFT Points | Time Window Length (ms) | Frequency Resolution Δf (Hz) |
-| -------- | --------------- | ------------------ |
-| 64       | 4.0             | 250                |
-| 128      | 8.0             | 125                |
-| 256      | 16.0            | 62.5               |
+| --- | --- | --- |
+| 64 | 4.0 | 250 |
+| 128 | 8.0 | 125 |
+| 256 | 16.0 | 62.5 |
 
 Explanation:
 
 * The larger N, the smaller Δf, and the higher the frequency resolution
 * The smaller N, the higher the time resolution, which is more suitable for capturing transient signals
 
-## ⚠ Notes
+## Notes
 
-| Item                        | Description                                                                    |
-| --------------------------- | ----------------------------------------------------------------------- |
-| **Sampling Rate**           | Affects the maximum frequency you can detect (only up to `half the sampling rate`, known as the Nyquist frequency) |
-| **Signal Length**           | FFT output frequency resolution = sampling rate / signal length                                |
-| **Complex Results**         | FFT output is complex, usually taking its **magnitude** to represent energy                   |
-| **Normalization**           | The output amplitude often needs to be multiplied by certain coefficients (such as `2 / N`) for normalization                  |
+| Item | Description |
+| --- | --- |
+| **Sampling Rate** | Affects the maximum frequency you can detect (only up to `half the sampling rate`, known as the Nyquist frequency) |
+| **Signal Length** | FFT output frequency resolution = sampling rate / signal length |
+| **Complex Results** | FFT output is complex, usually taking its **magnitude** to represent energy |
+| **Normalization** | The output amplitude often needs to be multiplied by certain coefficients (such as `2 / N`) for normalization |
 
 ## Further Reading
 

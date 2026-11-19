@@ -1,4 +1,4 @@
-# Sensor Example Explanation
+# Image Sensor Example
 
 ## Overview
 
@@ -149,6 +149,6 @@ finally:
     MediaManager.deinit()
 ```
 
-```{admonition} 提示
-有关 Sensor 模块的详细接口，请参考 [API 文档](../../api/mpp/k230_canmv_sensor_module_api_manual.md)。
+```{admonition} Tip
+See the [Sensor API Reference](../../api/mpp/k230_canmv_sensor_module_api_manual.md) for details.
 ```

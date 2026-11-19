@@ -1,10 +1,10 @@
-# `RTC` Module API Manual
+# Real-Time Clock (machine.RTC) API Reference
 
 ## Overview
 
 The current CanMV K230 provides an RTC (Real-Time Clock) module, which users can use to set and get the current system time.
 
-## API Introduction
+## API Reference
 
 The RTC class is located under the `machine` module.
 
@@ -13,15 +13,17 @@ The RTC class is located under the `machine` module.
 ```python
 from machine import RTC
 
-# Instantiate RTC
+# 实例化 RTC
 rtc = RTC()
-# Get current time
+# 获取当前时间
 print(rtc.datetime())
-# Set current time
+# 设置当前时间
 rtc.init((2024, 2, 28, 2, 23, 59, 0, 0))
 ```
 
 ### Constructor
+
+**Syntax**
 
 ```python
 rtc = RTC()
@@ -29,9 +31,11 @@ rtc = RTC()
 
 **Parameters**
 
-None
+None.
 
-### `init` Method
+### init
+
+**Syntax**
 
 ```python
 rtc.init(year, month, day, hour, minute, second, microsecond, tzinfo)
@@ -39,20 +43,24 @@ rtc.init(year, month, day, hour, minute, second, microsecond, tzinfo)
 
 **Parameters**
 
-- `year`: Year
-- `month`: Month
-- `day`: Day
-- `hour`: Hour
-- `minute`: Minute
-- `second`: Second
-- `microsecond`: Microsecond, this parameter is ignored
-- `tzinfo`: Timezone, value range [-12 ~ 12]
+| Parameter | Description |
+| --- | --- |
+| `year` | Year |
+| `month` | Month |
+| `day` | Day |
+| `hour` | Hours |
+| `minute` | min |
+| `second` | Second |
+| `microsecond` | microseconds, ignore this parameter |
+| `tzinfo` | Time zone, range of values [-12 ~ 12] |
 
 **Return Value**
 
-None
+None.
 
-### `datetime` Method
+### datetime
+
+**Syntax**
 
 ```python
 print(rtc.datetime())

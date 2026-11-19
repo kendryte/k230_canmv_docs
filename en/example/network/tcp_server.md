@@ -1,4 +1,4 @@
-# TCP Server Example Explanation
+# TCP Server Example
 
 ## Example Location
 
@@ -23,7 +23,7 @@ A TCP client or network debugging tool is required on the computer side, and it 
 
 ## Code Flow
 
-### 1. Connect to Network and Obtain IP
+### Connect to Network and Obtain IP
 
 ```python
 netif, ip = connect_network(...)
@@ -31,7 +31,7 @@ netif, ip = connect_network(...)
 
 After a successful connection, `ip` is used to output `tcp server <IP> port:8080`, which is the address the client should connect to.
 
-### 2. Create and configure the listening Socket
+### Create and configure the listening Socket
 
 ```python
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
@@ -47,7 +47,7 @@ s.listen(5)
 - `0.0.0.0` listens on all IPv4 interfaces and does not rely on dynamic netdev names.
 - `settimeout(0)` uses non-blocking mode, and `os.exitpoint()` can still be called during the wait to respond to exit requests.
 
-### 3. Accept connection
+### Accept connection
 
 ```python
 client_sock, client_addr = s.accept()
@@ -56,7 +56,7 @@ client_sock.setblocking(False)
 
 When there are no pending connections, a non-blocking `accept()` may return `errno == 11`, and the example will continue to wait. After the connection is established, the client address is printed, and a welcome message containing the connection count is sent.
 
-### 4. Read and echo data
+### Read and echo data
 
 ```python
 h = client_stream.read()
@@ -69,7 +69,7 @@ if h != b"":
 
 `None` means there is currently no data; non-empty data will be printed to the serial port and echoed back with `recv :` prepended. Since TCP does not preserve message boundaries, formal applications should define their own fixed-length, delimiter-based, or length-field protocols.
 
-### 5. Connection lifecycle
+### Connection lifecycle
 
 The example uses data containing `end` as the end marker for the current connection, closes the client Socket, and then returns to `accept()` to wait for the next connection:
 

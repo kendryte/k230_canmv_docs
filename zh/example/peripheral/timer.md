@@ -1,4 +1,4 @@
-# Timer 使用教程
+# 定时器（Timer）示例
 
 ## 什么是 Timer？
 

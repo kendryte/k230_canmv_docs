@@ -1,4 +1,4 @@
-# AI开发文档
+# AI 应用开发指南
 
 ## KPU硬件基本原理介绍
 
@@ -178,7 +178,7 @@ KPU支持各种主流的神经网络模型结构，适用于广泛的边缘视�
 - **使用合适工具**：使用K230开发板配合摄像头模块，可编写脚本自动采集。
 - **同步标注信息**：在采集过程中尽量同步记录标签信息，便于后期标注。
 - **初步质量检查**：剔除模糊、曝光过度、遮挡严重等无效样本。
-  
+
 ### 数据标注
 
 ```{note}
@@ -193,7 +193,7 @@ KPU支持各种主流的神经网络模型结构，适用于广泛的边缘视�
 - **标注策略**：根据任务需求和数据特点，选择合适的标注策略，如边界框标注、关键点标注等。
 
 关于常见的视觉任务，这里推荐使用X-AnyLabeling进行标注。下载链接: [X-AnyLabeling-release](https://github.com/CVHub520/X-AnyLabeling/releases)。
-  
+
 ### 模型训练
 
 ```{note}
@@ -545,27 +545,27 @@ python to_kmodel.py --target k230 --model best.onnx --dataset_path test --input_
 
 `CompileOptions` 类, 用于配置 `nncase` 编译选项，各属性说明如下：
 
-| 属性名称                    |         类型          | 是否必须 | 描述                                                                                                                   |
-| :-------------------------- | :-------------------: | :------: | ---------------------------------------------------------------------------------------------------------------------- |
-| target                      |        string         |    是    | 指定编译目标, 如'cpu', 'k230'                                                                                          |
-| dump_ir                     |         bool          |    否    | 指定是否dump IR, 默认为False                                                                                           |
-| dump_asm                    |         bool          |    否    | 指定是否dump asm汇编文件, 默认为False                                                                                  |
-| dump_dir                    |        string         |    否    | 前面指定dump_ir等开关后, 这里指定dump的目录, 默认为""                                                                  |
-| input_file                  |        string         |    否    | ONNX模型超过2GB时，用于指定参数文件路径，默认为""                                                                      |
-| preprocess                  |         bool          |    否    | 是否开启前处理，默认为False。以下参数仅在 `preprocess=True`时生效                                                      |
-| input_type                  |        string         |    否    | 开启前处理时指定输入数据类型，默认为"float"。当 `preprocess`为 `True`时，必须指定为"uint8"或者"float32"                |
-| input_shape                 |       list[int]       |    否    | 开启前处理时指定输入数据的shape，默认为[]。当 `preprocess`为 `True`时，必须指定                                        |
-| input_range                 |      list[float]      |    否    | 开启前处理时指定输入数据反量化后的浮点数范围，默认为[ ]。当 `preprocess`为 `True`且 `input_type`为 `uint8`时，必须指定 |
-| input_layout                |        string         |    否    | 指定输入数据的layout，默认为""                                                                                         |
-| swapRB                      |         bool          |    否    | 是否在 `channel`维度反转数据，默认为False                                                                              |
-| mean                        |      list[float]      |    否    | 前处理标准化参数均值，默认为[0,0,0]                                                                                    |
-| std                         |      list[float]      |    否    | 前处理标准化参数方差，默认为[1,1,1]                                                                                    |
-| letterbox_value             |         float         |    否    | 指定前处理letterbox的填充值，默认为0                                                                                   |
-| output_layout               |        string         |    否    | 指定输出数据的layout, 默认为""                                                                                         |
-| shape_bucket_enable         |         bool          |    是    | 是否开启ShapeBucket功能，默认为False。在 `dump_ir=True`时生效                                                          |
-| shape_bucket_range_info     | Dict[str, [int, int]] |    是    | 每个输入shape维度信息中的变量的范围，最小值必须大于等于1                                                               |
-| shape_bucket_segments_count |          int          |    是    | 输入变量的范围划分为几段                                                                                               |
-| shape_bucket_fix_var_map    |    Dict[str, int]     |    否    | 固定shape维度信息中的变量为特定的值|
+| 属性名称 | 类型 | 是否必须 | 描述 |
+| :-- | :-: | :-: | --- |
+| target | string | 是 | 指定编译目标, 如'cpu', 'k230' |
+| dump_ir | bool | 否 | 指定是否dump IR, 默认为False |
+| dump_asm | bool | 否 | 指定是否dump asm汇编文件, 默认为False |
+| dump_dir | string | 否 | 前面指定dump_ir等开关后, 这里指定dump的目录, 默认为"" |
+| input_file | string | 否 | ONNX模型超过2GB时，用于指定参数文件路径，默认为"" |
+| preprocess | bool | 否 | 是否开启前处理，默认为False。以下参数仅在 `preprocess=True`时生效 |
+| input_type | string | 否 | 开启前处理时指定输入数据类型，默认为"float"。当 `preprocess`为 `True`时，必须指定为"uint8"或者"float32" |
+| input_shape | list[int] | 否 | 开启前处理时指定输入数据的shape，默认为[]。当 `preprocess`为 `True`时，必须指定 |
+| input_range | list[float] | 否 | 开启前处理时指定输入数据反量化后的浮点数范围，默认为[ ]。当 `preprocess`为 `True`且 `input_type`为 `uint8`时，必须指定 |
+| input_layout | string | 否 | 指定输入数据的layout，默认为"" |
+| swapRB | bool | 否 | 是否在 `channel`维度反转数据，默认为False |
+| mean | list[float] | 否 | 前处理标准化参数均值，默认为[0,0,0] |
+| std | list[float] | 否 | 前处理标准化参数方差，默认为[1,1,1] |
+| letterbox_value | float | 否 | 指定前处理letterbox的填充值，默认为0 |
+| output_layout | string | 否 | 指定输出数据的layout, 默认为"" |
+| shape_bucket_enable | bool | 是 | 是否开启ShapeBucket功能，默认为False。在 `dump_ir=True`时生效 |
+| shape_bucket_range_info | Dict[str, [int, int]] | 是 | 每个输入shape维度信息中的变量的范围，最小值必须大于等于1 |
+| shape_bucket_segments_count | int | 是 | 输入变量的范围划分为几段 |
+| shape_bucket_fix_var_map | Dict[str, int] | 否 | 固定shape维度信息中的变量为特定的值 |
 
 关于前处理的配置说明，请参考 API 文档：[nncase 模型编译API手册前处理流程](https://www.kendryte.com/k230_rtos/zh/main/api_reference/nncase/nncase_compile.html#id2)。将部分前处理操作封装在模型内可以提高开发板推理时的前处理效率，支持的前处理包括：`swapRB`(RGB->BGR or BGR->RGB)、`Transpose`(NHWC->NCHW or NCHW->NHWC)、`Normalization`（减均值除方差）、`Dequantize`等。比如：onnx模型需要的输入是`RGB`的，我们使用`opencv`读取的图片是`BGR`，正常onnx模型推理的预处理我们需要先将`BGR`转成`RGB`给onnx模型使用。转kmodel的时候我们就可以设置 `swapRB` 为 `True` ，这样kmodel中自带交换`RB`通道的预处理步骤，在进行kmodel推理的预处理时，我们就可以忽略交换`RB`通道的步骤，将此步骤放到kmodel内部。
 
@@ -587,17 +587,17 @@ compiler.import_onnx(model_content, import_options)
 
 `PTQTensorOptions` 类, 用于配置 `nncase PTQ` 选项：
 
-| 名称                           | 类型   | 是否必须 | 描述 |
-| ------------------------------ | ------ | -------- | ---- |
-| samples_count                  | int    |    否    |  指定用于量化的校正集数量    |
-| calibrate_method               | string |    否    |  指定量化方法，可选'NoClip'、'Kld'，默认为'Kld'   |
-| finetune_weights_method        | string |    否    |  指定是否对权重进行微调，可选'NoFineTuneWeights'、'UseSquant'，默认为'NoFineTuneWeights'  |
-| quant_type                     | string |    否    |  指定数据量化类型，可选'uint8'，'int8'，'int16'，`quant_type`和`w_quant_type`两种类型不可同时为'int16'  |
-| w_quant_type                   | string |    否    |  指定权重量化类型，可选'uint8'，'int8'，'int16'，`quant_type`和`w_quant_type`两种类型不可同时为'int16' |
-| quant_scheme                   | string |    否    |  导入量化参数配置文件的路径 |
-| quant_scheme_strict_mode       | bool   |    否    |  是否严格按照quant_scheme执行量化  |
-| export_quant_scheme            | bool   |    否    |  是否导出量化参数配置文件  |
-| export_weight_range_by_channel | bool   |    否    |  是否导出 `bychannel`形式的weights量化参数，该参数建议设置为 `True`  |
+| 名称 | 类型 | 是否必须 | 描述 |
+| --- | --- | --- | --- |
+| samples_count | int | 否 | 指定用于量化的校正集数量 |
+| calibrate_method | string | 否 | 指定量化方法，可选'NoClip'、'Kld'，默认为'Kld' |
+| finetune_weights_method | string | 否 | 指定是否对权重进行微调，可选'NoFineTuneWeights'、'UseSquant'，默认为'NoFineTuneWeights' |
+| quant_type | string | 否 | 指定数据量化类型，可选'uint8'，'int8'，'int16'，`quant_type`和`w_quant_type`两种类型不可同时为'int16' |
+| w_quant_type | string | 否 | 指定权重量化类型，可选'uint8'，'int8'，'int16'，`quant_type`和`w_quant_type`两种类型不可同时为'int16' |
+| quant_scheme | string | 否 | 导入量化参数配置文件的路径 |
+| quant_scheme_strict_mode | bool | 否 | 是否严格按照quant_scheme执行量化 |
+| export_quant_scheme | bool | 否 | 是否导出量化参数配置文件 |
+| export_weight_range_by_channel | bool | 否 | 是否导出 `bychannel`形式的weights量化参数，该参数建议设置为 `True` |
 
 混合量化具体使用流程见 [MixQuant说明](https://github.com/kendryte/nncase/blob/release/2.0/docs/MixQuant.md)。
 
@@ -605,8 +605,8 @@ compiler.import_onnx(model_content, import_options)
 
 - **量化校正集设置**
 
-| 名称 | 类型                  | 描述           |
-| ---- | --------------------- | -------------- |
+| 名称 | 类型 | 描述 |
+| --- | --- | --- |
 | data | List[List[np.ndarray]] | 读取的校准数据 |
 
 量化过程中使用的校正数据通过 `set_tensor_data` 方法进行设置，接口参数类型为 `List[List[np.ndarray]]`，比如：模型有一个输入，校正数据量设置为10，传入的校正数据维度为 `[10,1,3,320,320]`；如果模型有两个输入，校正数据量设置为10，传入的校正数据维度为 `[[10,1,3,224,224],[10,1,3,320,320]]`。
@@ -976,7 +976,7 @@ KPU 输出的是一堆数字，我们得把这些“干货”解析出来。比�
 - UVC摄像头
 
 本节就这三种输入数据来源进行详细介绍。
-  
+
 #### 图片文件输入
 
 从开发板读入一张图片数据，创建`Image`实例，并将`Image`实例转换为`nncase_runtime tensor`类型。示例代码如下：
@@ -1020,7 +1020,7 @@ print(type(input_tensor))
 (3, 1024, 1024)
 <class 'runtime_tensor'>
 ```
-  
+
 #### MIPI视频流输入
 
 k230 Sensor模块负责图像采集和数据处理，支持MIPI接口摄像头。MIPI摄像头可以通过Sensor模块采集图像数据，Sensor模块支持多通道采图，可以将采集到的图像数据转换为`nncase_runtime runtime_tensor`类型，供kmodel模型推理使用。Sensor模块的配置和使用请参考 [Sensor API文档](./api/mpp/k230_canmv_sensor_module_api_manual.md)。
@@ -1213,7 +1213,7 @@ CanMV IDE的串口输出为：
 <class 'runtime_tensor'>
 ---------------------------------
 ```
-  
+
 #### UVC视频流输入
 
 k230 MicroPython在1.3版本之后支持USB摄像头。UVC模块提供了摄像头检测、配置和图像采集功能，支持单摄像头操作。获取的视频流图像也可以作为kmodel模型的输入实现推理。UVC推理流程如下图所示：
@@ -1318,7 +1318,7 @@ CanMV IDE的串口输出为：
 <class 'runtime_tensor'>
 -------------------------------------------
 ```
-  
+
 ### 图像tensor预处理
 
 我们之前已经成功把图像数据变成了一个 tensor，但问题来了——这个 tensor 可能跟模型“胃口不合”。比如大小不对、颜色通道不对。这时候，就需要我们出马，把 tensor 加工一下，让它变成模型可以接受的格式。这整个处理过程就叫“预处理”，而完成这个工作的，就是我们今天的主角 —— ai2d 模块！
@@ -1364,7 +1364,7 @@ ai2d 是 K230 平台上专门用于图像tensor预处理的模块，运行在硬
 - **仿射变换（Affine）**
 - **比特位右移（Shift）**
 
-使用 `ai2d` 模块可有效降低 CPU 运算负担，提高预处理效率，适用于模型推理前的图像适配操作。相关 API 使用方法详见官方文档：[ai2d API 文档](./api/nncase/k230_canmv_nncase_runtime_api_manual.md#nncase-runtime-ai2d)。
+使用 `ai2d` 模块可有效降低 CPU 运算负担，提高预处理效率，适用于模型推理前的图像适配操作。相关 API 使用方法详见官方文档：[ai2d API 文档](./api/nncase/k230_canmv_nncase_runtime_api_manual.md#nncase_runtimeai2d)。
 
 ```{attention}
 (1) **Affine 与 Resize 互斥**：二者不可同时启用，仅能选择其中一种进行几何变换。  
@@ -1451,7 +1451,7 @@ ai2d output shape: (1, 3, 320, 320)
 封装模块在烧录固件后的 `/sdcard/libs/AI2D.py` 内，提供的接口见：[ai2d_module_api_manual](./api/aidemo/ai2d_module_api_manual.md)。
 
 为了帮助用户更好的实现预处理过程，Ai2d文档提供了针对五种预处理方法的示例，并将处理结果实现可视化，示例文档见链接：[Ai2d示例文档](./example/ai/ai2d_examples.md)。
-  
+
 ### KPU推理
 
 前面我们已经把图像预处理好了，输入 tensor 也准备就绪——现在终于轮到**主角登场**啦，那就是我们的“神经网络加速单元”——**KPU**！
@@ -1624,7 +1624,7 @@ if len(boxes)!=0:
 上述代码给出了YOLOv8 四类打印数字识别模型的后处理步骤，这里的后处理全部使用MicroPython模块实现，效率不高。
 
 针对这一特点，我们使用C++对YOLO相关的后处理做了封装。YOLO相关的模型可以使用该方法，参考：[yolo_battle](./example/ai/yolo_battle.md)。
-  
+
 ### 结果绘制
 
 现在我们已经得到了识别结果啦！每个数字的“身份”和“位置”我们都知道了，接下来就是让这些结果**变得“看得见”**——也就是在图像上画出检测框、标上数字，告诉大家：“看！这里有个 1！”、“那边是个 3！”
@@ -1686,7 +1686,7 @@ Display.show_image(osd_img)
 ```
 
 通过上述步骤，我们基本上就完成了使用MicroPython的开发一个应用的完整步骤。用户从转模型开始，需要对模型推理的整个过程有比较好的了解。
-  
+
 ### 显示设备介绍
 
 对于显示输出，k230提供了三种显示设备，你可以选择使用`HDMI/LCD屏幕/IDE`三种方式中的一种。对应模块的API文档见链接：[Display模块API文档](./api/mpp/k230_canmv_display_module_api_manual.md)。下面分别介绍这三种方式：
@@ -1849,7 +1849,7 @@ def letterbox_pad_param(input_size,output_size):
 if __name__=="__main__":
     # 请自行将测试图片拷贝到开发板sdcard目录下
     img_path="/sdcard/test.jpg"
-    
+
     # 使用图片创建Image实例，类型为jpeg
     img_data = image.Image(img_path)
     img_width=img_data.width()
@@ -1866,8 +1866,8 @@ if __name__=="__main__":
     img_chw=img_tmp.reshape((shape[2],shape[0],shape[1]))
     # 使用chw数据创建nncase_runtime runtime_tensor，可以给kmodel模型推理使用
     ai2d_input_tensor=nn.from_numpy(img_chw)
-    
-    
+
+
     #-----------------------------AI模型初始化部分-------------------------------
     # Kmodel模型路径
     kmodel_path="/sdcard/best.kmodel"
@@ -1881,7 +1881,7 @@ if __name__=="__main__":
     max_boxes_num = 30
     # 不同类别框的颜色
     colors=get_colors(len(labels))
-    
+
     # 初始化ai2d预处理，并配置ai2d padding+resize预处理，预处理过程输入分辨率为图片分辨率，输出分辨率模型输入的需求分辨率，实现image->preprocess->model的过程
     ai2d=nn.ai2d()
     # 配置ai2d模块的输入输出数据类型和格式
@@ -1896,12 +1896,12 @@ if __name__=="__main__":
     # 初始化一个空的tensor，用于ai2d输出
     input_init_data = np.ones((1,3,model_input_size[1],model_input_size[0]),dtype=np.uint8)
     kpu_input_tensor = nn.from_numpy(input_init_data)
-    
+
     # 创建kpu实例
     kpu=nn.kpu()
     # 加载kmodel模型
     kpu.load_kmodel(kmodel_path)
-    
+
     #------------------------推理前的预处理步骤----------------------------------------
     # 执行预处理过程
     ai2d_builder.run(ai2d_input_tensor, kpu_input_tensor)
@@ -2261,7 +2261,7 @@ python classify/train.py --model yolov5n-cls.pt --data cat_dog --epochs 100 --ba
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2298,14 +2298,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu；                         | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用，可以从训练数据中取一部分                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用，可以从训练数据中取一部分 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### 在k230上使用MicroPython部署模型
 
@@ -2331,20 +2331,20 @@ from libs.YOLO import YOLOv5
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持三类任务，可选项为'classify'/'detect'/'segment'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持三类任务，可选项为'classify'/'detect'/'segment'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 ##### 部署模型实现图片推理
 
@@ -2467,7 +2467,7 @@ yolo detect train data=fall_det.yaml model=yolov8n.pt epochs=300 imgsz=320
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2504,14 +2504,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用，可以从训练集中取一部分图片替换                   | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用，可以从训练集中取一部分图片替换 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### 在k230上使用MicroPython部署模型
 
@@ -2537,22 +2537,22 @@ from libs.YOLO import YOLOv8
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 ##### 部署模型实现图片推理
 
@@ -2675,7 +2675,7 @@ yolo segment train data=fruits_seg.yaml model=yolo11n-seg.pt epochs=100 imgsz=32
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2712,14 +2712,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用，可以从训练集中取一部分替换                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用，可以从训练集中取一部分替换 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### 在k230上使用MicroPython部署模型
 
@@ -2745,22 +2745,22 @@ from libs.YOLO import YOLO11
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 ##### 部署模型实现图片推理
 
@@ -2885,7 +2885,7 @@ yolo obb train data=pen_obb.yaml model=yolo11n-obb.pt epochs=100 imgsz=320
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2922,14 +2922,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用，可以从训练集中取一部分替换                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/cpu，对应k230 kpu和cpu； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用，可以从训练集中取一部分替换 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### 在k230上使用MicroPython部署模型
 
@@ -2955,22 +2955,22 @@ from libs.YOLO import YOLO11
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 ##### 部署模型实现图片推理
 
@@ -3074,15 +3074,15 @@ Canaan开发者社区模型训练功能是为简化开发流程，提高开发�
 
 💡 **任务介绍**：
 
-| 任务名称  | 任务说明                                                                                                           |
-| ----- | --------------------------------------------------------------------------------------------------------------------- |
-| 图像分类  | 对图片进行分类，得到图片的类别结果和分数。                                                                            |
-| 图像检测  | 在图片中检测出目标物体，并给出物体的位置信息、类别信息和分数。                                                          |
-| 语义分割  | 对图片中的目标区域进行分割，将图片中的不同标签区域切割出来，属于像素级任务。                                              |
-| OCR检测 | 在图片中检测出文本区域，并给出文本区域的位置信息。                                                                        |
-| OCR识别 | 在图片中识别出文本内容。                                                                                                |
-| 度量学习  | 训练可以将图片特征化的模型，使用该模型创建特征库，通过特征对比，在不重新训练模型的前提下对新的类别进行分类，也可称为自学习。   |
-| 多标签分类 | 对图片进行多类别分类，一些图片可能不只是属于某个单一的类别，天空和大海可以同时存在，得到图片的多标签分类结果。               |
+| 任务名称 | 任务说明 |
+| --- | --- |
+| 图像分类 | 对图片进行分类，得到图片的类别结果和分数。 |
+| 图像检测 | 在图片中检测出目标物体，并给出物体的位置信息、类别信息和分数。 |
+| 语义分割 | 对图片中的目标区域进行分割，将图片中的不同标签区域切割出来，属于像素级任务。 |
+| OCR检测 | 在图片中检测出文本区域，并给出文本区域的位置信息。 |
+| OCR识别 | 在图片中识别出文本内容。 |
+| 度量学习 | 训练可以将图片特征化的模型，使用该模型创建特征库，通过特征对比，在不重新训练模型的前提下对新的类别进行分类，也可称为自学习。 |
+| 多标签分类 | 对图片进行多类别分类，一些图片可能不只是属于某个单一的类别，天空和大海可以同时存在，得到图片的多标签分类结果。 |
 
 #### 部署步骤
 
@@ -3124,23 +3124,23 @@ Canaan开发者社区模型训练功能是为简化开发流程，提高开发�
 
 💡 **脚本介绍**：
 
-|脚本名称|脚本说明|
-|--|--|
-|deploy_cls_image.py|图像分类单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。|
-|deploy_cls_video.py|图像分类视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_det_image.py|目标检测单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。|
-|deploy_det_video.py|目标检测视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_seg_image.py|语义分割单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。|
-|deploy_seg_video.py|语义分割视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_ocrdet_image.py|OCR检测单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。|
-|deploy_ocrdet_video.py|OCR检测视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_ocrrec_image.py|OCR识别单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。考虑到平台OCR识别模型单次推理读入的数据为长条状文本，因此**不支持**视频流推理。|
-|deploy_ocr_image.py|OCR单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。|
-|deploy_ocr_video.py|OCR视频流推理脚本，脚本详情见脚本内注释。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。|
-|deploy_ml_image.py|度量学习单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。输出为对应维度的特征，后续操作视应用场景修改。|
-|deploy_ml_video.py|度量学习视频流推理脚本，脚本详情见脚本内注释。输出为对应维度的特征，后续操作视应用场景修改。|
-|deploy_multl_image.py|多标签分类单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。|
-|deploy_multl_video.py|多标签分类视频流推理脚本，脚本详情见脚本内注释。|
+| 脚本名称 | 脚本说明 |
+| --- | --- |
+| deploy_cls_image.py | 图像分类单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。 |
+| deploy_cls_video.py | 图像分类视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_det_image.py | 目标检测单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。 |
+| deploy_det_video.py | 目标检测视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_seg_image.py | 语义分割单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。 |
+| deploy_seg_video.py | 语义分割视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_ocrdet_image.py | OCR检测单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。 |
+| deploy_ocrdet_video.py | OCR检测视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_ocrrec_image.py | OCR识别单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。考虑到平台OCR识别模型单次推理读入的数据为长条状文本，因此**不支持**视频流推理。 |
+| deploy_ocr_image.py | OCR单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。 |
+| deploy_ocr_video.py | OCR视频流推理脚本，脚本详情见脚本内注释。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。 |
+| deploy_ml_image.py | 度量学习单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。输出为对应维度的特征，后续操作视应用场景修改。 |
+| deploy_ml_video.py | 度量学习视频流推理脚本，脚本详情见脚本内注释。输出为对应维度的特征，后续操作视应用场景修改。 |
+| deploy_multl_image.py | 多标签分类单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。 |
+| deploy_multl_video.py | 多标签分类视频流推理脚本，脚本详情见脚本内注释。 |
 
 ##### 部署说明
 
@@ -3178,16 +3178,16 @@ AICube中对于K230系列芯片支持的视觉任务有8种，任务介绍如下
 
 💡 **任务介绍**：
 
-| 任务名称  | 任务说明                                                                                                           |
-| ----- | --------------------------------------------------------------------------------------------------------------------- |
-| 图像分类  | 对图片进行分类，得到图片的类别结果和分数。                                                                            |
-| 图像检测  | 在图片中检测出目标物体，并给出物体的位置信息、类别信息和分数。                                                          |
-| 语义分割  | 对图片中的目标区域进行分割，将图片中的不同标签区域切割出来，属于像素级任务。                                              |
-| OCR检测 | 在图片中检测出文本区域，并给出文本区域的位置信息。                                                                        |
-| OCR识别 | 在图片中识别出文本内容。                                                                                                |
-| 度量学习  | 训练可以将图片特征化的模型，使用该模型创建特征库，通过特征对比，在不重新训练模型的前提下对新的类别进行分类，也可称为自学习。   |
-| 多标签分类 | 对图片进行多类别分类，一些图片可能不只是属于某个单一的类别，天空和大海可以同时存在，得到图片的多标签分类结果。               |
-|异常检测| 用于检测某类产品中的异常类别，常用于工业质检等领域。|
+| 任务名称 | 任务说明 |
+| --- | --- |
+| 图像分类 | 对图片进行分类，得到图片的类别结果和分数。 |
+| 图像检测 | 在图片中检测出目标物体，并给出物体的位置信息、类别信息和分数。 |
+| 语义分割 | 对图片中的目标区域进行分割，将图片中的不同标签区域切割出来，属于像素级任务。 |
+| OCR检测 | 在图片中检测出文本区域，并给出文本区域的位置信息。 |
+| OCR识别 | 在图片中识别出文本内容。 |
+| 度量学习 | 训练可以将图片特征化的模型，使用该模型创建特征库，通过特征对比，在不重新训练模型的前提下对新的类别进行分类，也可称为自学习。 |
+| 多标签分类 | 对图片进行多类别分类，一些图片可能不只是属于某个单一的类别，天空和大海可以同时存在，得到图片的多标签分类结果。 |
+| 异常检测 | 用于检测某类产品中的异常类别，常用于工业质检等领域。 |
 
 #### 使用说明
 
@@ -3221,16 +3221,16 @@ AI Cube包含5个功能页，“项目”页面主要实现项目管理功能，
 
 关于不同任务的示例数据集和示例任务，对应关系如下：
 
-| 数据集名称     | 示例任务   | 说明                   |
-| -------------- | ---------- | ---------------------- |
-| vegetable_cls  | 图像分类   | 蔬菜分类场景           |
-| insect         | 目标检测   | 昆虫检测场景           |
-| Ocular_lesions | 语义分割   | 眼球病变区域分割场景   |
-| dataset_td100  | OCR检测    | OCR文字检测场景        |
-| ProductionDate | OCR识别    | 生产日期识别场景       |
-| drink          | 度量学习   | 饮料瓶分类场景         |
+| 数据集名称 | 示例任务 | 说明 |
+| --- | --- | --- |
+| vegetable_cls | 图像分类 | 蔬菜分类场景 |
+| insect | 目标检测 | 昆虫检测场景 |
+| Ocular_lesions | 语义分割 | 眼球病变区域分割场景 |
+| dataset_td100 | OCR检测 | OCR文字检测场景 |
+| ProductionDate | OCR识别 | 生产日期识别场景 |
+| drink | 度量学习 | 饮料瓶分类场景 |
 | multilabel2000 | 多标签分类 | 自然风光多标签分类场景 |
-| bottle         | 异常检测   | 瓶口异常检测场景       |
+| bottle | 异常检测 | 瓶口异常检测场景 |
 
 您可以使用我们提供的示例数据集，也可以自己按照`新建项目界面`对应任务格式组织您的数据集。AICube遇到的大多数问题都是数据的问题，我们只对数据集的目录结构实现了检查，并没有对数据内部的标注信息做检查，请谨慎的处理数据。
 
@@ -3250,36 +3250,36 @@ AI Cube包含5个功能页，“项目”页面主要实现项目管理功能，
 
 常见参数解析：
 
-| 平台参数名称     | 常用参数定义            | 参数含义解析                                                 |
-| ---------------- | ----------------------- | ------------------------------------------------------------ |
-| 模型             | model                   | 不同结构的网络模型，用于实现不同的任务；                     |
-| Backbone         | model backbone          | 模型中的特征提取部分网络结构，比如检测和分割任务的模型；     |
-| 是否预训练       | pretrain                | 是否加载AICube提供的预训练模型;                             |
-| 预训练模型语言   | pretrain language       | **OCR识别**的特定任务参数，选择训练预训练模型的样本语言；其他任务忽略；        |
-| 模型大小         | model size              | n、s、m、l、x，同一模型的变体，区别是模型尺寸，用于平衡准确率和速率； |
-| 模型宽度         | model width             | 宽度越大，参数量越大;                                        |
-| 图像尺寸         | model input size        | 模型输入分辨率，单值表示输入为[x,x]，双值表示输入为[x,y];    |
-| ASPP空洞率       | ASPP dilation rate      | **语义分割**的特定任务参数，不同空洞卷积和池化操作的尺度，不同的空洞率进行空洞卷积可以扩大感受野，获得更广阔的的上下文信息； |
-| 编码长度         | embedding length        | **度量学习**的特定任务参数，样本被向量化的向量长度；             |
-| 自动数据增强     | TrivialAugment          | 无参数单图随机自动数据增强;                                  |
-| 其他数据增强方法 | —                       | 亮度、对比度、饱和度、色度、锐度增强，翻转，旋转，随机缩放，随机裁剪，透视变换，高斯模糊，直方图均衡化，灰度世界算法，CutOut，Random Erasing，Mask; |
-| 学习率           | learning rate           | 优化算法的参数，每次迭代的调整步长；                         |
-| 迭代轮数         | epoch                   | 一个epoch是神经网络使用全部训练样本训练一次的过程；          |
-| 训练批大小       | batchsize               | 每次前向和反向传播使用的样本数量；                           |
-| 优化器           | optimizer               | 优化网络的时候使用的优化函数，比如SGD、Adam等；              |
-| AutoAnchor       | autoanchor              | 目标检测任务中的锚框自适应；                                 |
-| NMS选项          | nms option              | 目标检测任务中区别类内和类间的非极大值抑制选项；             |
-| 置信度阈值       | confidience threshold   | 用于预测框类别的过滤，低于此阈值的预测框都将被删除；         |
-| 交并比阈值       | IOU threshold           | 对多个重叠框进行极大值筛选，计算所有检测框的得分，依次与得分最高的检测框对比，大于此阈值的检测框被删除；OCR检测中的Box阈值类似； |
-| 自动混合精度     | AMP                     | 针对不同层采用不同的数据精度，以节省显存并提高计算速度；     |
-| 指数移动平均     | EMA                     | 平滑方法，防止异常值的影响，权重随时间指数递减；             |
-| 早停             | Early Stopping          | 增加模型泛化性和防止过拟合的方法；                           |
-| 预热策略         | WarmUp                  | 操作训练初始阶段的learning rate，使模型更快的收敛；          |
-| 多尺度训练       | MST                     | 实现对不同尺度的输入图像进行训练，提高检测模型对不同大小物体的检测泛化性； |
-| 损失函数         | loss function           | 用于评估模型预测值和真实值的差距程度，损失越小，模型性能越好； |
-| 学习率调度       | learning rate scheduler | 学习率调整策略，训练过程中动态的调整学习率以适应梯度下降过程，包括StepLR、CosineAnnealingLR、LinearLR、MultiStepLR等； |
-| 损失刷新步长     | loss refresh step       | 界面Loss曲线绘制频率，以batch为单位；                        |
-| GPU索引          | gpu index               | 显卡索引；                                                 |
+| 平台参数名称 | 常用参数定义 | 参数含义解析 |
+| --- | --- | --- |
+| 模型 | model | 不同结构的网络模型，用于实现不同的任务； |
+| Backbone | model backbone | 模型中的特征提取部分网络结构，比如检测和分割任务的模型； |
+| 是否预训练 | pretrain | 是否加载AICube提供的预训练模型; |
+| 预训练模型语言 | pretrain language | **OCR识别**的特定任务参数，选择训练预训练模型的样本语言；其他任务忽略； |
+| 模型大小 | model size | n、s、m、l、x，同一模型的变体，区别是模型尺寸，用于平衡准确率和速率； |
+| 模型宽度 | model width | 宽度越大，参数量越大; |
+| 图像尺寸 | model input size | 模型输入分辨率，单值表示输入为[x,x]，双值表示输入为[x,y]; |
+| ASPP空洞率 | ASPP dilation rate | **语义分割**的特定任务参数，不同空洞卷积和池化操作的尺度，不同的空洞率进行空洞卷积可以扩大感受野，获得更广阔的的上下文信息； |
+| 编码长度 | embedding length | **度量学习**的特定任务参数，样本被向量化的向量长度； |
+| 自动数据增强 | TrivialAugment | 无参数单图随机自动数据增强; |
+| 其他数据增强方法 | — | 亮度、对比度、饱和度、色度、锐度增强，翻转，旋转，随机缩放，随机裁剪，透视变换，高斯模糊，直方图均衡化，灰度世界算法，CutOut，Random Erasing，Mask; |
+| 学习率 | learning rate | 优化算法的参数，每次迭代的调整步长； |
+| 迭代轮数 | epoch | 一个epoch是神经网络使用全部训练样本训练一次的过程； |
+| 训练批大小 | batchsize | 每次前向和反向传播使用的样本数量； |
+| 优化器 | optimizer | 优化网络的时候使用的优化函数，比如SGD、Adam等； |
+| AutoAnchor | autoanchor | 目标检测任务中的锚框自适应； |
+| NMS选项 | nms option | 目标检测任务中区别类内和类间的非极大值抑制选项； |
+| 置信度阈值 | confidience threshold | 用于预测框类别的过滤，低于此阈值的预测框都将被删除； |
+| 交并比阈值 | IOU threshold | 对多个重叠框进行极大值筛选，计算所有检测框的得分，依次与得分最高的检测框对比，大于此阈值的检测框被删除；OCR检测中的Box阈值类似； |
+| 自动混合精度 | AMP | 针对不同层采用不同的数据精度，以节省显存并提高计算速度； |
+| 指数移动平均 | EMA | 平滑方法，防止异常值的影响，权重随时间指数递减； |
+| 早停 | Early Stopping | 增加模型泛化性和防止过拟合的方法； |
+| 预热策略 | WarmUp | 操作训练初始阶段的learning rate，使模型更快的收敛； |
+| 多尺度训练 | MST | 实现对不同尺度的输入图像进行训练，提高检测模型对不同大小物体的检测泛化性； |
+| 损失函数 | loss function | 用于评估模型预测值和真实值的差距程度，损失越小，模型性能越好； |
+| 学习率调度 | learning rate scheduler | 学习率调整策略，训练过程中动态的调整学习率以适应梯度下降过程，包括StepLR、CosineAnnealingLR、LinearLR、MultiStepLR等； |
+| 损失刷新步长 | loss refresh step | 界面Loss曲线绘制频率，以batch为单位； |
+| GPU索引 | gpu index | 显卡索引； |
 
 按照不同的任务配置好对应参数后，可以点击`增强样本按钮`查看经过数据增强的部分示例样本；点击`学习率曲线`可以查看不同的学习率策略导致的学习率变化；点击`开始训练按钮`，训练的信息会在右上方面板显示，损失曲线和指标曲线会在中间位置绘制；示例样本的预测结果会在右下面板迭代显示每个epoch的变化。训练时界面如下图：
 
@@ -3289,9 +3289,9 @@ AI Cube包含5个功能页，“项目”页面主要实现项目管理功能，
 
 进入`评估页面`，选择训练好的模型，然后选择测试方式。测试方式如下：
 
-| 测试方式     | 说明                                                         |
-| ------------ | ------------------------------------------------------------ |
-| 测试集测试   | 对拆分得到的测试集进行测试评估，输出测试指标数据；           |
+| 测试方式 | 说明 |
+| --- | --- |
+| 测试集测试 | 对拆分得到的测试集进行测试评估，输出测试指标数据； |
 | 额外数据测试 | 使用和训练数据集相同格式的带标注数据进行测试，输出测试指标数据； |
 | 图像目录测试 | 只选择使用训练的模型和参数对图片目录下的所有无标注样本进行推理，无测试指标； |
 
@@ -3336,35 +3336,35 @@ AICube 训练产出的部署包与在线训练平台共用同一套部署脚本�
 
 除此之外，`CanMV/sdcard/examples/16-AI-Cube` 目录下提供了一组**直接调用 `aicube` 原生后处理模块**的独立示例，不依赖 `libs/PlatTasks.py` 封装，便于您参考如何自行对接 AICube 模型：
 
-|脚本名称|脚本说明|
-|--|--|
-|ClassificationApp.py|图像分类任务示例。|
-|DetectionApp.py|目标检测任务示例，支持 `AnchorBaseDet`/`AnchorFreeDet`/`GFLDet` 三种检测头，通过部署配置文件中的 `model_type` 自动选择对应的 `aicube` 后处理接口。|
-|SegmentationApp.py|语义分割任务示例。|
-|MultiLabelApp.py|多标签分类任务示例。|
-|OCR_Det.py|OCR检测任务示例。|
-|SelfLearningApp.py|自学习（度量学习）任务示例，通过特征库比对实现免重训的新类别识别。|
-|DataCollectionCamera.py|数据采集脚本，按开发板上的 key 按键拍照，图像保存到 `/sdcard/examples/data/`。将其改名为 `main.py` 放到 `/sdcard` 下可开机自动运行。|
+| 脚本名称 | 脚本说明 |
+| --- | --- |
+| ClassificationApp.py | 图像分类任务示例。 |
+| DetectionApp.py | 目标检测任务示例，支持 `AnchorBaseDet`/`AnchorFreeDet`/`GFLDet` 三种检测头，通过部署配置文件中的 `model_type` 自动选择对应的 `aicube` 后处理接口。 |
+| SegmentationApp.py | 语义分割任务示例。 |
+| MultiLabelApp.py | 多标签分类任务示例。 |
+| OCR_Det.py | OCR检测任务示例。 |
+| SelfLearningApp.py | 自学习（度量学习）任务示例，通过特征库比对实现免重训的新类别识别。 |
+| DataCollectionCamera.py | 数据采集脚本，按开发板上的 key 按键拍照，图像保存到 `/sdcard/examples/data/`。将其改名为 `main.py` 放到 `/sdcard` 下可开机自动运行。 |
 
 💡 **在线训练平台部署脚本介绍**：
 
-|脚本名称|脚本说明|
-|--|--|
-|deploy_cls_image.py|图像分类单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。|
-|deploy_cls_video.py|图像分类视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_det_image.py|目标检测单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。|
-|deploy_det_video.py|目标检测视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_seg_image.py|语义分割单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。|
-|deploy_seg_video.py|语义分割视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_ocrdet_image.py|OCR检测单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。|
-|deploy_ocrdet_video.py|OCR检测视频流推理脚本，脚本详情见脚本内注释。|
-|deploy_ocrrec_image.py|OCR识别单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。考虑到平台OCR识别模型单次推理读入的数据为长条状文本，因此**不支持**视频流推理。|
-|deploy_ocr_image.py|OCR单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。|
-|deploy_ocr_video.py|OCR视频流推理脚本，脚本详情见脚本内注释。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。|
-|deploy_ml_image.py|度量学习单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。输出为对应维度的特征，后续操作视应用场景修改。|
-|deploy_ml_video.py|度量学习视频流推理脚本，脚本详情见脚本内注释。输出为对应维度的特征，后续操作视应用场景修改。|
-|deploy_multl_image.py|多标签分类单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。|
-|deploy_multl_video.py|多标签分类视频流推理脚本，脚本详情见脚本内注释。|
+| 脚本名称 | 脚本说明 |
+| --- | --- |
+| deploy_cls_image.py | 图像分类单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。 |
+| deploy_cls_video.py | 图像分类视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_det_image.py | 目标检测单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。 |
+| deploy_det_video.py | 目标检测视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_seg_image.py | 语义分割单图推理脚本，您需要在自行增加测试图片，并修改脚本内读入图片的路径。 |
+| deploy_seg_video.py | 语义分割视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_ocrdet_image.py | OCR检测单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。 |
+| deploy_ocrdet_video.py | OCR检测视频流推理脚本，脚本详情见脚本内注释。 |
+| deploy_ocrrec_image.py | OCR识别单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。考虑到平台OCR识别模型单次推理读入的数据为长条状文本，因此**不支持**视频流推理。 |
+| deploy_ocr_image.py | OCR单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。 |
+| deploy_ocr_video.py | OCR视频流推理脚本，脚本详情见脚本内注释。双模型任务，需要同时添加OCR检测和OCR识别的部署包，注意修改脚本内目录路径。 |
+| deploy_ml_image.py | 度量学习单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。输出为对应维度的特征，后续操作视应用场景修改。 |
+| deploy_ml_video.py | 度量学习视频流推理脚本，脚本详情见脚本内注释。输出为对应维度的特征，后续操作视应用场景修改。 |
+| deploy_multl_image.py | 多标签分类单图推理脚本，您需要在自行增加测试图片，并脚本修改读入图片的路径。 |
+| deploy_multl_video.py | 多标签分类视频流推理脚本，脚本详情见脚本内注释。 |
 
 ##### 部署说明
 
@@ -3483,8 +3483,8 @@ def main():
 要点：
 
 | 要点 | 说明 |
-|------|------|
-| `display_mode="auto"` + `display_size=None` | 由 `libs/DisplayConfig.py` 按 `os.uname()` 查表选屏，同一份脚本可在不同开发板运行。取值见 [PipeLine 手册](./api/aidemo/pipeline_module_api_manual.md#init) |
+| --- | --- |
+| `display_mode="auto"` + `display_size=None` | 由 `libs/DisplayConfig.py` 按 `os.uname()` 查表选屏，同一份脚本可在不同开发板运行。取值见 [PipeLine 手册](./api/aidemo/pipeline_module_api_manual.md#pipeline-constructor) |
 | `create()` 后取 `get_display_size()` | 屏驱动可能不支持请求的分辨率而使用自己的默认值，构造时传入的 `display_size` 会被实际值覆盖 |
 | `os.exitpoint()` | 不加的话，IDE 点停止无法及时中断主循环 |
 | `try ... finally` | 保证任何退出路径都释放资源。释放顺序是先模型（`deinit()`）后 PipeLine（`destroy()`） |
@@ -3535,7 +3535,7 @@ app = ModelB(...)
 开发板上的 `28-APP_CENTER/model_cleanup.py` 提供了两个可以直接复用的辅助函数：
 
 | 函数 | 用途 |
-|------|------|
+| --- | --- |
 | `deinit_model(model, pipelines=(), tensor_lists=())` | 在 `AIBase.deinit()` 之外，额外释放子类自行创建的 tensor 列表和 `Ai2d` 实例。适合多级预处理、多输入模型 |
 | `deinit_with_retry(model)` | 释放失败时先 `gc.collect()` 再重试一次。`deinit()` 是幂等的，重试安全 |
 
@@ -3557,7 +3557,7 @@ app = ModelB(...)
 ### 排查内存问题
 
 | 现象 | 可能原因 |
-|------|----------|
+| --- | --- |
 | 第二次运行脚本就失败，重启后正常 | 上次退出时没有 `deinit()`，内存没归还。检查 `try/finally` |
 | 加载第二个模型时报内存不足 | 切换模型前没有 `deinit()`，或模型太大无法共存 |
 | 长时间运行后越来越卡最终崩溃 | 主循环里缺少 `gc.collect()`，或每帧都在新建对象（如每帧 `image.Image(...)`、每帧重新 `build()` ai2d） |
@@ -4807,7 +4807,7 @@ requested_display_size = None
 完整代码见开发板上的 **此电脑->CanMV->sdcard->examples->21-AI-With-Others->face_detect_yunet_from_mp4.py**。
 
 ## FAQ
-  
+
 ### 开发过程中如何查找问题所在？
 
 📝 首先根据不同的阶段和错误采取不同的方法：

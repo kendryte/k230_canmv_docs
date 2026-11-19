@@ -1,10 +1,10 @@
-# `Audio` Module API Manual
+# Audio Capture, Playback, and Encoding/Decoding API Reference
 
 ## Overview
 
 This manual aims to provide a detailed introduction to the CanMV audio module, guiding developers on how to implement audio capture and playback functionality by calling Python API interfaces.
 
-## API Introduction
+## API Reference
 
 ### wave
 
@@ -30,17 +30,17 @@ open(f, mode=None)
 
 **Parameters**
 
-| Parameter Name | Description                              | Input / Output |
-|----------|------------------------------------------|-----------|
-| f        | File name                                | Input     |
-| mode     | Open mode ('r', 'rb', 'w', 'wb')        | Input     |
+| Parameter | Description |
+| --- | --- |
+| f | File Name |
+| mode | Open mode ('r', 'rb', 'w', 'wb') |
 
 **Return Value**
 
-| Return Value                          | Description        |
-|---------------------------------------|--------------------|
-| Wave_read or Wave_write class object  | Success            |
-| Other                                 | Failure, raises exception |
+| Return Value | Description |
+| --- | --- |
+| Wave_read or Wave_write class object | Success |
+| Other | Failure, raises exception |
 
 #### wave.Wave_read
 
@@ -60,14 +60,14 @@ get_channels()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------------|
-| >0     | Success     |
-| 0      | Failure     |
+| --- | --- |
+| >0 | Success |
+| 0 | Failure |
 
 ##### get_sampwidth
 
@@ -83,14 +83,14 @@ get_sampwidth()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-| Return Value                                     | Description |
-|-------------------------------------------------|------------|
-| >0 (valid range [1, 2, 3, 4] corresponding to sample precision [8, 16, 24, 32]) | Success     |
-| 0                                               | Failure     |
+| Return Value | Description |
+| --- | --- |
+| >0 (valid range [1, 2, 3, 4] corresponding to sample precision [8, 16, 24, 32]) | Success |
+| 0 | Failure |
 
 ##### get_framerate
 
@@ -106,14 +106,14 @@ get_framerate()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-| Return Value             | Description |
-|--------------------------|------------|
-| >0 (valid range (8000~192000)) | Success     |
-| 0                        | Failure     |
+| Return Value | Description |
+| --- | --- |
+| >0 (valid range (8000~192000)) | Success |
+| 0 | Failure |
 
 ##### read_frames
 
@@ -129,15 +129,15 @@ read_frames(nframes)
 
 **Parameters**
 
-| Parameter Name | Description                                        | Input / Output |
-|----------|---------------------------------------------|-----------|
-| nframes  | Number of frames to read (number of channels × sample precision per sample point / 8 ) | Input     |
+| Parameter | Description |
+| --- | --- |
+| nframes | Number of frames to read (number of channels × sample precision per sample point / 8 ) |
 
 **Return Value**
 
-| Return Value         | Description |
-|----------------------|-------------|
-| bytes byte sequence  |             |
+| Return Value | Description |
+| --- | --- |
+| bytes byte sequence | |
 
 #### wave.Wave_write
 
@@ -157,13 +157,13 @@ set_channels(nchannels)
 
 **Parameters**
 
-| Parameter Name | Description       | Input / Output |
-|----------------|-------------------|----------------|
-| nchannels      | Number of channels | Input         |
+| Parameter | Description |
+| --- | --- |
+| nchannels | Number of channels |
 
 **Return Value**
 
-None
+None.
 
 ##### set_sampwidth
 
@@ -179,13 +179,13 @@ set_sampwidth(sampwidth)
 
 **Parameters**
 
-| Parameter Name | Description                                                              | Input / Output |
-|----------------|--------------------------------------------------------------------------|----------------|
-| sampwidth      | Sample byte width, valid range [1, 2, 3, 4] corresponding to sample precision [8, 16, 24, 32] | Input         |
+| Parameter | Description |
+| --- | --- |
+| sampwidth | Sample byte width, valid range [1, 2, 3, 4] corresponding to sample precision [8, 16, 24, 32] |
 
 **Return Value**
 
-None
+None.
 
 ##### set_framerate
 
@@ -201,13 +201,13 @@ set_framerate(framerate)
 
 **Parameters**
 
-| Parameter Name | Description                | Input / Output |
-|----------------|----------------------------|----------------|
-| framerate      | Sample rate [8000~192000]  | Input          |
+| Parameter | Description |
+| --- | --- |
+| framerate | Sample rate [8000~192000] |
 
 **Return Value**
 
-None
+None.
 
 ##### write_frames
 
@@ -223,13 +223,13 @@ write_frames(data)
 
 **Parameters**
 
-| Parameter Name | Description                        | Input / Output |
-|----------------|------------------------------------|----------------|
-| data           | Audio data (bytes byte sequence)   | Input          |
+| Parameter | Description |
+| --- | --- |
+| data | Audio data (bytes byte sequence) |
 
 **Return Value**
 
-None
+None.
 
 ### pyaudio
 
@@ -253,14 +253,13 @@ open(*args, **kwargs)
 
 **Parameters**
 
-Variable parameters, refer to [`Stream.__init__`].
+Variable , refer to [`Stream.__init__`].
 
 **Return Value**
-
-| Return Value          | Description |
-|----------------------|-------------|
-| py:class:`Stream`    | Success     |
-| Other                | Failure, throws an exception |
+| Return Value | Description |
+| --- | --- |
+| py:class:`Stream` | Success |
+| Other | Failure, an exception |
 
 ##### close
 
@@ -276,13 +275,13 @@ close(stream)
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
-**Note**
+**Notes**
 
 This function will call the `close` method in the Stream object and remove the Stream object from the PyAudio object. Therefore, this function does not need to be called, you can directly call the Stream.close method.
 
@@ -300,13 +299,13 @@ terminate()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
-**Note**
+**Important Notes**
 
 This function will call the `close` method in the Stream object and remove the Stream object from the PyAudio object. Therefore, this function does not need to be called, you can directly call the Stream.close method.
 
@@ -340,24 +339,24 @@ __init__(
 
 **Parameters**
 
-| Parameter Name          | Description                                                                                                                                                                                                                                                                                          | Input / Output |
-|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------|
-| PA_manager              | PyAudio class object                                                                                                                                                                                                                                                                                 | Input          |
-| rate                    | Sampling rate                                                                                                                                                                                                                                                                                        | Input          |
-| channels                | Number of channels                                                                                                                                                                                                                                                                                   | Input          |
-| format                  | Sample size in bytes                                                                                                                                                                                                                                                                                 | Input          |
-| input                   | Whether it is an audio input, default value is False                                                                                                                                                                                                                                                | Input          |
-| output                  | Whether it is an audio output, default value is False                                                                                                                                                                                                                                               | Input          |
-| input_device_index      | Input path index [0,1], default value is None (use the default path 0). 0: I2S path (the specific link is determined by enable_codec: when enabled, it is the analog path of the built-in audio codec; when disabled, it is the I2S digital path); 1: PDM digital path                       | Input          |
-| output_device_index     | Output path index [0,1], default value is None (use the default path 0). 0: I2S path (the specific link is determined by enable_codec: when enabled, it is the analog path of the built-in audio codec; when disabled, it is the I2S digital path); 1: fixed as I2S digital path                | Input          |
-| enable_codec            | Whether to enable the built-in audio codec, default value is True                                                                                                                                                                                                                                    | Input          |
-| frames_per_buffer       | Number of frames per buffer                                                                                                                                                                                                                                                                          | Input          |
-| start                   | Whether to start immediately, default value is True                                                                                                                                                                                                                                                 | Input          |
-| stream_callback         | Input / output callback function                                                                                                                                                                                                                                                                     | Input          |
+| Parameter | Description |
+| --- | --- |
+| PA_manager | PyAudio class object |
+| rate | Sampling rate |
+| channels | Number of channels |
+| format | Sample size in bytes |
+| input | Whether it is an audio input, default value is False |
+| output | Whether it is an audio output, default value is False |
+| input_device_index | Input path index [0,1], default value is None (use the default path 0). 0: I2S path (the specific link is determined by enable_codec: when enabled, it is the analog path of the built-in audio codec; when disabled, it is the I2S digital path); 1: PDM digital path |
+| output_device_index | Output path index [0,1], default value is None (use the default path 0). 0: I2S path (the specific link is determined by enable_codec: when enabled, it is the analog path of the built-in audio codec; when disabled, it is the I2S digital path); 1: fixed as I2S digital path |
+| enable_codec | Whether to enable the built-in audio codec, default value is True |
+| frames_per_buffer | Number of frames per buffer |
+| start | Whether to start immediately, default value is True |
+| stream_callback | Input / output callback function |
 
 **Return Value**
 
-None
+None.
 
 ##### start_stream
 
@@ -373,11 +372,11 @@ start_stream()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
 ##### stop_stream
 
@@ -393,11 +392,11 @@ stop_stream()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
 ##### read
 
@@ -413,15 +412,15 @@ read(frames)
 
 **Parameters**
 
-| Parameter Name | Description | Input / Output |
-|----------------|-------------|----------------|
-| frames         | Number of frames | Input      |
+| Parameter | Description |
+| --- | --- |
+| frames | Number of frames |
 
 **Return Value**
 
-| Return Value  | Description      |
-|---------------|------------------|
-| bytes         | The read audio data |
+| Return Value | Description |
+| --- | --- |
+| bytes | The read audio data |
 
 ##### write
 
@@ -437,13 +436,13 @@ write(data)
 
 **Parameters**
 
-| Parameter Name | Description                          | Input / Output |
-|----------------|--------------------------------------|----------------|
-| data           | Audio data (bytes byte sequence)     | Input          |
+| Parameter | Description |
+| --- | --- |
+| data | Audio data (bytes byte sequence) |
 
 **Return Value**
 
-None
+None.
 
 ##### volume
 
@@ -459,10 +458,10 @@ volume(vol = None, channel = LEFT_RIGHT)
 
 **Parameters**
 
-| Parameter Name | Description                                                                                            | Input / Output |
-|----------------|--------------------------------------------------------------------------------------------------------|----------------|
-| vol            | Volume value to set                                                                                    | Input          |
-| channel        | Channel selection: LEFT (left channel), RIGHT (right channel), LEFT_RIGHT (left and right channels)     | Input          |
+| Parameter | Description |
+| --- | --- |
+| vol | Volume value to set |
+| channel | Channel selection: LEFT (left channel), RIGHT (right channel), LEFT_RIGHT (left and right channels) |
 
 **Return Value**
 
@@ -483,13 +482,13 @@ enable_audio3a(audio3a_value)
 
 **Parameters**
 
-| Parameter Name | Description                                                                                                                                                                        | Input / Output |
-|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------|
-| audio3a_value  | Audio 3a enable items: AUDIO_3A_ENABLE_ANS (audio noise suppression), UDIO_3A_ENABLE_AGC (automatic gain control), AUDIO_3A_ENABLE_AEC (echo cancellation)                            | Input          |
+| Parameter | Description |
+| --- | --- |
+| audio3a_value | Audio 3a enable items: AUDIO_3A_ENABLE_ANS (audio noise suppression), UDIO_3A_ENABLE_AGC (automatic gain control), AUDIO_3A_ENABLE_AEC (echo cancellation) |
 
 **Return Value**
 
-None
+None.
 
 ##### audio3a_send_far_echo_frame
 
@@ -505,18 +504,18 @@ audio3a_send_far_echo_frame(frame_data,data_len)
 
 **Parameters**
 
-| Parameter Name | Description                                       | Input / Output |
-|----------------|---------------------------------------------------|----------------|
-| frame_data     | Far-end reference audio data (bytes byte sequence) | Input          |
-| data_len       | Data length                                       | Input          |
+| Parameter | Description |
+| --- | --- |
+| frame_data | Far-end reference audio data (bytes byte sequence) |
+| data_len | Data length |
 
 **Return Value**
 
-None
+None.
 
 <a id="examples"></a>
 
-## Example Programs
+## Usage Example
 
 ### Audio Capture and Save as WAV File Example
 

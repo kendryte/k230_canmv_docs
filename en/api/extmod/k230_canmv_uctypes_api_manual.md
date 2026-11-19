@@ -1,4 +1,4 @@
-# `uctypes` Module API Manual
+# Binary Data Mapping (uctypes) API Reference
 
 ## Overview
 
@@ -21,21 +21,21 @@ This module provides a way to access binary data in a structured manner. It is t
 ```python
 import uctypes
 
-# Example 1: Parsing part of an ELF file header
+# 示例 1: 解析 ELF 文件头的一部分
 ELF_HEADER = {
     "EI_MAG": (0x0 | uctypes.ARRAY, 4 | uctypes.UINT8),
     "EI_DATA": 0x5 | uctypes.UINT8,
     "e_machine": 0x12 | uctypes.UINT16,
 }
 
-# Assume "f" is an ELF file opened in binary mode
+# 假设 "f" 是一个以二进制模式打开的 ELF 文件
 buf = f.read(uctypes.sizeof(ELF_HEADER, uctypes.LITTLE_ENDIAN))
 header = uctypes.struct(uctypes.addressof(buf), ELF_HEADER, uctypes.LITTLE_ENDIAN)
 assert header.EI_MAG == b"\x7fELF"
-assert header.EI_DATA == 1, "Oops, endianness error. You can try using uctypes.BIG_ENDIAN."
+assert header.EI_DATA == 1, "Oops, endianness 错误。可以尝试使用 uctypes.BIG_ENDIAN。"
 print("machine:", hex(header.e_machine))
 
-# Example 2: Data structure in memory (with pointer)
+# 示例 2: 内存中的数据结构（带有指针）
 COORD = {
     "x": 0 | uctypes.FLOAT32,
     "y": 4 | uctypes.FLOAT32,
@@ -47,11 +47,11 @@ STRUCT1 = {
     "ptr": (8 | uctypes.PTR, COORD),
 }
 
-# Assume you have a structure address of "addr"
+# 假设你有一个结构地址为 "addr"
 struct1 = uctypes.struct(addr, STRUCT1, uctypes.NATIVE)
 print("x:", struct1.ptr[0].x)
 
-# Example 3: Accessing CPU registers, STM32F4xx WWDG register
+# 示例 3: 访问 CPU 寄存器， STM32F4xx WWDG 寄存器
 WWDG_LAYOUT = {
     "WWDG_CR": (0, {
         "WDGA": 7 << uctypes.BF_POS | 1 << uctypes.BF_LEN | uctypes.BFUINT32,
@@ -68,14 +68,14 @@ WWDG = uctypes.struct(0x40002c00, WWDG_LAYOUT)
 
 WWDG.WWDG_CFR.WDGTB = 0b10
 WWDG.WWDG_CR.WDGA = 1
-print(" Current counter :", WWDG.WWDG_CR.T)
+print(" 当前计数器 :", WWDG.WWDG_CR.T)
 ```
 
 ### Structure Layout Definition
 
 `uctypes` uses Python dictionaries to define structure layouts. The keys in the dictionary are field names, and the values are field attributes (such as offset, data type, etc.). The offset of a field is calculated in bytes from the starting position of the structure.
 
-Examples:
+**Example**
 
 - **Scalar type**:
 
@@ -136,13 +136,13 @@ That is, the value is a 2-tuple, where the first element is the result of bitwis
 
 That is, `value` is a scalar value type containing the given bitfield (the type name is similar to a scalar type, but prefixed with `BF`), bitwise OR-ed with the offset of the scalar value containing the bitfield, and further bitwise OR-ed with the position and length values of the bitfield within the scalar value, shifted by the `BF_POS` and `BF_LEN` bits, respectively. The position of the bitfield is counted starting from the least significant bit of the scalar (position `0`), and is the rightmost bit of the field (in other words, it is the number of bits the scalar needs to be right-shifted to extract the bitfield).
 
-In the above example, first a `UINT16` value will be extracted at offset `0` (this detail may be important when accessing hardware registers, as specific access sizes and alignments are required), and then a bitfield is extracted, whose rightmost bit is the `lsbit` bit of this `UINT16`, with a length of `bitsize` bits. For example, if `lsbit` is `0` and `bitsize` is `8`, it will actually access the least significant byte of `UINT16`.
+In the above example, a `UINT16` value will first be extracted from the offset `0` (which may be important when accessing hardware register because of the need for specific access sizes and alignments) and then a field will be extracted from the top right of this `UINT16` at `lsbit` with a length of `bitsize`. For example, if `lsbit` Yes. `0`, `bitsize` Yes. `8` When, in fact, it's going to visit `UINT16` is the minimum valid byte.
 
 Note that bitfield operations are independent of target endianness, in particular the above example will access the least significant byte of `UINT16`, regardless of whether the structure is little-endian or big-endian. But this depends on the least significant bit being numbered as `0`. Some targets may use different numbering in their native ABI, but `uctypes` always uses the standardized numbering described above.
 
-## API Introduction
+## API Reference
 
-### `struct` Class
+### struct class
 
 ```python
 class uctypes.struct(addr, descriptor, layout_type=NATIVE)
@@ -150,78 +150,110 @@ class uctypes.struct(addr, descriptor, layout_type=NATIVE)
 
 Instantiate a structure object based on a memory address, descriptor, and layout type.
 
-**Parameters**:
+**Parameters**
 
-- `addr`: Memory address
-- `descriptor`: Structure descriptor (dictionary)
-- `layout_type`: Optional, defaults to `NATIVE` (native byte order) (see below)
+| Parameter Name | Description |
+| --- | --- |
+| `addr` | Memory Address |
+| `descriptor` | Structure Descriptors (dictionaries) |
+| `layout_type` | Optional, Default to `NATIVE` (Birth byte sequence) (see below) |
 
-**Return value**: Returns a structure object
+**Return Value**
 
-### `sizeof`
+Return to Structure Object
+
+### sizeof
+
+**Description**
+
+Returns the size of the data structure in bytes. The struct argument can be a structure class or a specific instantiated structure object (or its aggregate fields).
+
+**Syntax**
 
 ```python
 uctypes.sizeof(struct, layout_type=NATIVE)
 ```
 
-Returns the size of the data structure in bytes. The struct argument can be a structure class or a specific instantiated structure object (or its aggregate fields).
+**Parameters**
 
-**Parameters**:
+| Parameter Name | Description |
+| --- | --- |
+| `struct` | Structure type or example |
+| `layout_type` | Optional, Default to `NATIVE` (See below) |
 
-- `struct`: Structure class or instance
-- `layout_type`: Optional, defaults to `NATIVE` (see below).
+**Return Value**
 
-**Return value**: Size of the structure
+Size of structure
 
-### `addressof`
+### addressof
+
+**Description**
+
+Returns the memory address of an object.
+
+**Syntax**
 
 ```python
 uctypes.addressof(obj)
 ```
 
-Returns the memory address of an object.
+**Parameters**
 
-**Parameters**:
+| Parameter | Description |
+| --- | --- |
+| `obj` | Object to support the buffer protocol |
 
-- `obj`: An object that supports the buffer protocol
+**Return Value**
 
-**Return value**: The memory address of the object
+Memory address of the object
 
-### `bytes_at`
+### bytes_at
+
+**Description**
+
+Captures memory at the given address and size, returning an immutable `bytes` object.
+
+**Syntax**
 
 ```python
 uctypes.bytes_at(addr, size)
 ```
 
-Captures memory at the given address and size, returning an immutable `bytes` object.
+### bytearray_at
 
-### `bytearray_at`
+**Description**
+
+Captures memory at the given address and size, returning a mutable `bytearray` object.
+
+**Syntax**
 
 ```python
 uctypes.bytearray_at(addr, size)
 ```
 
-Captures memory at the given address and size, returning a mutable `bytearray` object.
+### string_at
 
-### `string_at`
+**Description**
+
+Fetches a string from the given address, with a maximum length of the specified `size`.
+
+**Syntax**
 
 ```python
 uctypes.string_at(addr, size=1048576)
 ```
 
-Fetches a string from the given address, with a maximum length of the specified `size`.
-
 ## Constant Definitions
 
-### `uctypes.LITTLE_ENDIAN`
+### uctypes.LITTLE_ENDIAN
 
 Represents the little-endian byte order layout type.
 
-### `uctypes.BIG_ENDIAN`
+### uctypes.BIG_ENDIAN
 
 Represents the big-endian byte order layout type.
 
-### `uctypes.NATIVE`
+### uctypes.NATIVE
 
 Represents the layout type with native byte order and alignment.
 
@@ -238,11 +270,11 @@ Defines integer types of various bit widths, including:
 
 - `uctypes.FLOAT32`, `uctypes.FLOAT64`
 
-### `uctypes.VOID`
+### uctypes.VOID
 
 Used to represent the void type, commonly used for pointers.
 
-### `uctypes.PTR` `uctypes.ARRAY`
+### uctypes.PTR uctypes.ARRAY
 
 Type constants for pointers and arrays. Note that structures do not have an explicit constant; it is implicit: an aggregate type without the `PTR` or `ARRAY` flag is a structure.
 

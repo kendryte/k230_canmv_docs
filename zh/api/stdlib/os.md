@@ -1,18 +1,18 @@
-# `uos` – 基本操作系统服务
+# 操作系统服务（os/uos）API 参考
+
+## 概述
 
 该模块提供了部分 CPython 操作系统模块的功能子集。有关详细信息，请参阅原始 CPython 文档：[os](https://docs.python.org/3.5/library/os.html#module-os)。
 
 `uos` 模块包含用于文件系统的访问与挂载、终端重定向与复制，以及诸如 `uname` 和 `urandom` 等系统信息和随机数生成函数。
 
-## 函数
+## API 参考
 
 ### 基础功能
 
-#### `uname`
+#### uname
 
-```python
-uos.uname()
-```
+**描述**
 
 返回一个包含有关底层机器及其操作系统信息的元组。该元组包含以下五个字段，每个字段均为字符串：
 
@@ -22,45 +22,65 @@ uos.uname()
 - `version`  – MicroPython 版本及构建日期。
 - `machine`  – 硬件标识符（如主板型号、CPU 类型等）。
 
-#### `urandom`
+**语法**
+
+```python
+uos.uname()
+```
+
+#### urandom
+
+**描述**
+
+生成并返回包含 `n` 个随机字节的字节对象。随机字节尽可能由硬件随机数生成器提供。
+
+**语法**
 
 ```python
 uos.urandom(n)
 ```
 
-生成并返回包含 `n` 个随机字节的字节对象。随机字节尽可能由硬件随机数生成器提供。
+#### cpu_usage
 
-#### `cpu_usage`
+**描述**
+
+返回当前系统 CPU 的使用率，范围为 `0` 到 `100`。
+
+**语法**
 
 ```python
 uos.cpu_usage()
 ```
 
-返回当前系统 CPU 的使用率，范围为 `0` 到 `100`。
-
 ### 文件系统操作
 
-#### `chdir`
+#### chdir
+
+**描述**
+
+更改当前工作目录。
+
+**语法**
 
 ```python
 uos.chdir(path)
 ```
 
-更改当前工作目录。
+#### getcwd
 
-#### `getcwd`
+**描述**
+
+获取当前工作目录的路径。
+
+**语法**
 
 ```python
 uos.getcwd()
 ```
 
-获取当前工作目录的路径。
+#### ilistdir
 
-#### `ilistdir`
-
-```python
-uos.ilistdir([dir])
-```
+**描述**
 
 返回指定目录（或当前目录）的条目信息。该函数生成一个元组迭代器，其中每个元组的形式为 `(name, type, inode [, size])`。
 
@@ -69,27 +89,39 @@ uos.ilistdir([dir])
 - `inode`：文件系统的 inode 值，对于不支持 inode 的文件系统则为 `0`。
 - `size`（可选）：文件大小，若无法获取则为 `-1`。
 
-#### `listdir`
+**语法**
+
+```python
+uos.ilistdir([dir])
+```
+
+#### listdir
+
+**描述**
+
+列出指定目录中的所有条目。如果未指定目录，则列出当前目录。
+
+**语法**
 
 ```python
 uos.listdir([dir])
 ```
 
-列出指定目录中的所有条目。如果未指定目录，则列出当前目录。
+#### mkdir
 
-#### `mkdir`
+**描述**
+
+在指定路径创建一个新目录。
+
+**语法**
 
 ```python
 uos.mkdir(path)
 ```
 
-在指定路径创建一个新目录。
+#### mkfs
 
-#### `mkfs`
-
-```python
-uos.mkfs(mount_path)
-```
+**描述**
 
 格式化指定挂载点的文件系统。当前仅支持已经挂载的 `/data`。
 
@@ -104,43 +136,63 @@ except OSError as e:
     print("格式化失败:", e)
 ```
 
-#### `remove`
+**语法**
+
+```python
+uos.mkfs(mount_path)
+```
+
+#### remove
+
+**描述**
+
+删除指定路径的文件。
+
+**语法**
 
 ```python
 uos.remove(path)
 ```
 
-删除指定路径的文件。
+#### rmdir
 
-#### `rmdir`
+**描述**
+
+删除指定路径的目录。
+
+**语法**
 
 ```python
 uos.rmdir(path)
 ```
 
-删除指定路径的目录。
+#### rename
 
-#### `rename`
+**描述**
+
+重命名指定路径的文件或目录。
+
+**语法**
 
 ```python
 uos.rename(old_path, new_path)
 ```
 
-重命名指定路径的文件或目录。
+#### stat
 
-#### `stat`
+**描述**
+
+返回指定路径的文件或目录的状态信息。
+
+**语法**
 
 ```python
 uos.stat(path)
 ```
 
-返回指定路径的文件或目录的状态信息。
+#### statvfs
 
-#### `statvfs`
-
-```python
-uos.statvfs(path)
-```
+**描述**
 
 获取指定路径文件系统的状态，返回一个元组，包含以下字段：
 
@@ -157,19 +209,27 @@ uos.statvfs(path)
 
 > 目前仅 `f_bsize`， `f_blocks` 和 `f_bfree` 有效
 
-#### `sync`
+**语法**
+
+```python
+uos.statvfs(path)
+```
+
+#### sync
+
+**描述**
+
+同步所有文件系统，将挂起的写操作写入存储设备。
+
+**语法**
 
 ```python
 uos.sync()
 ```
 
-同步所有文件系统，将挂起的写操作写入存储设备。
+#### dupterm
 
-#### `dupterm`
-
-```python
-uos.dupterm(stream_object, index = 0)
-```
+**描述**
 
 在指定的 `stream` 对象上复制或切换 MicroPython 终端（REPL）。`stream_object` 必须实现 `readinto()` 和 `write()` 方法。`stream` 应以非阻塞模式运行，`readinto()` 在没有可读数据时应返回 `None`。
 
@@ -178,3 +238,9 @@ uos.dupterm(stream_object, index = 0)
 如果 `stream_object` 为 `None`，则取消指定槽的终端复制。
 
 返回先前在指定槽中的流对象。
+
+**语法**
+
+```python
+uos.dupterm(stream_object, index = 0)
+```

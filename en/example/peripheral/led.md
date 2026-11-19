@@ -1,4 +1,4 @@
-# K230 Controlling NeoPixel Light Strip Tutorial
+# NeoPixel LED Strip Control Example
 
 ## 1. Introduction: What is NeoPixel?
 
@@ -12,12 +12,12 @@ The K230 provides native support for NeoPixel, suitable for creative lighting ef
 
 ## 2. Hardware Connection Instructions
 
-| Item            | Content                         |
-| --------------- | ------------------------------- |
-| Control Pin     | GPIO42 (used in example)        |
+| Item | Content |
+| --- | --- |
+| Control Pin | GPIO42 (used in example) |
 | LED Power Supply | External power supply recommended (5V) |
-| GND Grounding   | Common ground with K230 board GND |
-| LED Count Limit | Subject to actual test          |
+| GND Grounding | Common ground with K230 board GND |
+| LED Count Limit | Subject to actual test |
 
 > ⚠️ Note: Each WS2812 LED can draw up to 60mA at full brightness; external power is required for multiple LEDs.
 
@@ -28,52 +28,52 @@ import time
 from machine import Pin
 import neopixel
 
-# === Parameter Configuration ===
-NEOPIXEL_PIN = 42     # GPIO pin controlling WS2812
-NUM_PIXELS   = 10     # Number of LEDs
+# === 参数配置 ===
+NEOPIXEL_PIN = 42     # 控制 WS2812 的 GPIO 引脚
+NUM_PIXELS   = 10     # 灯珠个数
 
-# === Initialize NeoPixel ===
+# === 初始化 NeoPixel ===
 np = neopixel.NeoPixel(Pin(NEOPIXEL_PIN), NUM_PIXELS)
 
-# === Function: Set uniform color ===
+# === 函数：统一颜色设置 ===
 def test_colors():
-    print("[TEST] Set uniform color for all LEDs")
-    colors = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]  # Red, Green, Blue, Yellow
+    print("[TEST] 全灯统一设置颜色")
+    colors = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]  # 红绿蓝黄
     for color in colors:
         np.fill(color)
         np.write()
-        print(f" → Color: {color}")
+        print(f" → 颜色: {color}")
         time.sleep(0.5)
 
-# === Function: Light up LEDs one by one ===
+# === 函数：逐个点亮测试 ===
 def test_pixels():
-    print("[TEST] Light up each LED in sequence")
+    print("[TEST] 依次点亮每个灯珠")
     for i in range(NUM_PIXELS):
         np.fill((0, 0, 0))
         np[i] = (0, 255, 128)
         np.write()
-        print(f" → LED {i} lit")
+        print(f" → 灯珠 {i} 点亮")
         time.sleep(0.2)
 
-# === Function: Turn off all LEDs ===
+# === 函数：关闭全部灯珠 ===
 def clear():
     np.fill((0, 0, 0))
     np.write()
-    print("[TEST] All LEDs off")
+    print("[TEST] 全部灯珠熄灭")
 
-# === Main test flow ===
+# === 主测试流程 ===
 def run_test():
     test_colors()
     test_pixels()
     clear()
-    print("[Done] NeoPixel test completed")
+    print("[完成] NeoPixel 测试结束")
 
 run_test()
 ```
 
 ## 4. Code Structure Explanation
 
-### 1️⃣ Initialize the light strip object
+### Initialize the LED strip object
 
 ```python
 np = neopixel.NeoPixel(Pin(42), 10)
@@ -84,16 +84,16 @@ np = neopixel.NeoPixel(Pin(42), 10)
 
 By default, the RGB format is used. You can set colors with `np[i] = (r, g, b)`.
 
-### 2️⃣ Set uniform color
+### Set a uniform color
 
 ```python
 np.fill((255, 0, 0))  # All red
-np.write()            # Write update
+np.write()            # Write updates
 ```
 
 You can use `fill()` to set the color of all LEDs at once, then send it to the LEDs with `write()`.
 
-### 3️⃣ Light up LEDs one by one
+### Light it up one by one
 
 ```python
 for i in range(NUM_PIXELS):
@@ -104,19 +104,19 @@ for i in range(NUM_PIXELS):
 
 Lighting up individual LEDs is used for **LED number identification**, **installation direction debugging**, etc.
 
-### 4️⃣ Turn off LEDs
+### Turn off the LEDs
 
 ```python
 np.fill((0, 0, 0))
 np.write()
 ```
 
-Setting the color to black `(0, 0, 0)` will turn off all LEDs.
+Setting the color to black `(0, 0, 0)` will turn off all the LEDs.
 
 ## V. Common Application Scenarios
 
 | Scenario | Example Description |
-| ------ | ------------------- |
+| --- | --- |
 | Status indicator light | Different colors represent different states |
 | Rainbow light strip | Different LEDs display different colors |
 | Interactive lighting effects | Touch or sensor triggers dynamic changes |
@@ -125,7 +125,7 @@ Setting the color to black `(0, 0, 0)` will turn off all LEDs.
 ## VI. Usage Suggestions and Precautions
 
 | Item | Suggestion Description |
-| ---- | ---------------------- |
+| --- | --- |
 | Number of LEDs | Recommended not to exceed 16, too many may affect system timing |
 | Power supply | Multiple LEDs require external 5V power supply (pay attention to current) |
 | Performance | Disable interrupts during data transmission, frequent refreshing is not recommended |

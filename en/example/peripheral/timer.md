@@ -1,4 +1,4 @@
-# Timer Usage Tutorial
+# Timer Example
 
 ## What is Timer?
 

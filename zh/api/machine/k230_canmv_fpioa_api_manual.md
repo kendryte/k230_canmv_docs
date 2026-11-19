@@ -1,10 +1,10 @@
-# `FPIOA` 模块 API 手册
+# 引脚复用（machine.FPIOA）API 参考
 
 ## 概述
 
 FPIOA（Pin Multiplexer）模块主要负责配置物理引脚（PAD）的功能。在 SoC 中，虽然有多种功能可用，但由于引脚数量有限，多个功能可能会共享同一个 I/O 引脚。此时，每个引脚在同一时刻只能激活一种功能，因此需要通过 IOMUX（即 FPIOA）来选择合适的功能。
 
-## API 介绍
+## API 参考
 
 FPIOA 类位于 `machine` 模块中。
 
@@ -40,21 +40,27 @@ fpioa.get_pin_func(0)
 
 ### 构造函数
 
+**语法**
+
 ```python
 fpioa = FPIOA()
 ```
 
 **参数**
 
-无
+无。
 
-### `set_function` 方法
+### set_function
+
+**描述**
+
+设置引脚的功能。
+
+**语法**
 
 ```python
 FPIOA.set_function(pin, func, ie=-1, oe=-1, pu=-1, pd=-1, st=-1, ds=-1)
 ```
-
-设置引脚的功能。
 
 **参数**
 
@@ -71,52 +77,70 @@ FPIOA.set_function(pin, func, ie=-1, oe=-1, pu=-1, pd=-1, st=-1, ds=-1)
 
 **返回值**
 
-无
+无。
 
-### `get_pin_num` 方法
+### get_pin_num
+
+**描述**
+
+获取指定功能当前所在的引脚。
+
+**语法**
 
 ```python
 fpioa.get_pin_num(func)
 ```
 
-获取指定功能当前所在的引脚。
-
 **参数**
 
-- `func`: 功能号
+| 参数名称 | 描述 |
+| --- | --- |
+| `func` | 功能号 |
 
 **返回值**
 
 返回引脚号，或 `None` 如果未找到相应功能。
 
-### `get_pin_func` 方法
+### get_pin_func
+
+**描述**
+
+获取指定引脚当前的功能。
+
+**语法**
 
 ```python
 fpioa.get_pin_func(pin)
 ```
 
-获取指定引脚当前的功能。
-
 **参数**
 
-- `pin`: 引脚号
+| 参数名称 | 描述 |
+| --- | --- |
+| `pin` | 引脚号 |
 
 **返回值**
 
 返回引脚当前的功能号。
 
-### `help` 方法
+### help
+
+**描述**
+
+打印引脚配置提示信息。
+
+**语法**
 
 ```python
 fpioa.help([number, func=False])
 ```
 
-打印引脚配置提示信息。
-
 **参数**
 
-- `number`: 引脚号或功能号， 可选参数
-- `func`: 是否启用功能号查询，默认为 `False`
+| 参数名称 | 描述 |
+| --- | --- |
+| `number` | 引脚号或功能号， 可选参数 |
+| `func` | 是否启用功能号查询，默认为 `False` |
 
 **返回值**
 

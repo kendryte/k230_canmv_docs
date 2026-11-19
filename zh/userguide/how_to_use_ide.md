@@ -1,4 +1,4 @@
-# 使用 CanMV Visual Studio Code 扩展
+# Visual Studio Code 扩展使用指南
 
 <a id="introduction"></a>
 

@@ -1,14 +1,16 @@
-# `MP4` Module API Manual
+# MP4 Container (media.mp4format) API Reference
 
 ## Overview
 
-This document provides a detailed introduction to the functionality and usage of the K230_CanMV MP4 module API. The MP4 module is primarily used to generate MP4 files. Developers do not need to focus on the underlying implementation details; they only need to call the provided APIs to generate MP4 files in different encoding formats and video resolutions. This document will introduce the MP4Container API and kd_mp4* API separately, helping developers get started quickly and flexibly use these interfaces.
+This document provides a detailed introduction to the features and usage of the K230_CanMV MP4 module APIs. The MP4 module is primarily used to generate MP4 files. Developers do not need to be concerned with low-level implementation details; they only need to call the provided APIs to generate MP4 files with different encoding formats and video resolutions. This document introduces the MP4Container API and the kd_mp4* APIs separately, helping developers get started quickly and use these interfaces flexibly.
 
-## MP4Container API Introduction
+## API Reference
 
-The `MP4Container` class provides convenient methods to record camera footage and capture audio, generating MP4 files. This module simplifies the MP4 file processing workflow and is suitable for application scenarios that do not require attention to underlying implementation details.
+### MP4Container
 
-### MP4Container.Create
+The `MP4Container` class provides convenient methods for recording camera footage and capturing audio to generate MP4 files. This module simplifies the MP4 file processing workflow and is suitable for application scenarios where low-level implementation details do not need to be considered.
+
+#### MP4Container.Create
 
 **Description**
 
@@ -22,17 +24,15 @@ MP4Container.Create(mp4Cfg)
 
 **Parameters**
 
-| Parameter Name | Description              | Input/Output |
-|-----------|---------------------------|-----------|
-| mp4cfg    | MP4Container configuration | Input      |
+| Parameter Name | Description |
+| --- | --- |
+| mp4cfg | MP4Container configuration |
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-### MP4Container.Start
+#### MP4Container.Start
 
 **Description**
 
@@ -46,15 +46,13 @@ MP4Container.Start()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-### MP4Container.Process
+#### MP4Container.Process
 
 **Description**
 
@@ -68,19 +66,17 @@ MP4Container.Process()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-### MP4Container.Stop
+#### MP4Container.Stop
 
 **Description**
 
-Stops the data processing of MP4Container.
+Stops data processing in MP4Container.
 
 **Syntax**
 
@@ -90,15 +86,13 @@ MP4Container.Stop()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-### MP4Container.Destroy
+#### MP4Container.Destroy
 
 **Description**
 
@@ -112,22 +106,21 @@ MP4Container.Destroy()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-## kd_mp4* API Introduction
+### kd_mp4 Low-Level Interfaces
 
-This section describes in detail the low-level function interfaces related to the MP4 module, used for more flexible control over the creation, writing, and reading of MP4 files. These interfaces are suitable for developers who need higher flexibility and control, allowing them to finely control various aspects of MP4 files, including container creation, track management, data writing and reading, and other operations, and can be combined with other modules to generate a comprehensive solution.
+This section describes in detail the low-level function interfaces related to the MP4 module, which provide more flexible control over the creation, writing, and reading of MP4 files. These interfaces are intended for developers who require greater flexibility and control, enabling them to precisely manage every aspect of MP4 files, including container creation, track management, data writing and reading, and other operations, while working with other modules to provide a comprehensive solution.
 
-### kd_mp4_create
+#### kd_mp4_create
 
 **Description**
-Creates an MP4 container instance and initializes the configuration.
+
+Creates an MP4 container instance and initializes its configuration.
 
 **Syntax**
 
@@ -138,22 +131,23 @@ ret = kd_mp4_create(handle, mp4_cfg)
 
 **Parameters**
 
-| Parameter Name | Description              | Input/Output |
-|-----------|-----------------------|-----------|
-| handle    | Output parameter, returns a pointer to the MP4 instance handle | Output      |
-| [config](#k_mp4_config_s)    | MP4 container configuration structure pointer | Input      |
+| Parameter Name | Description |
+| --- | --- |
+| handle | Output parameter; returns a pointer to the MP4 instance handle; Input/Output: Output |
+| [config](#k_mp4_config_s) | Pointer to the MP4 container configuration structure |
 
 **Return Value**
 
-| Return Value  | Description       |
-|---------|------------|
-| 0       | Success       |
-| Non-0    | Failure, see specific implementation for error codes |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-zero | Failure; see the specific implementation for the error code |
 
-### kd_mp4_create_track
+#### kd_mp4_create_track
 
 **Description**
-Creates an audio/video track in the MP4 container.
+
+Creates an audio or video track in the MP4 container.
 
 **Syntax**
 
@@ -164,22 +158,23 @@ ret = kd_mp4_create_track(handle, track_handle, track_info)
 
 **Parameters**
 
-| Parameter Name     | Description                  | Input/Output |
-|--------------|-----------------------|-----------|
-| handle       | MP4 instance handle         | Input      |
-| track_handle       | Output parameter, pointer to the audio/video track instance handle         | Output      |
-| [track_info](#k_mp4_track_info_s)   | Track information structure pointer    | Input      |
+| Parameter Name | Description |
+| --- | --- |
+| handle | MP4 instance handle |
+| track_handle | Output parameter; pointer to the audio or video track instance handle; Input/Output: Output |
+| [track_info](#k_mp4_track_info_s) | Pointer to the track information structure |
 
 **Return Value**
 
-| Return Value  | Description       |
-|---------|------------|
-| 0       | Success       |
-| Non-0    | Failure       |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-zero | Failure |
 
-### kd_mp4_destroy_tracks
+#### kd_mp4_destroy_tracks
 
 **Description**
+
 Destroys all created tracks in the MP4 container.
 
 **Syntax**
@@ -190,23 +185,22 @@ ret = kd_mp4_destroy_tracks(handle)
 
 **Parameters**
 
-| Parameter Name  | Description          | Input/Output |
-|-----------|---------------|-----------|
-| handle    | MP4 instance handle | Input      |
+| Parameter Name | Description |
+| --- | --- |
+| handle | MP4 instance handle |
 
 **Return Value**
 
-| Return Value  | Description       |
-|---------|------------|
-| 0       | Success       |
-| Non-0    | Failure       |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-zero | Failure |
 
----
-
-### kd_mp4_write_frame
+#### kd_mp4_write_frame
 
 **Description**
-Writes a frame of audio/video data to the MP4 file.
+
+Writes a frame of audio or video data to the MP4 file.
 
 **Syntax**
 
@@ -216,23 +210,24 @@ ret = kd_mp4_write_frame(handle, track_id, frame_data)
 
 **Parameters**
 
-| Parameter Name     | Description                  | Input/Output |
-|--------------|-----------------------|-----------|
-| handle       | MP4 instance handle         | Input      |
-| track_id     | ID of the target track        | Input      |
-| [frame_data](#k_mp4_frame_data_s)   | Frame data structure pointer      | Input      |
+| Parameter Name | Description |
+| --- | --- |
+| handle | MP4 instance handle |
+| track_id | ID of the target track |
+| [frame_data](#k_mp4_frame_data_s) | Pointer to the frame data structure |
 
 **Return Value**
 
-| Return Value  | Description       |
-|---------|------------|
-| 0       | Success       |
-| Non-0    | Failure       |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-zero | Failure |
 
-### kd_mp4_get_file_info
+#### kd_mp4_get_file_info
 
 **Description**
-Retrieves global information of the MP4 file (such as total duration, number of tracks).
+
+Obtains global information about the MP4 file, such as total duration and number of tracks.
 
 **Syntax**
 
@@ -243,22 +238,23 @@ ret = kd_mp4_get_file_info(handle, file_info)
 
 **Parameters**
 
-| Parameter Name     | Description                  | Input/Output |
-|--------------|-----------------------|-----------|
-| handle       | MP4 instance handle         | Input      |
-| file_info    | File information structure pointer    | Output      |
+| Parameter Name | Description |
+| --- | --- |
+| handle | MP4 instance handle |
+| file_info | Pointer to the file information structure; Input/Output: Output |
 
 **Return Value**
 
-| Return Value  | Description       |
-|---------|------------|
-| 0       | Success       |
-| Non-0    | Failure       |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-zero | Failure |
 
-### kd_mp4_get_track_by_index
+#### kd_mp4_get_track_by_index
 
 **Description**
-Retrieves detailed information of a specified track by index.
+
+Obtains detailed information about a specified track by index.
 
 **Syntax**
 
@@ -269,25 +265,24 @@ ret = kd_mp4_get_track_by_index(handle, track_index, track_info)
 
 **Parameters**
 
-| Parameter Name      | Description                  | Input/Output |
-|---------------|-----------------------|-----------|
-| handle        | MP4 instance handle         | Input      |
-| track_index   | Track index (starting from 0)| Input      |
-| track_info    | Track information structure pointer    | Output      |
+| Parameter Name | Description |
+| --- | --- |
+| handle | MP4 instance handle |
+| track_index | Track index (starting from 0) |
+| track_info | Pointer to the track information structure; Input/Output: Output |
 
 **Return Value**
 
-| Return Value  | Description       |
-|---------|------------|
-| 0       | Success       |
-| Non-0    | Failure       |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-zero | Failure |
 
----
-
-### kd_mp4_get_frame
+#### kd_mp4_get_frame
 
 **Description**
-Reads a frame of audio/video data from the MP4 file.
+
+Reads a frame of audio or video data from the MP4 file.
 
 **Syntax**
 
@@ -297,27 +292,27 @@ ret = kd_mp4_get_frame(handle, frame_data)
 
 **Parameters**
 
-| Parameter Name     | Description                  | Input/Output |
-|--------------|-----------------------|-----------|
-| handle       | MP4 instance handle         | Input      |
-| frame_data   | Frame data structure pointer      | Output      |
+| Parameter Name | Description |
+| --- | --- |
+| handle | MP4 instance handle |
+| frame_data | Pointer to the frame data structure; Input/Output: Output |
 
 **Return Value**
 
-| Return Value  | Description       |
-|---------|------------|
-| 0       | Success       |
-| Non-0    | Failure       |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-zero | Failure |
 
-## Data Structure Description
+## Data Types and Constants
 
 ### Mp4CfgStr
 
 **Description**
 
-Configuration properties of MP4Container.
+Configuration attributes of MP4Container.
 
-**Definition**
+**Syntax**
 
 ```python
 class Mp4CfgStr:
@@ -336,12 +331,12 @@ class Mp4CfgStr:
 
 **Members**
 
-| Member Name | Description                                                  |
-|-------------|--------------------------------------------------------------|
-| type        | MP4Container type: muxer/demuxer, currently only muxer is supported |
-| muxerCfg    | muxer configuration                                          |
+| Member Name | Description |
+| --- | --- |
+| type | MP4Container type: muxer/demuxer; currently, only muxer is supported |
+| muxerCfg | muxer configuration |
 
-#### Related Data Types and Interfaces
+#### Related Data Types and APIs
 
 - MP4Container.Create
 
@@ -351,7 +346,7 @@ class Mp4CfgStr:
 
 Configuration properties for the MP4Container muxer type.
 
-**Definition**
+**Syntax**
 
 ```python
 class MuxerCfgStr:
@@ -367,15 +362,15 @@ class MuxerCfgStr:
 
 **Members**
 
-| Member Name           | Description            |
-|-----------------------|------------------------|
-| file_name             | Generated MP4 file name |
-| video_payload_type    | Video encoding format   |
-| pic_width             | Video frame width       |
-| pic_height            | Video frame height      |
-| audio_payload_type    | Audio encoding format   |
-| video_start_timestamp | Video start timestamp   |
-| fmp4_flag             | fMP4 format flag        |
+| Member Name | Description |
+| --- | --- |
+| file_name | Generated MP4 file name |
+| video_payload_type | Video encoding format |
+| pic_width | Video frame width |
+| pic_height | Video frame height |
+| audio_payload_type | Audio encoding format |
+| video_start_timestamp | Video start timestamp |
+| fmp4_flag | Flag indicating the fMP4 format |
 
 #### Related Data Types and Interfaces
 
@@ -389,10 +384,10 @@ MP4Container type enumeration.
 
 **Members**
 
-| Member Name                     | Description                                  |
-|---------------------------------|----------------------------------------------|
-| MP4_CONFIG_TYPE_MUXER           | muxer type                                   |
-| MP4_CONFIG_TYPE_DEMUXER         | demuxer type, currently not supported        |
+| Member Name | Description |
+| --- | --- |
+| MP4_CONFIG_TYPE_MUXER | Muxer type |
+| MP4_CONFIG_TYPE_DEMUXER | Demuxer type; currently not supported |
 
 ### video_payload_type
 
@@ -402,10 +397,10 @@ Video encoding type.
 
 **Members**
 
-| Member Name                     | Description                                  |
-|---------------------------------|----------------------------------------------|
-| MP4_CODEC_ID_H264               | H.264 video encoding type                    |
-| MP4_CODEC_ID_H265               | H.265 video encoding type                    |
+| Member Name | Description |
+| --- | --- |
+| MP4_CODEC_ID_H264 | H.264 video encoding type |
+| MP4_CODEC_ID_H265 | H.265 video encoding type |
 
 ### audio_payload_type
 
@@ -415,72 +410,71 @@ Audio encoding type.
 
 **Members**
 
-| Member Name                     | Description                                  |
-|---------------------------------|----------------------------------------------|
-| MP4_CODEC_ID_G711U              | G.711U audio encoding type                   |
-| MP4_CODEC_ID_G711A              | G.711A audio encoding type                   |
+| Member Name | Description |
+| --- | --- |
+| MP4_CODEC_ID_G711U | G.711U audio encoding type |
+| MP4_CODEC_ID_G711A | G.711A audio encoding type |
 
 ### k_mp4_config_s
 
 **Description**
+
 Global configuration structure for the MP4 container.
 
 **Members**
 
-| Member Name      | Description                                                  |
-|------------------|--------------------------------------------------------------|
-| config_type      | Container type (e.g., `K_MP4_CONFIG_MUXER`)                  |
-| muxer_config     | Muxer configuration (file name, encoding format, etc.)       |
-| demuxer_config   | Demuxer configuration (currently not supported)              |
-
----
+| Member Name | Description |
+| --- | --- |
+| config_type | Container type (e.g., `K_MP4_CONFIG_MUXER`) |
+| muxer_config | Muxer configuration (file name, encoding format, etc.) |
+| demuxer_config | Demuxer configuration (currently not supported) |
 
 ### k_mp4_track_info_s
 
 **Description**
-Track information structure, used to create audio and video tracks.
+
+Track information structure used to create audio and video tracks.
 
 **Members**
 
-| Member Name      | Description                                                  |
-|------------------|--------------------------------------------------------------|
-| track_type       | Track type (e.g., `K_MP4_STREAM_VIDEO`)                      |
-| time_scale       | Time base (unit: Hz)                                         |
-| video_info       | Video parameters (resolution, encoding format, etc.)         |
-| audio_info       | Audio parameters (sample rate, number of channels, etc.)     |
-
----
+| Member Name | Description |
+| --- | --- |
+| track_type | Track type (e.g., `K_MP4_STREAM_VIDEO`) |
+| time_scale | Time base (unit: Hz) |
+| video_info | Video parameters (resolution, encoding format, etc.) |
+| audio_info | Audio parameters (sample rate, number of channels, etc.) |
 
 ### k_mp4_frame_data_s
 
 **Description**
-Frame data structure, used to read and write audio and video frames.
+
+Frame data structure used to read and write audio and video frames.
 
 **Members**
 
-| Member Name      | Description                                                  |
-|------------------|--------------------------------------------------------------|
-| codec_id         | Encoding type (e.g., `K_MP4_CODEC_ID_H264`)                  |
-| time_stamp       | Timestamp (unit: millisecond)                                |
-| data             | Data pointer                                                 |
-| data_length      | Data length (bytes)                                          |
-| eof              | End flag (1 indicates the last frame)                        |
+| Member Name | Description |
+| --- | --- |
+| codec_id | Encoding type (e.g., `K_MP4_CODEC_ID_H264`) |
+| time_stamp | Timestamp (unit: milliseconds) |
+| data | Data pointer |
+| data_length | Data length (bytes) |
+| eof | End flag (1 indicates the last frame) |
 
-## Example Programs
+## Usage Examples
 
 ### Example 1
 
-This example demonstrates how to call the `Mp4Container` class to generate MP4 files. Through this example, developers can record camera footage and capture audio to generate MP4 files. The example shows how to create an `Mp4Container` instance, configure MP4 file parameters, and start and stop the MP4 recording process. It is suitable for developers who need to quickly get started with MP4 file generation.
+This example demonstrates how to call the `Mp4Container` class to generate an MP4 file. Through this example, developers can record camera footage and capture audio to generate an MP4 file. This example shows how to create an `Mp4Container` instance, configure MP4 file parameters, and start and stop the MP4 recording process. It is suitable for developers who need to quickly get started with generating MP4 files.
 
 ```python
 from media.mp4format import *
 import os
 
 def canmv_mp4_muxer_test():
-    print("mp4_muxer_test start")
+    print("mp4_muxer_test started")
     width = 1280
     height = 720
-    # For BPI development board, set width and height to 640*360
+    # For BPI development boards, set the width and height to 640*360
     # width=640
     # height=360
     # Instantiate MP4 Container
@@ -498,7 +492,7 @@ def canmv_mp4_muxer_test():
     try:
         while True:
             os.exitpoint()
-            # Process audio and video data and write to file in MP4 format
+            # Process audio and video data and write it to the file in MP4 format
             mp4_muxer.Process()
             frame_count += 1
             print("frame_count = ", frame_count)
@@ -510,21 +504,21 @@ def canmv_mp4_muxer_test():
     mp4_muxer.Stop()
     # Destroy MP4 muxer
     mp4_muxer.Destroy()
-    print("mp4_muxer_test stop")
+    print("mp4_muxer_test stopped")
 
 canmv_mp4_muxer_test()
 ```
 
 ### Example 2
 
-This example demonstrates how to call the kd_mp4* API to directly operate the MP4 module. Through this example, developers can learn how to create an MP4 container, create audio and video tracks, write audio and video frame data, and destroy the MP4 container. This example shows a more low-level operation method and is suitable for developers who need fine-grained control over the MP4 file generation process.
+This example demonstrates how to call the kd_mp4* API to directly operate the MP4 module. Through this example, developers can learn how to create an MP4 container, create audio and video tracks, write audio and video frame data, and destroy the MP4 container. This example demonstrates a lower-level operating method and is suitable for developers who need fine-grained control over the MP4 file generation process.
 
 ```python
-# Save MP4 file example
+# Example of saving an MP4 file
 #
 # Note: You need an SD card to run this example.
 #
-# You can capture audio and video and save it as MP4. The current version only supports MP4 format, with video supporting 264/265 and audio supporting g711a/g711u.
+# You can capture audio and video and save them as MP4. The current version only supports the MP4 format, video supports 264/265, and audio supports g711a/g711u.
 
 from mpp.mp4_format import *
 from mpp.mp4_format_struct import *
@@ -596,9 +590,9 @@ def vi_bind_venc_mp4_test(file_name,width=1280, height=720,venc_payload_type = K
     sensor = Sensor()
     sensor.reset()
     # Set camera output buffer
-    # set chn0 output size
+    # Set chn0 output size
     sensor.set_framesize(width = width, height = height, alignment=12)
-    # set chn0 output format
+    # Set chn0 output format
     sensor.set_pixformat(Sensor.YUV420SP)
 
     # Instantiate video encoder
@@ -633,7 +627,7 @@ def vi_bind_venc_mp4_test(file_name,width=1280, height=720,venc_payload_type = K
     try:
         while True:
             os.exitpoint()
-            ret = encoder.GetStream(streamData,timeout = -1) # Get one or more frames of stream
+            ret = encoder.GetStream(streamData,timeout = -1) # Get one or more frames of encoded stream
             if ret != 0:
                 continue
 
@@ -668,7 +662,7 @@ def vi_bind_venc_mp4_test(file_name,width=1280, height=720,venc_payload_type = K
                 encoder.ReleaseStream(streamData)
                 continue
 
-            # Write video stream to MP4 file (not the first IDR frame)
+            # Write the video stream to the MP4 file (not the first IDR frame)
             for pack_idx in range(0, streamData.pack_cnt):
                 frame_data.codec_id = video_payload_type
                 frame_data.data = streamData.data[pack_idx]
@@ -681,7 +675,7 @@ def vi_bind_venc_mp4_test(file_name,width=1280, height=720,venc_payload_type = K
                     raise OSError("kd_mp4_write_frame failed.")
                 frame_count += 1
 
-            encoder.ReleaseStream(streamData) # Release a frame of stream
+            encoder.ReleaseStream(streamData) # Release one frame of the encoded stream
 
             print("frame_count = ", frame_count)
             if frame_count >= 200:
@@ -716,12 +710,12 @@ if __name__ == "__main__":
 
 ### Example 3
 
-This example demonstrates how to call the kd_mp4* API to directly operate the MP4 module. Through this example, developers can demux MP4 files and extract video and audio streams.
+This example demonstrates how to call the kd_mp4* API to directly operate the MP4 module. Through this example, developers can demux an MP4 file and extract video and audio streams.
 
 ```python
 # MP4 Demuxer example
 #
-# This script demuxes an MP4 file and extracts video and audio streams.
+# This script demuxes an MP4 file and extracts the video and audio streams.
 # Supported video codecs: H.264, H.265
 # Supported audio codecs: G.711A, G.711U
 
@@ -790,9 +784,9 @@ def demuxer_mp4(filename):
     if (video_track == False):
         raise ValueError("video track not found")
 
-    # Record initial system time
+    # Record the initial system time
     start_system_time = time.ticks_ms()
-    # Record initial video timestamp
+    # Record the initial video timestamp
     start_video_timestamp = 0
 
     while (True):
@@ -808,13 +802,13 @@ def demuxer_mp4(filename):
             data = uctypes.bytes_at(frame_data.data,frame_data.data_length)
             print("video frame_data.codec_id:",frame_data.codec_id,"data_length:",frame_data.data_length,"timestamp:",frame_data.time_stamp)
 
-            # Calculate elapsed duration of video timestamp
+            # Calculate the elapsed video timestamp
             video_timestamp_elapsed = frame_data.time_stamp - start_video_timestamp
-            # Calculate elapsed duration of system timestamp
+            # Calculate the elapsed system timestamp
             current_system_time = time.ticks_ms()
             system_time_elapsed = current_system_time - start_system_time
 
-            # If the elapsed system timestamp is less than the elapsed video timestamp, delay
+            # If the elapsed system timestamp is less than the elapsed video timestamp, introduce a delay
             if system_time_elapsed < video_timestamp_elapsed:
                 time.sleep_ms(video_timestamp_elapsed - system_time_elapsed)
 

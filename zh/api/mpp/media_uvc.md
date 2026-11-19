@@ -1,4 +1,4 @@
-# `UVC` 模块 API 手册
+# USB 视频（media.uvc）API 参考
 
 ## 概述
 
@@ -14,7 +14,7 @@
 
 默认只支持单个 UVC 摄像头。
 
-## 推荐流程
+## 使用流程
 
 1. `UVC.probe()` 检测摄像头
 1. `UVC.list_video_mode()` 查看设备支持的模式
@@ -28,9 +28,9 @@
 
 ## API 参考
 
-### `UVC.probe()` - 检测摄像头
+### UVC.probe() - 检测摄像头
 
-**功能**
+**描述**
 
 检测系统当前是否接入 UVC 摄像头，并返回厂商/产品字符串。
 
@@ -44,8 +44,8 @@ plugin, devname = UVC.probe()
 
 **返回值**
 
-| 返回值 | 类型 | 说明 |
-|---|---|---|
+| 返回值 | 返回值 | 描述 |
+| --- | --- | --- |
 | `plugin` | `bool` | 是否检测到 UVC 摄像头 |
 | `devname` | `str` / `None` | 设备信息，格式为 `厂商#产品` |
 
@@ -56,9 +56,9 @@ plugin, devinfo = UVC.probe()
 print(f"detect: {plugin}, devinfo: {devinfo}")
 ```
 
-### `UVC.video_mode()` - 获取或构造视频模式
+### UVC.video_mode() - 获取或构造视频模式
 
-**功能**
+**描述**
 
 - 无参数调用时：返回当前已协商的视频模式
 - 带参数调用时：构造一个目标视频模式对象
@@ -75,12 +75,12 @@ mode = UVC.video_mode(width, height, fourcc, fps)
 
 **参数**
 
-| 参数 | 类型 | 说明 |
-|---|---|---|
-| `width` | `int` | 图像宽度 |
-| `height` | `int` | 图像高度 |
-| `fourcc` | `int` | 像素格式，使用 `UVC.FOURCC_*` 常量 |
-| `fps` | `int` | 目标帧率 |
+| 参数名称 | 描述 |
+| --- | --- |
+| `width` | 类型：`int`；图像宽度 |
+| `height` | 类型：`int`；图像高度 |
+| `fourcc` | 类型：`int`；像素格式，使用 `UVC.FOURCC_*` 常量 |
+| `fps` | 类型：`int`；目标帧率 |
 
 **说明**
 
@@ -88,9 +88,9 @@ mode = UVC.video_mode(width, height, fourcc, fps)
 - `fps` 省略时会以 `frameinterval = 0` 传入底层，由驱动选择默认帧率
 - `UVC.select_video_mode()` 成功后，返回的模式对象会被更新为协商后的实际值
 
-### `UVC.list_video_mode()` - 列举设备支持模式
+### UVC.list_video_mode() - 列举设备支持模式
 
-**功能**
+**描述**
 
 枚举摄像头支持的全部模式列表。列表中的每一项都是一个 `uvc_video_mode` 对象，包含宽、高、`fourcc` 和 `fps`。
 
@@ -107,9 +107,9 @@ for i, mode in enumerate(UVC.list_video_mode()):
     print(f"{i}: {mode}")
 ```
 
-### `UVC.select_video_mode(mode)` - 选择视频模式
+### UVC.select_video_mode(mode) - 选择视频模式
 
-**功能**
+**描述**
 
 根据用户给定的目标模式初始化 UVC 设备，并返回协商后的实际模式。
 
@@ -121,14 +121,14 @@ succ, actual_mode = UVC.select_video_mode(mode)
 
 **参数**
 
-| 参数 | 类型 | 说明 |
-|---|---|---|
-| `mode` | `uvc_video_mode` | 目标模式 |
+| 参数名称 | 描述 |
+| --- | --- |
+| `mode` | 类型：`uvc_video_mode`；目标模式 |
 
 **返回值**
 
-| 返回值 | 类型 | 说明 |
-|---|---|---|
+| 返回值 | 返回值 | 描述 |
+| --- | --- | --- |
 | `succ` | `bool` | 是否初始化成功 |
 | `actual_mode` | `uvc_video_mode` | 协商后的实际模式 |
 
@@ -136,17 +136,17 @@ succ, actual_mode = UVC.select_video_mode(mode)
 
 `UVC.select_video_mode()` 中传入的 `mode.fourcc` 通常使用以下常量：
 
-| 常量 | 说明 |
-|---|---|
+| 常量 | 描述 |
+| --- | --- |
 | `UVC.FOURCC_YUY2` | YUY2 / YUYV 4:2:2 |
 | `UVC.FOURCC_UYVY` | UYVY 4:2:2 |
 | `UVC.FOURCC_NV12` | NV12 4:2:0 |
 | `UVC.FOURCC_I420` | I420 4:2:0 |
 | `UVC.FOURCC_MJPEG` | MJPEG 压缩格式 |
 
-### `UVC.start()` - 启动视频流
+### UVC.start() - 启动视频流
 
-**功能**
+**描述**
 
 启动 UVC 视频流，并配置 `snapshot()` 的返回类型。
 
@@ -158,24 +158,24 @@ success = UVC.start(delay_ms=0, cvt=True)
 
 **参数**
 
-| 参数 | 类型 | 说明 |
-|---|---|---|
-| `delay_ms` | `int` | 启动后额外等待的毫秒数 |
-| `cvt` | `bool` | 是否对 `snapshot()` 返回数据做格式转换 |
+| 参数名称 | 描述 |
+| --- | --- |
+| `delay_ms` | 类型：`int`；启动后额外等待的毫秒数 |
+| `cvt` | 类型：`bool`；是否对 `snapshot()` 返回数据做格式转换 |
 
 **`cvt` 语义**
 
 | 输入格式 | `cvt=True` | `cvt=False` |
-|---|---|---|
+| --- | --- | --- |
 | `FOURCC_MJPEG` | `snapshot()` 返回 NV12 帧（内部走硬件 JPEG 解码） | 返回 JPEG 图像 |
 | `FOURCC_YUY2` | 返回 RGB565 图像 | 返回 YUV422 图像 |
 | `FOURCC_UYVY` | 返回 RGB565 图像 | 返回 YUV422 图像 |
 | `FOURCC_NV12` | 不支持，会在 `snapshot()` 抛异常 | 返回 YUV420 图像 |
 | `FOURCC_I420` | 不支持，会在 `snapshot()` 抛异常 | 返回 YUV420 图像 |
 
-### `UVC.stop()` - 停止视频流
+### UVC.stop() - 停止视频流
 
-**功能**
+**描述**
 
 停止 UVC 视频流并释放内部状态。
 
@@ -185,9 +185,9 @@ success = UVC.start(delay_ms=0, cvt=True)
 UVC.stop()
 ```
 
-### `UVC.snapshot()` - 获取一帧图像
+### UVC.snapshot() - 获取一帧图像
 
-**功能**
+**描述**
 
 从当前视频流中取出一帧图像。
 
@@ -200,16 +200,16 @@ frame = UVC.snapshot(timeout_ms)
 
 **参数**
 
-| 参数 | 类型 | 说明 |
-|---|---|---|
-| `timeout_ms` | `int` | 获取一帧的超时时间，单位毫秒 |
+| 参数名称 | 描述 |
+| --- | --- |
+| `timeout_ms` | 类型：`int`；获取一帧的超时时间，单位毫秒 |
 
 **返回值**
 
 返回类型与当前 `fourcc` 及 `UVC.start(cvt=...)` 配置有关：
 
 | 当前模式 | 返回对象 |
-|---|---|
+| --- | --- |
 | `MJPEG + cvt=True` | NV12 视频帧对象 |
 | `MJPEG + cvt=False` | JPEG `Image` |
 | `YUY2/UYVY + cvt=True` | RGB565 `Image` |
@@ -221,12 +221,12 @@ frame = UVC.snapshot(timeout_ms)
 - 超时或暂时没有新帧时，可能返回 `None`
 - `NV12/I420` 在 `cvt=True` 时会抛出 `RuntimeError`
 
-## `uvc_video_mode` 对象
+## uvc_video_mode 对象
 
 ### 字段
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | `width` | `int` | 宽度 |
 | `height` | `int` | 高度 |
 | `fourcc` | `int` | 像素格式 |
@@ -245,12 +245,12 @@ print(mode)
 {"width":640, "height":480, "format":mjpeg, "fourcc":0x47504a4d, "fps":30.00}
 ```
 
-注意：
+**注意事项**
 
 - `format` 仅体现在打印字符串中
 - 代码里真正用于判断格式的是 `mode.fourcc`
 
-## 示例
+## 使用示例
 
 ### 示例 1：MJPEG 软解显示
 

@@ -1,4 +1,4 @@
-# `DisplayConfig` 模块API手册
+# AI 显示配置（DisplayConfig）API 参考
 
 ## 概述
 
@@ -7,7 +7,7 @@
 模块提供三个函数和一个类：
 
 | 名称 | 用途 |
-|------|------|
+| --- | --- |
 | `get_default_display_mode` | 查询当前开发板的默认屏驱动名称 |
 | `get_display_type` | 把驱动名称解析成 `Display.init()` 需要的驱动常量 |
 | `init_display` | 初始化显示并返回**实际**显示分辨率，适合不使用 `PipeLine` 的场景 |
@@ -18,13 +18,13 @@
 使用 [`PipeLine`](./pipeline_module_api_manual.md) 的 AI 程序不需要直接调用本模块，只要把 `display_mode` 设为 `"auto"`，`PipeLine` 内部会自动完成解析。本模块主要面向不走 `PipeLine` 的场景，例如 UVC 摄像头、MP4 解码播放、LVGL 应用等。
 ```
 
-## API 介绍
+## API 参考
 
 ### get_default_display_mode
 
 **描述**
 
-根据开发板型号返回该板的默认屏驱动名称。板型通过 `os.uname()[-1]` 获取。
+根据开发板型号返回该板的默认屏驱动名称。板型取自 `os.uname()` 返回元组的最后一项。
 
 ```{admonition} 注意
 :class: warning
@@ -42,20 +42,20 @@ mode = get_default_display_mode("k230_canmv_01studio")   # 查询指定板型
 
 **参数**
 
-| 参数名称 | 描述 | 输入 / 输出 | 说明 |
-|----------|------|-----------|------|
-| board_type | 开发板型号字符串 | 输入 | 可选，默认 `None` 表示查询当前运行的固件 |
+| 参数名称 | 描述 |
+| --- | --- |
+| board_type | 开发板型号字符串；可选，默认 `None` 表示查询当前运行的固件 |
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | str | 屏驱动名称，如 `hdmi`、`st7701`、`hx8399` 等，可直接传给 `PipeLine` 的 `display_mode` |
 
 已收录的开发板与默认屏驱动：
 
 | 默认驱动 | 开发板 |
-|----------|--------|
+| --- | --- |
 | `hdmi` | `k230_canmv`、`k230_canmv_v3p0` |
 | `hx8399` | `k230_evb`、`k230d_evb` |
 | `nt35516` | `k230_canmv_rtt_evb` |
@@ -87,14 +87,14 @@ Display.init(display_type)
 
 **参数**
 
-| 参数名称 | 描述 | 输入 / 输出 | 说明 |
-|----------|------|-----------|------|
-| display_mode | 屏驱动名称或 `Display` 常量 | 输入 | 默认 `"auto"`。取值见 [PipeLine 手册的 display_mode 取值表](./pipeline_module_api_manual.md#init)。传入 int 类型（即 `Display.XXX` 常量）时原样返回 |
+| 参数名称 | 描述 |
+| --- | --- |
+| display_mode | 屏驱动名称或 `Display` 常量；默认 `"auto"`。取值见 [PipeLine 手册的 display_mode 取值表](./pipeline_module_api_manual.md#pipeline-constructor)。传入 int 类型（即 `Display.XXX` 常量）时原样返回 |
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | int | `Display.init()` 接受的驱动常量 |
 
 ```{admonition} 注意
@@ -119,16 +119,16 @@ width, height = display_size
 
 **参数**
 
-| 参数名称 | 描述 | 输入 / 输出 | 说明 |
-|----------|------|-----------|------|
-| display_mode | 屏驱动名称或 `Display` 常量 | 输入 | 默认 `"auto"` |
-| display_size | 期望的显示分辨率 `[width, height]` | 输入 | 可选，默认 `None` 表示使用驱动默认分辨率。请使用该参数而不是 `width`/`height` 关键字 |
-| **kwargs | 透传给 `Display.init()` 的其它参数 | 输入 | 如 `osd_num`、`to_ide` 等 |
+| 参数名称 | 描述 |
+| --- | --- |
+| display_mode | 屏驱动名称或 `Display` 常量；默认 `"auto"` |
+| display_size | 期望的显示分辨率 `[width, height]`；可选，默认 `None` 表示使用驱动默认分辨率。请使用该参数而不是 `width`/`height` 关键字 |
+| **kwargs | 透传给 `Display.init()` 的其它参数；如 `osd_num`、`to_ide` 等 |
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | list[int] | 实际显示分辨率 `[width, height]` |
 
 ```{admonition} 注意
@@ -159,21 +159,21 @@ while True:
 resizer.deinit()
 ```
 
-**构造函数参数**
+**参数**
 
-| 参数名称 | 描述 | 输入 / 输出 | 说明 |
-|----------|------|-----------|------|
-| display_size | 目标分辨率 `[width, height]` | 输入 | 必填，通常直接传 `init_display()` 的返回值 |
-| planar | 输入数据是否为平面排布 | 输入 | `True` 表示输入为 CHW 排布，`False`（默认）表示 HWC 排布 |
+| 参数名称 | 描述 |
+| --- | --- |
+| display_size | 目标分辨率 `[width, height]`；必填，通常直接传 `init_display()` 的返回值 |
+| planar | 输入数据是否为平面排布；`True` 表示输入为 CHW 排布，`False`（默认）表示 HWC 排布 |
 
 **run 方法**
 
-| 参数名称 | 描述 | 输入 / 输出 | 说明 |
-|----------|------|-----------|------|
-| input_np | 待缩放数据，`ulab.numpy.ndarray` 类型 | 输入 | 连续的 uint8 RGB 数据，排布需与构造时的 `planar` 一致 |
+| 参数名称 | 描述 |
+| --- | --- |
+| input_np | 待缩放数据，`ulab.numpy.ndarray` 类型；连续的 uint8 RGB 数据，排布需与构造时的 `planar` 一致 |
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | image.Image | RGB888 格式的 Image 实例，分辨率为构造时指定的 `display_size` |
 
 **deinit 方法**
@@ -187,7 +187,7 @@ resizer.deinit()
 - 只有当输入 shape 发生变化时才会重建底层 AI2D 管线，因此逐帧调用的开销很低。
 ```
 
-## 示例程序
+## 使用示例
 
 以下给出不使用 `PipeLine`、直接用本模块适配显示的框架代码：
 

@@ -1,4 +1,4 @@
-# Flashing Firmware
+# Firmware Flashing Guide
 
 <a id="introduction"></a>
 

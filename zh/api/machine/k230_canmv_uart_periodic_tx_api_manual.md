@@ -1,4 +1,4 @@
-# `uart_periodic_tx` 模块 API 手册
+# 串口周期发送（uart_periodic_tx）API 参考
 
 ## 概述
 
@@ -77,9 +77,17 @@ finally:
 
 必须在调用 `start()` 前完成 FPIOA 的 UART TX 引脚映射。上例两次发布的数据长度分别为 3 字节和 5 字节。`update()` 会复制传入的缓冲区，因此调用返回后修改原始 `bytearray` 不会修改已经发布的帧。
 
-## `UARTPeriodicTx` 类
+## API 参考
 
-### 构造函数
+### UARTPeriodicTx 类
+
+#### 构造函数
+
+**描述**
+
+创建周期发送器。构造函数会分配三组发送缓冲区，但在调用 `start()` 前不会占用 UART 或硬件定时器。
+
+**语法**
 
 ```python
 UARTPeriodicTx(
@@ -96,38 +104,44 @@ UARTPeriodicTx(
 )
 ```
 
-创建周期发送器。构造函数会分配三组发送缓冲区，但在调用 `start()` 前不会占用 UART 或硬件定时器。
+**参数**
 
-| 参数 | 说明 |
+| 参数名称 | 描述 |
 | --- | --- |
-| `uart_id` | UART 硬件编号，例如 `UART.UART3`。传入的是编号而不是 `machine.UART` 对象。UART 必须可用且 TX 引脚已正确复用。 |
-| `timer_id` | 硬件定时器编号。不能使用软件定时器编号 `-1`。当前 K230 定时器编号为 `0` 到 `5`。 |
-| `period` | 发送周期，单位为 ms，默认 `50`，最小值为 `1`。 |
-| `max_len` | 单帧最大长度，默认 `64`，范围为 `1` 到 `4096` 字节。模块为该容量分配三组缓冲区。 |
-| `baudrate` | UART 波特率，默认 `115200`。 |
-| `bits` | 数据位，使用与 `machine.UART` 相同的常量，例如 `UART.EIGHTBITS`。支持 5 到 9 位。 |
-| `parity` | 校验方式，例如 `UART.PARITY_NONE`、`UART.PARITY_ODD` 或 `UART.PARITY_EVEN`。 |
-| `stop` | 停止位，例如 `UART.STOPBITS_ONE` 或 `UART.STOPBITS_TWO`。 |
-| `repeat_last` | 是否在没有新的 `update()` 时重复发送最后一帧，默认 `True`。设为 `False` 时，每个成功 `update()` 的非空帧只在完整写入 UART 后发送一次；后续定时器触发会跳过，直到有新的 `update()`。 |
+| `uart_id` | UART 硬件编号，例如 `UART.UART3`。传入的是编号而不是 `machine.UART` 对象。UART 必须可用且 TX 引脚已正确复用 |
+| `timer_id` | 硬件定时器编号。不能使用软件定时器编号 `-1`。当前 K230 定时器编号为 `0` 到 `5` |
+| `period` | 发送周期，单位为 ms，默认 `50`，最小值为 `1` |
+| `max_len` | 单帧最大长度，默认 `64`，范围为 `1` 到 `4096` 字节。模块为该容量分配三组缓冲区 |
+| `baudrate` | UART 波特率，默认 `115200` |
+| `bits` | 数据位，使用与 `machine.UART` 相同的常量，例如 `UART.EIGHTBITS`。支持 5 到 9 位 |
+| `parity` | 校验方式，例如 `UART.PARITY_NONE`、`UART.PARITY_ODD` 或 `UART.PARITY_EVEN` |
+| `stop` | 停止位，例如 `UART.STOPBITS_ONE` 或 `UART.STOPBITS_TWO` |
+| `repeat_last` | 是否在没有新的 `update()` 时重复发送最后一帧，默认 `True`。设为 `False` 时，每个成功 `update()` 的非空帧只在完整写入 UART 后发送一次；后续定时器触发会跳过，直到有新的 `update()` |
 
 `period` 可以作为第三个位置参数传入，其余 UART 配置参数必须使用关键字参数。
 
-### `update` 方法
+#### update
+
+**描述**
+
+复制并发布一帧完整数据。默认由硬件定时器在后续触发时发送；设置 `send_now=True` 时，发布后还会立即尝试发送该帧。
+
+**语法**
 
 ```python
 tx.update(data, send_now=False)
 ```
 
-复制并发布一帧完整数据。默认由硬件定时器在后续触发时发送；设置 `send_now=True` 时，发布后还会立即尝试发送该帧。
-
 **参数**
 
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `data` | 缓冲区对象 | 例如 `bytes`、`bytearray` 或 `memoryview`。每次调用可以使用不同长度，长度不能超过 `max_len`。空数据可以发布，但不会发送。 |
-| `send_now` | `bool` | 仅限关键字参数，表示是否在发布后立即尝试发送，默认 `False`。设为 `True` 时发送器必须已经通过 `start()` 启动。 |
+| 参数名称 | 描述 |
+| --- | --- |
+| `data` | 类型：缓冲区对象；例如 `bytes`、`bytearray` 或 `memoryview`。每次调用可以使用不同长度，长度不能超过 `max_len`。空数据可以发布，但不会发送 |
+| `send_now` | 类型：`bool`；仅限关键字参数，表示是否在发布后立即尝试发送，默认 `False`。设为 `True` 时发送器必须已经通过 `start()` 启动 |
 
-**返回值：`bool`**
+**返回值**
+
+`bool`
 
 - `send_now=False` 时返回 `False`，表示没有执行立即发送；该返回值不代表后续定时器不会发送此帧。
 - `send_now=True` 时，如果本次发布的帧已经完整写入 UART，则返回 `True`。如果 UART 忙、发生短写或写入错误，则返回 `False`，数据仍保留为最近发布的帧，后续定时器可以再次尝试发送。
@@ -142,45 +156,59 @@ tx.update(data, send_now=False)
 
 当 `repeat_last=True` 且同时使用 `send_now=True` 时，新帧会立即发送，定时器仍会在每次周期触发时重复最近一帧。若希望每次更新只发送一次，并在立即发送失败时由定时器重试，请使用 `repeat_last=False`。
 
-### `start` 方法
+#### start
 
-```python
-tx.start()
-```
+**描述**
 
 申请硬件定时器和 UART，并开始周期发送。调用前至少应成功调用一次 `update()`，否则定时器触发会记为跳过发送。
 
 同一个 `timer_id` 不能同时被 `machine.Timer` 或另一个 `UARTPeriodicTx` 使用。资源冲突会抛出 `OSError(EBUSY)`。
 
-### `stop` 方法
+**语法**
+
+```python
+tx.start()
+```
+
+#### stop
+
+**描述**
+
+停止周期发送并释放硬件定时器和 UART 的运行时资源，但保留对象和已分配的发送缓冲区。之后可以再次调用 `start()`。
+
+**语法**
 
 ```python
 tx.stop()
 ```
 
-停止周期发送并释放硬件定时器和 UART 的运行时资源，但保留对象和已分配的发送缓冲区。之后可以再次调用 `start()`。
+#### deinit
 
-### `deinit` 方法
+**描述**
+
+停止发送并释放全部原生资源和缓冲区。调用后对象不能再次使用。建议在 `try` / `finally` 中调用，确保异常路径也能释放硬件定时器。
+
+**语法**
 
 ```python
 tx.deinit()
 ```
 
-停止发送并释放全部原生资源和缓冲区。调用后对象不能再次使用。建议在 `try` / `finally` 中调用，确保异常路径也能释放硬件定时器。
+#### active
 
-### `active` 方法
+**描述**
+
+返回布尔值，表示硬件定时器是否正在运行。
+
+**语法**
 
 ```python
 tx.active()
 ```
 
-返回布尔值，表示硬件定时器是否正在运行。
+#### is_sent
 
-### `is_sent` 方法
-
-```python
-tx.is_sent()
-```
+**描述**
 
 返回最近发布的非空帧是否至少成功完整写入 UART 一次：
 
@@ -191,23 +219,31 @@ tx.is_sent()
 
 该状态对应 UART 驱动的 `write()` 已接受完整帧，不表示最后一个比特已经离开发送引脚，也不表示接收端已经收到或确认。调用 `deinit()` 后再次调用此方法会抛出 `ValueError`。
 
-### `last_error` 方法
+**语法**
+
+```python
+tx.is_sent()
+```
+
+#### last_error
+
+**语法**
 
 ```python
 tx.last_error()
 ```
 
-**返回值：`int`**
+**返回值**
+
+`int`
 
 返回最近一次 UART `write()` 返回负值时保存的 `errno`。尚未发生写入错误时返回 `0`；后续写入成功不会清除已经记录的错误码。短写不是负值错误，不会更新该错误码，应通过 `stats()` 返回的 `short_write` 计数检查。
 
 硬件定时器回调中不能安全地打印日志或抛出 Python 异常，因此模块以原子方式记录错误码，由普通 Python 代码调用此方法查询。
 
-### `stats` 方法
+#### stats
 
-```python
-sent, short_write, errors, skipped = tx.stats()
-```
+**描述**
 
 返回累计统计元组：
 
@@ -219,6 +255,12 @@ sent, short_write, errors, skipped = tx.stats()
 | `skipped` | 未执行 UART 写入的发送尝试次数，例如 UART 正忙、尚未发布可发送帧，或 `repeat_last=False` 时没有新数据。该值同时统计被跳过的定时器触发和因 UART 忙而未执行的立即发送尝试。 |
 
 统计值在对象生命周期内累计，`stop()` 和再次 `start()` 不会清零。
+
+**语法**
+
+```python
+sent, short_write, errors, skipped = tx.stats()
+```
 
 ## 资源与时序约束
 

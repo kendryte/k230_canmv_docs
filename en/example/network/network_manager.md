@@ -1,4 +1,4 @@
-# Public Network Management Routine Explanation
+# Network Management Examples
 
 ## Routine Location
 
@@ -39,7 +39,7 @@ should explicitly choose `"lan"` or `"wifi_sta"`.
 
 ## Code Flow
 
-### 1. Create the Manager
+### Create the Manager
 
 ```python
 manager = NetworkManager(
@@ -56,7 +56,7 @@ The constructor only saves the configuration and does not connect immediately. `
 means that information will not be repeatedly printed during the connection process; the routine
 later explicitly calls `show_devices()` and `show_info()`.
 
-### 2. View Dynamically Registered Devices
+### View Dynamically Registered Devices
 
 ```python
 manager.show_devices()
@@ -66,7 +66,7 @@ This call prints the complete device list returned by `network.get_dev_list()`, 
 current default device. Device names are dynamically assigned by the driver, and the application
 should not assume that names remain fixed based on hardware type.
 
-### 3. Connect and Wait for IP
+### Connect and Wait for IP
 
 ```python
 netif, ip = manager.connect()
@@ -83,7 +83,7 @@ After the LAN and Wi-Fi STA connections succeed, the manager sets the interface 
 default uplink. When the interface becomes invalid, the system can still automatically switch to
 other ready uplink interfaces.
 
-### 4. View Results
+### View Results
 
 ```python
 manager.show_info()

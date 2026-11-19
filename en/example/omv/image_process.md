@@ -1,4 +1,4 @@
-# Image Processing Routine Explanation
+# Image Processing Example
 
 ## Overview
 

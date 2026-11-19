@@ -1,4 +1,4 @@
-# 使用无线网例程讲解
+# Wi-Fi 网络示例
 
 ## 例程位置
 
@@ -34,7 +34,7 @@ AIC8800 USB/SDIO，以及按固件配置启用的 ESP-Hosted SPI/SDIO 方案。�
 
 STA 模式用于连接现有无线路由器或热点。
 
-### 1. 配置凭据
+### 配置凭据
 
 ```python
 SSID = "TEST"
@@ -44,7 +44,7 @@ WLAN_DEVICE = "auto"
 
 将 SSID 和密码修改为现场热点信息。SSID 区分大小写。
 
-### 2. 连接并等待地址
+### 连接并等待地址
 
 ```python
 from libs.Network import connect_network
@@ -61,7 +61,7 @@ sta, ip = connect_network(
 这一步依次完成物理 WLAN 选择、设备注册等待、热点连接、DHCP 地址等待和默认
 上行设置。失败或 10 秒内未取得地址时抛出异常，不需要应用自行无限轮询。
 
-### 3. 查看状态
+### 查看状态
 
 ```python
 print(sta.ifconfig())
@@ -71,7 +71,7 @@ print(sta.status())
 `ifconfig()` 返回 IP 参数，`status()` 返回连接状态。如需查看当前 Wi-Fi STA
 对应的动态设备名，可额外调用 `sta.netdev_name()`。
 
-### 4. 断开测试
+### 断开测试
 
 ```python
 sta.disconnect()
@@ -86,7 +86,7 @@ print(sta.status())
 
 AP 模式用于让手机或电脑连接到开发板创建的热点。
 
-### 1. 创建热点
+### 创建热点
 
 ```python
 from libs.Network import connect_network
@@ -102,7 +102,7 @@ ap, ip = connect_network(
 公共网络库选择 WLAN AP 设备、创建加密热点并等待 AP 地址。Wi-Fi AP 是本地
 接入接口，不会被设置为互联网默认上行。
 
-### 2. 查看热点信息
+### 查看热点信息
 
 ```python
 print(ap.info())
@@ -112,7 +112,7 @@ print(ap.status())
 `info()` 返回热点配置，`status()` 返回 AP 状态。如需查看动态设备名，可调用
 `ap.netdev_name()`；需要查看已连接终端时可使用 `ap.status("stations")`。
 
-### 3. 停止热点
+### 停止热点
 
 示例保持热点运行。应用退出前如需主动停止，可调用：
 

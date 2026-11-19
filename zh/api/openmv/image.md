@@ -1,10 +1,14 @@
-# `图像处理` API 手册
+# 图像处理（image）API 参考
+
+## 概述
 
 此模块移植自 `openmv`，功能基本一致。详情请参考 [官方文档](https://docs.openmv.io/v5.0.0/library/omv.image.html)。本文列出与官方 API 的差异部分以及新增 API，同时包含部分原生 API 的参考。
 
-## 类 `Image`
+## API 参考
 
-`Image` 类是机器视觉处理中的基础对象。此类支持从 Micropython GC、MMZ、系统堆、VB 区域等内存区域创建图像对象。此外，还可以通过引用外部内存直接创建图像（ALLOC_REF）。未使用的图像对象会在垃圾回收时自动释放，也可以手动释放内存。
+### 类 Image
+
+`Image` 类是机器视觉处理中的基础对象。此类支持从 MicroPython GC、MMZ、系统堆、VB 区域等内存区域创建图像对象。此外，还可以通过引用外部内存直接创建图像（ALLOC_REF）。未使用的图像对象会在垃圾回收时自动释放，也可以手动释放内存。
 
 支持的图像格式如下：
 
@@ -22,13 +26,19 @@
 
 支持的内存分配区域：
 
-- **ALLOC_MPGC**：Micropython 管理的内存
+- **ALLOC_MPGC**：MicroPython 管理的内存
 - **ALLOC_HEAP**：系统堆内存
 - **ALLOC_MMZ**：多媒体内存
 - **ALLOC_VB**：视频缓冲区
 - **ALLOC_REF**：使用引用对象的内存，不分配新内存
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+支持从文件路径创建图像，或按宽、高和像素格式创建图像。
+
+**语法**
 
 ```python
 image.Image(path, alloc=ALLOC_MMZ, cache=True, phyaddr=0, virtaddr=0, poolid=0, data=None)
@@ -42,17 +52,21 @@ image.Image(w, h, format, alloc=ALLOC_MMZ, cache=True, phyaddr=0, virtaddr=0, po
 
 创建指定大小和格式的图像对象。
 
-- **w**：图像宽度
-- **h**：图像高度
-- **format**：图像格式
-- **alloc**：内存分配方式（默认 ALLOC_MMZ）
-- **cache**：是否启用内存缓存（默认启用）
-- **phyaddr**：物理内存地址，仅适用于 VB 区域
-- **virtaddr**：虚拟内存地址，仅适用于 VB 区域
-- **poolid**：VB 区域的池 ID，仅适用于 VB 区域
-- **data**：引用外部数据对象（可选）
+**参数**
 
-示例：
+| 参数名称 | 描述 |
+| --- | --- |
+| `w` | 图像宽度 |
+| `h` | 图像高度 |
+| `format` | 图像格式 |
+| `alloc` | 内存分配方式（默认 ALLOC_MMZ） |
+| `cache` | 是否启用内存缓存（默认启用） |
+| `phyaddr` | 物理内存地址，仅适用于 VB 区域 |
+| `virtaddr` | 虚拟内存地址，仅适用于 VB 区域 |
+| `poolid` | VB 区域的池 ID，仅适用于 VB 区域 |
+| `data` | 引用外部数据对象（可选） |
+
+**示例**
 
 ```python
 # 在 MMZ 区域创建 ARGB8888 格式的 640x480 图像
@@ -72,104 +86,138 @@ del img
 gc.collect()
 ```
 
-### `phyaddr`
+#### phyaddr
+
+**描述**
 
 获取图像数据的物理内存地址。
+
+**语法**
 
 ```python
 image.phyaddr()
 ```
 
-### `virtaddr`
+#### virtaddr
+
+**描述**
 
 获取图像数据的虚拟内存地址。
+
+**语法**
 
 ```python
 image.virtaddr()
 ```
 
-### `poolid`
+#### poolid
+
+**描述**
 
 获取图像的 VB 池 ID。
+
+**语法**
 
 ```python
 image.poolid()
 ```
 
-### `to_rgb888`
+#### to_rgb888
+
+**描述**
 
 将图像转换为 RGB888 格式，返回新图像对象。
+
+**语法**
 
 ```python
 image.to_rgb888(x_scale=1.0, y_scale=1.0, roi=None, rgb_channel=-1, alpha=256, color_palette=None, alpha_palette=None, hint=0, alloc=ALLOC_MMZ, cache=True, phyaddr=0, virtaddr=0, poolid=0)
 ```
 
-### `copy_from`
+#### copy_from
+
+**描述**
 
 将 `src_img` 的内容复制到当前图像对象中。
+
+**语法**
 
 ```python
 image.copy_from(src_img)
 ```
 
-### `copy_to`
+#### copy_to
+
+**描述**
 
 将当前图像对象内容复制到 `dst_img`。
+
+**语法**
 
 ```python
 image.copy_to(dst_img)
 ```
 
-### `to_numpy_ref`
+#### to_numpy_ref
+
+**描述**
 
 将图像对象转换为 NumPy 数组，返回的 NumPy 数组与原图像对象共享内存。
-
-```python
-image.to_numpy_ref()
-```
 
 支持的格式：GRAYSCALE、RGB565、ARGB8888、RGB888、RGBP888。
 
 <a id="draw_string_advanced"></a>
 
-### `draw_string_advanced`
+**语法**
+
+```python
+image.to_numpy_ref()
+```
+
+#### draw_string_advanced
+
+**描述**
 
 增强版 `draw_string`，支持中文显示，并允许用户通过 `font` 参数自定义字体。
+
+**语法**
 
 ```python
 image.draw_string_advanced(x, y, char_size, str, [color, font])
 ```
 
-### `as_lvgl_img_src`
+#### as_lvgl_img_src
+
+**描述**
 
 该方法是一个 **LVGL 助手工具**，用于将图像处理库中的 `image_t` 对象快速对接至 **LVGL** 图形库。它会自动将图像设置为 LVGL 图像对象（`lv.img`）的数据源。
 
-#### **功能描述**
-
 此函数会创建一个 LVGL 图像描述符（`lv_img_dsc_t`），并将其直接指向当前图像的原始像素缓冲区。它能自动处理格式映射，并针对 **RGB888** 图像执行**原位（In-place）颜色转换**，以匹配 LVGL 所需的 BGR 字节序。
 
-#### **语法**
+**语法**
 
 ```python
 image.as_lvgl_img_src(lv_img_obj)
 ```
 
-#### **参数**
+**参数**
 
-- **`lv_img_obj`**: 指向已创建的 LVGL 图像对象（通过 `lv.img(parent)` 创建）。
+| 参数名称 | 描述 |
+| --- | --- |
+| ``lv_img_obj`` | 指向已创建的 LVGL 图像对象（通过 `lv.img(parent)` 创建） |
 
-#### **返回值**
+**返回值**
 
 - 返回传入的 `lv_img_obj` 引用，支持链式调用。
 
-#### **重要限制与注意事项**
+##### 重要限制与注意事项
 
 1. **支持格式**: 目前仅支持 `PIXFORMAT_RGB565` 和 `PIXFORMAT_RGB888`。
 1. **原位修改**: 对于 **RGB888** 图像，该函数会**直接修改原始图像缓冲区**（执行 RGB 转 BGR）。如果您后续还需要原始 RGB 数据，请先进行图像复制（`img.copy()`）。
 1. **内存管理**: 本操作**不会拷贝图像像素数据**。LVGL 描述符直接引用现有的图像内存。因此，在 LVGL 对象显示期间，必须确保该 `image` 对象不被释放。
 1. **硬件加速**: 在支持的硬件上，颜色转换使用 **RISC-V Vector（矢量扩展）指令** 实现，处理速度比标准 C 语言循环快约 **2 倍**（例如 640x480 分辨率下仅需约 500us）。
 
-#### **使用示例**
+##### 使用示例
 
 ```python
 import lvgl as lv
@@ -188,9 +236,9 @@ img.as_lvgl_img_src(ui_img)
 ui_img.align(lv.ALIGN.CENTER, 0, 0)
 ```
 
-### 实现有差异的方法
+#### 实现有差异的方法
 
-#### 移除 `crop` 参数的 API
+##### 移除 crop 参数的 API
 
 如下这些 API 的 `crop` 参数无效，增加了内存分配方式参数，并总是返回新图像对象。
 
@@ -205,43 +253,49 @@ ui_img.align(lv.ALIGN.CENTER, 0, 0)
 - `crop` 方法
 - `scale` 方法
 
-#### 画图 API
+##### 画图 API
 
 新增对 `ARGB8888` 和 `RGB888` 格式的支持，其他格式不支持。
 
-#### BINARY API
+##### BINARY API
 
 `binary` 新增了内存分配方式参数，仅在 `copy=True` 时生效。
 
-#### POOL API
+##### POOL API
 
 `mean_pooled` 和 `midpoint_pooled` 方法新增了内存分配方式参数。
 
-#### 其他图像算法
+##### 其他图像算法
 
 这些算法仅支持原生图像格式，`RGB888` 格式需转换后方可使用。
 
-### `width`
+#### width
+
+**描述**
+
+返回图像的宽度，以像素为单位。
+
+**语法**
 
 ```python
 image.width()
 ```
 
-返回图像的宽度，以像素为单位。
+#### height
 
-### `height`
+**描述**
+
+返回图像的高度，以像素为单位。
+
+**语法**
 
 ```python
 image.height()
 ```
 
-返回图像的高度，以像素为单位。
+#### format
 
-### `format`
-
-```python
-image.format()
-```
+**描述**
 
 返回图像的格式，可能的值包括：
 
@@ -249,19 +303,27 @@ image.format()
 - `sensor.RGB565`：RGB图像
 - `sensor.JPEG`：JPEG压缩图像
 
-### `size`
+**语法**
+
+```python
+image.format()
+```
+
+#### size
+
+**描述**
+
+返回图像的大小，以字节为单位。
+
+**语法**
 
 ```python
 image.size()
 ```
 
-返回图像的大小，以字节为单位。
+#### get_pixel
 
-### `get_pixel`
-
-```python
-image.get_pixel(x, y[, rgbtuple])
-```
+**描述**
 
 根据图像的格式获取指定位置 `(x, y)` 处的像素值：
 
@@ -273,11 +335,15 @@ image.get_pixel(x, y[, rgbtuple])
 
 > `get_pixel()` 和 `set_pixel()` 是操作Bayer模式图像的唯一方法。Bayer模式图像是一种特殊的格式，在偶数行包含 `R/G/R/G/...`，奇数行包含 `G/B/G/B/...` 像素，每个像素占用8位。
 
-### `set_pixel`
+**语法**
 
 ```python
-image.set_pixel(x, y, pixel)
+image.get_pixel(x, y[, rgbtuple])
 ```
+
+#### set_pixel
+
+**描述**
 
 设置图像指定位置 `(x, y)` 的像素值：
 
@@ -288,11 +354,15 @@ image.set_pixel(x, y, pixel)
 
 > `get_pixel()` 和 `set_pixel()` 是操作Bayer模式图像的唯一方法。
 
-### `mean_pool`
+**语法**
 
 ```python
-image.mean_pool(x_div, y_div)
+image.set_pixel(x, y, pixel)
 ```
+
+#### mean_pool
+
+**描述**
 
 将图像划分为 `x_div * y_div` 的矩形区域，并计算每个区域的平均值，返回包含这些平均值的修改后图像。
 
@@ -300,117 +370,173 @@ image.mean_pool(x_div, y_div)
 
 不支持压缩图像和Bayer图像。
 
-### `mean_pooled`
+**语法**
+
+```python
+image.mean_pool(x_div, y_div)
+```
+
+#### mean_pooled
+
+**描述**
+
+与 `mean_pool()` 类似，但返回的是一个新的图像副本。
+
+**语法**
 
 ```python
 image.mean_pooled(x_div, y_div)
 ```
 
-与 `mean_pool()` 类似，但返回的是一个新的图像副本。
+#### midpoint_pool
 
-### `midpoint_pool`
-
-```python
-image.midpoint_pool(x_div, y_div[, bias=0.5])
-```
+**描述**
 
 在图像中划分 `x_div * y_div` 的区域，并计算每个区域的中点值，返回包含这些中点值的修改后图像。
 
 - 参数 `bias=0.0` 时返回区域的最小值，`bias=1.0` 时返回区域的最大值。
 
-### `midpoint_pooled`
+**语法**
+
+```python
+image.midpoint_pool(x_div, y_div[, bias=0.5])
+```
+
+#### midpoint_pooled
+
+**描述**
+
+类似 `midpoint_pool()`，但返回一个新的图像副本。
+
+**语法**
 
 ```python
 image.midpoint_pooled(x_div, y_div[, bias=0.5])
 ```
 
-类似 `midpoint_pool()`，但返回一个新的图像副本。
+#### to_grayscale
 
-### `to_grayscale`
+**描述**
+
+将图像转换为灰度图像。如果 `copy=True`，会在堆上创建新的图像副本。返回图像对象。
+
+**语法**
 
 ```python
 image.to_grayscale([copy=False])
 ```
 
-将图像转换为灰度图像。如果 `copy=True`，会在堆上创建新的图像副本。返回图像对象。
+#### to_rgb565
 
-### `to_rgb565`
+**描述**
+
+将图像转换为RGB565格式彩色图像。如果 `copy=True`，会在堆上创建新的图像副本。返回图像对象。
+
+**语法**
 
 ```python
 image.to_rgb565([copy=False])
 ```
 
-将图像转换为RGB565格式彩色图像。如果 `copy=True`，会在堆上创建新的图像副本。返回图像对象。
+#### to_rainbow
 
-### `to_rainbow`
+**描述**
+
+将图像转换为彩虹色图像。返回图像对象。
+
+**语法**
 
 ```python
 image.to_rainbow([copy=False])
 ```
 
-将图像转换为彩虹色图像。返回图像对象。
+#### compress
 
-### `compress`
+**描述**
+
+以指定的质量 `quality`（0-100）对图像进行JPEG压缩。
+
+**语法**
 
 ```python
 image.compress([quality=50])
 ```
 
-以指定的质量 `quality`（0-100）对图像进行JPEG压缩。
+#### compress_for_ide
 
-### `compress_for_ide`
+**描述**
+
+对图像进行压缩，并格式化以便在OpenMV IDE中显示。
+
+**语法**
 
 ```python
 image.compress_for_ide([quality=50])
 ```
 
-对图像进行压缩，并格式化以便在OpenMV IDE中显示。
+#### compressed
 
-### `compressed`
+**描述**
+
+返回JPEG压缩后的图像。
+
+**语法**
 
 ```python
 image.compressed([quality=50])
 ```
 
-返回JPEG压缩后的图像。
+#### compressed_for_ide
 
-### `compressed_for_ide`
+**描述**
+
+返回JPEG压缩后的图像，格式化以便在OpenMV IDE中显示。
+
+**语法**
 
 ```python
 image.compressed_for_ide([quality=50])
 ```
 
-返回JPEG压缩后的图像，格式化以便在OpenMV IDE中显示。
+#### copy
 
-### `copy`
+**描述**
+
+创建图像对象的副本，支持指定感兴趣区域 `roi`。
+
+**语法**
 
 ```python
 image.copy([roi[, copy_to_fb=False]])
 ```
 
-创建图像对象的副本，支持指定感兴趣区域 `roi`。
+#### save
 
-### `save`
+**描述**
+
+将图像保存到指定路径 `path`，支持指定感兴趣区域 `roi` 及JPEG压缩质量 `quality`。
+
+**语法**
 
 ```python
 image.save(path[, roi[, quality=50]])
 ```
 
-将图像保存到指定路径 `path`，支持指定感兴趣区域 `roi` 及JPEG压缩质量 `quality`。
+#### clear
 
-### `clear`
+**描述**
+
+快速将图像中的所有像素设置为零。返回图像对象。
+
+**语法**
 
 ```python
 image.clear()
 ```
 
-快速将图像中的所有像素设置为零。返回图像对象。
+#### draw_line
 
-### `draw_line`
-
-```python
-image.draw_line(x0, y0, x1, y1[, color[, thickness=1]])
-```
+**描述**
 
 在图像上绘制一条从 `(x0, y0)` 到 `(x1, y1)` 的直线。参数可以分别传入 `x0, y0, x1, y1`，也可以将这些值作为元组 `(x0, y0, x1, y1)` 一起传递。
 
@@ -421,11 +547,15 @@ image.draw_line(x0, y0, x1, y1[, color[, thickness=1]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `draw_rectangle`
+**语法**
 
 ```python
-image.draw_rectangle(x, y, w, h[, color[, thickness=1[, fill=False]]])
+image.draw_line(x0, y0, x1, y1[, color[, thickness=1]])
 ```
+
+#### draw_rectangle
+
+**描述**
 
 在图像上绘制一个矩形。可以分别传入参数 `x, y, w, h`，也可以作为元组 `(x, y, w, h)` 一起传递。
 
@@ -437,7 +567,13 @@ image.draw_rectangle(x, y, w, h[, color[, thickness=1[, fill=False]]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `draw_ellipse-1`
+**语法**
+
+```python
+image.draw_rectangle(x, y, w, h[, color[, thickness=1[, fill=False]]])
+```
+
+#### draw_ellipse-1
 
 ```python
 image.draw_ellipse(cx, cy, rx, ry, rotation[, color[, thickness=1[, fill=False]]])
@@ -453,11 +589,9 @@ image.draw_ellipse(cx, cy, rx, ry, rotation[, color[, thickness=1[, fill=False]]
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `draw_circle`
+#### draw_circle
 
-```python
-image.draw_circle(x, y, radius[, color[, thickness=1[, fill=False]]])
-```
+**描述**
 
 在图像上绘制一个圆形。参数可以分别传入 `x, y, radius`，也可以作为元组 `(x, y, radius)` 一起传递。
 
@@ -469,11 +603,15 @@ image.draw_circle(x, y, radius[, color[, thickness=1[, fill=False]]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `draw_string`
+**语法**
 
 ```python
-image.draw_string(x, y, text[, color[, scale=1[, x_spacing=0[, y_spacing=0[, mono_space=True]]]]])
+image.draw_circle(x, y, radius[, color[, thickness=1[, fill=False]]])
 ```
+
+#### draw_string
+
+**描述**
 
 从图像的 `(x, y)` 位置开始绘制 8x10 大小的文本。参数可以分别传入 `x, y`，也可以作为元组 `(x, y)` 一起传递。
 
@@ -488,11 +626,15 @@ image.draw_string(x, y, text[, color[, scale=1[, x_spacing=0[, y_spacing=0[, mon
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `draw_cross`
+**语法**
 
 ```python
-image.draw_cross(x, y[, color[, size=5[, thickness=1]]])
+image.draw_string(x, y, text[, color[, scale=1[, x_spacing=0[, y_spacing=0[, mono_space=True]]]]])
 ```
+
+#### draw_cross
+
+**描述**
 
 在图像上绘制一个十字标记。参数可以分别传入 `x, y`，也可以作为元组 `(x, y)` 一起传递。
 
@@ -504,11 +646,15 @@ image.draw_cross(x, y[, color[, size=5[, thickness=1]]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `draw_arrow`
+**语法**
 
 ```python
-image.draw_arrow(x0, y0, x1, y1[, color[, thickness=1]])
+image.draw_cross(x, y[, color[, size=5[, thickness=1]]])
 ```
+
+#### draw_arrow
+
+**描述**
 
 在图像上绘制从 `(x0, y0)` 到 `(x1, y1)` 的箭头。参数可以分别传入 `x0, y0, x1, y1`，也可以作为元组 `(x0, y0, x1, y1)` 一起传递。
 
@@ -519,11 +665,15 @@ image.draw_arrow(x0, y0, x1, y1[, color[, thickness=1]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `draw_image`
+**语法**
 
 ```python
-image.draw_image(image, x, y[, x_scale=1.0[, y_scale=1.0[, mask=None[, alpha=256]]]])
+image.draw_arrow(x0, y0, x1, y1[, color[, thickness=1]])
 ```
+
+#### draw_image
+
+**描述**
 
 该函数用于将图像绘制到指定位置 (x, y)，即图像的左上角与该位置对齐。参数 x 和 y 可以分别传递，也可以作为一个元组 (x, y) 传入。
 
@@ -534,11 +684,15 @@ image.draw_image(image, x, y[, x_scale=1.0[, y_scale=1.0[, mask=None[, alpha=256
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `draw_keypoints`
+**语法**
 
 ```python
-image.draw_keypoints(keypoints[, color[, size=10[, thickness=1[, fill=False]]]])
+image.draw_image(image, x, y[, x_scale=1.0[, y_scale=1.0[, mask=None[, alpha=256]]]])
 ```
+
+#### draw_keypoints
+
+**描述**
 
 在图像上绘制特征点。
 
@@ -551,11 +705,15 @@ image.draw_keypoints(keypoints[, color[, size=10[, thickness=1[, fill=False]]]])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `flood_fill`
+**语法**
 
 ```python
-image.flood_fill(x, y[, seed_threshold=0.05[, floating_threshold=0.05[, color[, invert=False[, clear_background=False[, mask=None]]]]]])
+image.draw_keypoints(keypoints[, color[, size=10[, thickness=1[, fill=False]]]])
 ```
+
+#### flood_fill
+
+**描述**
 
 从位置 (x, y) 开始对图像区域进行填充。`x` 和 `y` 可分别传递，也可作为元组 (x, y) 传入。
 
@@ -570,11 +728,15 @@ image.flood_fill(x, y[, seed_threshold=0.05[, floating_threshold=0.05[, color[, 
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `binary`
+**语法**
 
 ```python
-image.binary(thresholds[, invert=False[, zero=False[, mask=None]]])
+image.flood_fill(x, y[, seed_threshold=0.05[, floating_threshold=0.05[, color[, invert=False[, clear_background=False[, mask=None]]]]]])
 ```
+
+#### binary
+
+**描述**
 
 根据指定的阈值列表 `thresholds`，将图像中的所有像素转换为黑白二值图像。
 
@@ -587,11 +749,15 @@ image.binary(thresholds[, invert=False[, zero=False[, mask=None]]])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `invert`
+**语法**
 
 ```python
-image.invert()
+image.binary(thresholds[, invert=False[, zero=False[, mask=None]]])
 ```
+
+#### invert
+
+**描述**
 
 快速反转二值图像中的像素值，即将 0（黑色）变为 1（白色），1（白色）变为 0（黑色）。
 
@@ -599,11 +765,15 @@ image.invert()
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `b_and`
+**语法**
 
 ```python
-image.b_and(image[, mask=None])
+image.invert()
 ```
+
+#### b_and
+
+**描述**
 
 对两个图像进行按位与运算。
 
@@ -614,11 +784,15 @@ image.b_and(image[, mask=None])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `b_nand`
+**语法**
 
 ```python
-image.b_nand(image[, mask=None])
+image.b_and(image[, mask=None])
 ```
+
+#### b_nand
+
+**描述**
 
 对两个图像进行按位与非（NAND）运算。
 
@@ -628,11 +802,15 @@ image.b_nand(image[, mask=None])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `b_or`
+**语法**
 
 ```python
-image.b_or(image[, mask=None])
+image.b_nand(image[, mask=None])
 ```
+
+#### b_or
+
+**描述**
 
 对两个图像进行按位或运算。
 
@@ -642,11 +820,15 @@ image.b_or(image[, mask=None])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `b_nor`
+**语法**
 
 ```python
-image.b_nor(image[, mask=None])
+image.b_or(image[, mask=None])
 ```
+
+#### b_nor
+
+**描述**
 
 对两个图像进行按位或非（NOR）运算。
 
@@ -656,11 +838,15 @@ image.b_nor(image[, mask=None])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `b_xor`
+**语法**
 
 ```python
-image.b_xor(image[, mask=None])
+image.b_nor(image[, mask=None])
 ```
+
+#### b_xor
+
+**描述**
 
 对两个图像进行按位异或（XOR）运算。
 
@@ -670,11 +856,15 @@ image.b_xor(image[, mask=None])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `b_xnor`
+**语法**
 
 ```python
-image.b_xnor(image[, mask=None])
+image.b_xor(image[, mask=None])
 ```
+
+#### b_xnor
+
+**描述**
 
 对两个图像进行按位同或（XNOR）运算。
 
@@ -684,11 +874,15 @@ image.b_xnor(image[, mask=None])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `erode`
+**语法**
 
 ```python
-image.erode(size[, threshold[, mask=None]])
+image.b_xnor(image[, mask=None])
 ```
+
+#### erode
+
+**描述**
 
 通过删除分割区域边缘的像素来实现腐蚀操作。
 
@@ -697,11 +891,15 @@ image.erode(size[, threshold[, mask=None]])
 
 返回图像对象，以便后续方法可以链式调用。
 
-### `dilate`
+**语法**
 
 ```python
-image.dilate(size[, threshold[, mask=None]])
+image.erode(size[, threshold[, mask=None]])
 ```
+
+#### dilate
+
+**描述**
 
 通过向分割区域边缘添加像素来实现膨胀操作。
 
@@ -709,31 +907,43 @@ image.dilate(size[, threshold[, mask=None]])
 
 返回图像对象，以便后续方法可以链式调用。
 
-### `open`
+**语法**
 
 ```python
-image.open(size[, threshold[, mask=None]])
+image.dilate(size[, threshold[, mask=None]])
 ```
+
+#### open
+
+**描述**
 
 按顺序对图像执行腐蚀和膨胀操作。有关详细信息，请参阅 `erode()` 和 `dilate()` 方法。
 
 返回图像对象，以便后续方法可以链式调用。
 
-### `close`
+**语法**
 
 ```python
-image.close(size[, threshold[, mask=None]])
+image.open(size[, threshold[, mask=None]])
 ```
+
+#### close
+
+**描述**
 
 按顺序对图像执行膨胀和腐蚀操作。有关详细信息，请参阅 `erode()` 和 `dilate()` 方法。
 
 返回图像对象，以便后续方法可以链式调用。
 
-### `top_hat`
+**语法**
 
 ```python
-image.top_hat(size[, threshold[, mask=None]])
+image.close(size[, threshold[, mask=None]])
 ```
+
+#### top_hat
+
+**描述**
 
 该函数返回原图像与执行 `image.open()` 操作后图像的差异。
 
@@ -743,11 +953,15 @@ image.top_hat(size[, threshold[, mask=None]])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `black_hat`
+**语法**
 
 ```python
-image.black_hat(size[, threshold[, mask=None]])
+image.top_hat(size[, threshold[, mask=None]])
 ```
+
+#### black_hat
+
+**描述**
 
 该函数返回原图像与执行 `image.close()` 操作后图像的差异。
 
@@ -757,11 +971,15 @@ image.black_hat(size[, threshold[, mask=None]])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `negate`
+**语法**
 
 ```python
-image.negate()
+image.black_hat(size[, threshold[, mask=None]])
 ```
+
+#### negate
+
+**描述**
 
 快速反转图像中的所有像素值，即对每个颜色通道的像素进行数值翻转（例如：`255 - pixel`）。
 
@@ -769,11 +987,15 @@ image.negate()
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `replace`
+**语法**
 
 ```python
-image.replace(image[, hmirror=False[, vflip=False[, mask=None]]])
+image.negate()
 ```
+
+#### replace
+
+**描述**
 
 该函数将指定图像替换到当前图像上。
 
@@ -786,11 +1008,15 @@ image.replace(image[, hmirror=False[, vflip=False[, mask=None]]])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `add`
+**语法**
 
 ```python
-image.add(image[, mask=None])
+image.replace(image[, hmirror=False[, vflip=False[, mask=None]]])
 ```
+
+#### add
+
+**描述**
 
 将两个图像按像素进行加法运算。
 
@@ -801,11 +1027,15 @@ image.add(image[, mask=None])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `sub`
+**语法**
 
 ```python
-image.sub(image[, reverse=False[, mask=None]])
+image.add(image[, mask=None])
 ```
+
+#### sub
+
+**描述**
 
 将两个图像按像素进行减法运算。
 
@@ -817,11 +1047,15 @@ image.sub(image[, reverse=False[, mask=None]])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `mul`
+**语法**
 
 ```python
-image.mul(image[, invert=False[, mask=None]])
+image.sub(image[, reverse=False[, mask=None]])
 ```
+
+#### mul
+
+**描述**
 
 将两个图像按像素进行乘法运算。
 
@@ -833,11 +1067,15 @@ image.mul(image[, invert=False[, mask=None]])
 
 该方法不支持压缩图像和 Bayer 格式图像。
 
-### `div`
+**语法**
 
 ```python
-image.div(image[, invert=False[, mask=None]])
+image.mul(image[, invert=False[, mask=None]])
 ```
+
+#### div
+
+**描述**
 
 将当前图像与另一个图像进行像素级除法操作。
 
@@ -851,11 +1089,15 @@ image.div(image[, invert=False[, mask=None]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `min`
+**语法**
 
 ```python
-image.min(image[, mask=None])
+image.div(image[, invert=False[, mask=None]])
 ```
+
+#### min
+
+**描述**
 
 用两个图像在像素级的最小值替换当前图像中的像素。
 
@@ -869,11 +1111,15 @@ image.min(image[, mask=None])
 
 此方法在 OpenMV4 上不可用。
 
-### `max`
+**语法**
 
 ```python
-image.max(image[, mask=None])
+image.min(image[, mask=None])
 ```
+
+#### max
+
+**描述**
 
 用两个图像在像素级的最大值替换当前图像中的像素。
 
@@ -885,11 +1131,15 @@ image.max(image[, mask=None])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `difference`
+**语法**
 
 ```python
-image.difference(image[, mask=None])
+image.max(image[, mask=None])
 ```
+
+#### difference
+
+**描述**
 
 对两个图像的像素值取绝对差。每个颜色通道的像素值按如下方式更新：`ABS(this.pixel - image.pixel)`。
 
@@ -901,11 +1151,15 @@ image.difference(image[, mask=None])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `blend`
+**语法**
 
 ```python
-image.blend(image[, alpha=128[, mask=None]])
+image.difference(image[, mask=None])
 ```
+
+#### blend
+
+**描述**
 
 将另一张图像与当前图像进行融合操作。
 
@@ -919,11 +1173,15 @@ image.blend(image[, alpha=128[, mask=None]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `histeq`
+**语法**
 
 ```python
-image.histeq([adaptive=False[, clip_limit=-1[, mask=None]]])
+image.blend(image[, alpha=128[, mask=None]])
 ```
+
+#### histeq
+
+**描述**
 
 对图像执行直方图均衡化，使图像的对比度和亮度标准化。
 
@@ -937,11 +1195,15 @@ image.histeq([adaptive=False[, clip_limit=-1[, mask=None]]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `mean`
+**语法**
 
 ```python
-image.mean(size[, threshold=False[, offset=0[, invert=False[, mask=None]]]])
+image.histeq([adaptive=False[, clip_limit=-1[, mask=None]]])
 ```
+
+#### mean
+
+**描述**
 
 使用盒式滤波器对图像进行标准均值模糊处理。
 
@@ -955,11 +1217,15 @@ image.mean(size[, threshold=False[, offset=0[, invert=False[, mask=None]]]])
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `median`
+**语法**
 
 ```python
-image.median(size, percentile=0.5[, threshold=False[, offset=0[, invert=False[, mask=None]]]])
+image.mean(size[, threshold=False[, offset=0[, invert=False[, mask=None]]]])
 ```
+
+#### median
+
+**描述**
 
 对图像应用中值滤波，该滤波器能够在保持边缘细节的前提下平滑图像，但处理速度较慢。
 
@@ -975,56 +1241,86 @@ image.median(size, percentile=0.5[, threshold=False[, offset=0[, invert=False[, 
 
 不支持压缩图像和 Bayer 格式图像。
 
-### `mode`
+**语法**
+
+```python
+image.median(size, percentile=0.5[, threshold=False[, offset=0[, invert=False[, mask=None]]]])
+```
+
+#### mode
+
+**描述**
+
+在图像上应用众数滤波，通过相邻像素的模式替换每个像素。该方法在灰度图像中效果良好，但由于其非线性特性，可能在RGB图像的边缘处产生伪影。
+
+**语法**
 
 ```python
 image.mode(size[, threshold=False, offset=0, invert=False, mask])
 ```
 
-在图像上应用众数滤波，通过相邻像素的模式替换每个像素。该方法在灰度图像中效果良好，但由于其非线性特性，可能在RGB图像的边缘处产生伪影。
+**参数**
 
-**参数说明：**
+| 参数名称 | 描述 |
+| --- | --- |
+| `size` | 内核的大小，取值为1（3x3内核）或2（5x5内核） |
+| `threshold` | 若设置为`True`，则启用自适应阈值处理，依据环境像素的亮度调整像素值（设置为1或0） |
+| `offset` | 负值可增加被设置为1的像素数量，正值则限制为仅设置最强对比度的像素为1 |
+| `invert` | 设置为`True`以反转输出的二进制图像结果 |
+| `mask` | 用于绘图操作的像素级掩码图像，要求掩码图像仅包含黑色或白色像素，并且尺寸需与待处理的图像相同。只有掩码中设置的像素会被修改 |
 
-- **size**：内核的大小，取值为1（3x3内核）或2（5x5内核）。
-- **threshold**：若设置为`True`，则启用自适应阈值处理，依据环境像素的亮度调整像素值（设置为1或0）。
-- **offset**：负值可增加被设置为1的像素数量，正值则限制为仅设置最强对比度的像素为1。
-- **invert**：设置为`True`以反转输出的二进制图像结果。
-- **mask**：用于绘图操作的像素级掩码图像，要求掩码图像仅包含黑色或白色像素，并且尺寸需与待处理的图像相同。只有掩码中设置的像素会被修改。
+**返回值**
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+返回图像对象，以便进一步调用其他方法。
 
-**注意**：不支持压缩图像和Bayer图像。
+**注意事项**
 
-### `midpoint`
+不支持压缩图像和Bayer图像。
+
+#### midpoint
+
+**描述**
+
+在图像上应用中点滤波，针对每个像素邻域计算中点值((max-min)/2)。
+
+**语法**
 
 ```python
 image.midpoint(size[, bias=0.5, threshold=False, offset=0, invert=False, mask])
 ```
 
-在图像上应用中点滤波，针对每个像素邻域计算中点值((max-min)/2)。
+**参数**
 
-**参数说明：**
+| 参数名称 | 描述 |
+| --- | --- |
+| `size` | 内核的大小，取值为1（3x3内核）、2（5x5内核）或更高 |
+| `bias` | 控制图像混合的最小/最大程度，0仅进行最小滤波，1仅进行最大滤波，值介于0和1之间则可进行混合滤波 |
+| `threshold` | 若设置为`True`，启用自适应阈值处理，依据环境像素的亮度调整像素值（设置为1或0） |
+| `offset` | 负值可增加被设置为1的像素数量，正值则限制为仅设置最强对比度的像素为1 |
+| `invert` | 设置为`True`以反转输出的二进制图像结果 |
+| `mask` | 用于绘图操作的像素级掩码图像，要求掩码图像仅包含黑色或白色像素，并且尺寸需与待处理的图像相同。只有掩码中设置的像素会被修改 |
 
-- **size**：内核的大小，取值为1（3x3内核）、2（5x5内核）或更高。
-- **bias**：控制图像混合的最小/最大程度，0仅进行最小滤波，1仅进行最大滤波，值介于0和1之间则可进行混合滤波。
-- **threshold**：若设置为`True`，启用自适应阈值处理，依据环境像素的亮度调整像素值（设置为1或0）。
-- **offset**：负值可增加被设置为1的像素数量，正值则限制为仅设置最强对比度的像素为1。
-- **invert**：设置为`True`以反转输出的二进制图像结果。
-- **mask**：用于绘图操作的像素级掩码图像，要求掩码图像仅包含黑色或白色像素，并且尺寸需与待处理的图像相同。只有掩码中设置的像素会被修改。
+**返回值**
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+返回图像对象，以便进一步调用其他方法。
 
-**注意**：不支持压缩图像和Bayer图像。
+**注意事项**
 
-### `morph`
+不支持压缩图像和Bayer图像。
+
+#### morph
+
+**描述**
+
+通过指定的卷积内核对图像进行卷积操作，实现通用卷积。
+
+**语法**
 
 ```python
 image.morph(size, kernel, mul=Auto, add=0)
 ```
 
-通过指定的卷积内核对图像进行卷积操作，实现通用卷积。
-
-**参数说明：**
+**参数**
 
 - **size**：内核的大小，控制为`((size*2)+1)x((size*2)+1)`像素。
 - **kernel**：用于卷积的内核，可以是一个元组或一个取值范围为[-128:127]的列表。
@@ -1033,19 +1329,27 @@ image.morph(size, kernel, mul=Auto, add=0)
 
 `mul`可用于全局对比度调整，`add`可用于全局亮度调整。
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+**返回值**
 
-**注意**：不支持压缩图像和Bayer图像。
+返回图像对象，以便进一步调用其他方法。
 
-### `gaussian`
+**注意事项**
+
+不支持压缩图像和Bayer图像。
+
+#### gaussian
+
+**描述**
+
+通过高斯核平滑图像进行卷积。
+
+**语法**
 
 ```python
 image.gaussian(size[, unsharp=False[, mul[, add=0[, threshold=False[, offset=0[, invert=False[, mask=None]]]]]]])
 ```
 
-通过高斯核平滑图像进行卷积。
-
-**参数说明：**
+**参数**
 
 - **size**：内核的大小，取值为1（3x3内核）、2（5x5内核）或更高。
 - **unsharp**：若设置为`True`，则执行非锐化掩模操作，增强图像边缘的清晰度。
@@ -1054,19 +1358,27 @@ image.gaussian(size[, unsharp=False[, mul[, add=0[, threshold=False[, offset=0[,
 
 `mul`可用于全局对比度调整，`add`可用于全局亮度调整。
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+**返回值**
 
-**注意**：不支持压缩图像和Bayer图像。
+返回图像对象，以便进一步调用其他方法。
 
-### `laplacian`
+**注意事项**
+
+不支持压缩图像和Bayer图像。
+
+#### laplacian
+
+**描述**
+
+通过拉普拉斯核进行边缘检测，对图像进行卷积。
+
+**语法**
 
 ```python
 image.laplacian(size[, sharpen=False[, mul[, add=0[, threshold=False[, offset=0[, invert=False[, mask=None]]]]]]])
 ```
 
-通过拉普拉斯核进行边缘检测，对图像进行卷积。
-
-**参数说明：**
+**参数**
 
 - **size**：内核的大小，取值为1（3x3内核）、2（5x5内核）或更高。
 - **sharpen**：若设置为`True`，则对图像进行锐化，而非仅输出未经过阈值处理的边缘图像。
@@ -1075,92 +1387,136 @@ image.laplacian(size[, sharpen=False[, mul[, add=0[, threshold=False[, offset=0[
 
 `mul`可用于全局对比度调整，`add`可用于全局亮度调整。
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+**返回值**
 
-**注意**：不支持压缩图像和Bayer图像。
+返回图像对象，以便进一步调用其他方法。
 
-### `bilateral`
+**注意事项**
+
+不支持压缩图像和Bayer图像。
+
+#### bilateral
+
+**描述**
+
+通过双边滤波器对图像进行卷积，平滑图像的同时保持边缘特征。
+
+**语法**
 
 ```python
 image.bilateral(size[, color_sigma=0.1[, space_sigma=1[, threshold=False[, offset=0[, invert=False[, mask=None]]]]]])
 ```
 
-通过双边滤波器对图像进行卷积，平滑图像的同时保持边缘特征。
+**参数**
 
-**参数说明：**
+| 参数名称 | 描述 |
+| --- | --- |
+| `size` | 内核的大小，取值为1（3x3内核）、2（5x5内核）或更高 |
+| `color_sigma` | 控制双边滤波器匹配颜色的接近程度，增加该值将导致颜色模糊增加 |
+| `space_sigma` | 控制像素在空间方面模糊的程度，增加该值将导致像素模糊增强 |
 
-- **size**：内核的大小，取值为1（3x3内核）、2（5x5内核）或更高。
-- **color_sigma**：控制双边滤波器匹配颜色的接近程度，增加该值将导致颜色模糊增加。
-- **space_sigma**：控制像素在空间方面模糊的程度，增加该值将导致像素模糊增强。
+**返回值**
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+返回图像对象，以便进一步调用其他方法。
 
-**注意**：不支持压缩图像和Bayer图像。
+**注意事项**
 
-### `cartoon`
+不支持压缩图像和Bayer图像。
+
+#### cartoon
+
+**描述**
+
+通过使用Flood-Fill算法对图像进行处理，使图像中的所有像素区域被填充，从而有效去除纹理。
+
+**语法**
 
 ```python
 image.cartoon(size[, seed_threshold=0.05[, floating_threshold=0.05[, mask=None]]])
 ```
 
-通过使用Flood-Fill算法对图像进行处理，使图像中的所有像素区域被填充，从而有效去除纹理。
+**参数**
 
-**参数说明：**
+| 参数名称 | 描述 |
+| --- | --- |
+| `size` | 控制填充区域的大小 |
+| `seed_threshold` | 控制填充区域内像素与原始起始像素之间的差异 |
+| `floating_threshold` | 控制填充区域内像素与相邻像素之间的差异 |
 
-- **size**：控制填充区域的大小。
-- **seed_threshold**：控制填充区域内像素与原始起始像素之间的差异。
-- **floating_threshold**：控制填充区域内像素与相邻像素之间的差异。
+**返回值**
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+返回图像对象，以便进一步调用其他方法。
 
-**注意**：不支持压缩图像和Bayer图像。
+**注意事项**
 
-### `remove_shadows`
+不支持压缩图像和Bayer图像。
+
+#### remove_shadows
+
+**描述**
+
+从当前图像中移除阴影。
+
+- 若当前图像没有“无阴影”版本，该方法将尝试从图像中去除阴影，适用于平坦均匀背景中的阴影去除。
+- 如果当前图像有“无阴影”版本，则此方法将依据“真实源”背景图像去除阴影，同时保留非阴影像素，以便于新对象的添加。
+
+**语法**
 
 ```python
 image.remove_shadows([image])
 ```
 
-从当前图像中移除阴影。
+**返回值**
 
-**功能说明**：
+返回图像对象，以便进一步调用其他方法。
 
-- 若当前图像没有“无阴影”版本，该方法将尝试从图像中去除阴影，适用于平坦均匀背景中的阴影去除。
-- 如果当前图像有“无阴影”版本，则此方法将依据“真实源”背景图像去除阴影，同时保留非阴影像素，以便于新对象的添加。
+**注意事项**
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+仅支持RGB565图像。
 
-**注意**：仅支持RGB565图像。
+#### chrominvar
 
-### `chrominvar`
+**描述**
+
+去除图像中的照明效果，仅保留颜色渐变。此方法速度较快，但对阴影存在一定的敏感性。
+
+**语法**
 
 ```python
 image.chrominvar()
 ```
 
-去除图像中的照明效果，仅保留颜色渐变。此方法速度较快，但对阴影存在一定的敏感性。
+**返回值**
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+返回图像对象，以便进一步调用其他方法。
 
-**注意**：仅支持RGB565图像。
+**注意事项**
 
-### `illuminvar`
+仅支持RGB565图像。
+
+#### illuminvar
+
+**描述**
+
+从图像中去除照明效果，仅保留颜色渐变。该方法速度较慢，但对阴影不敏感。
+
+**语法**
 
 ```python
 image.illuminvar()
 ```
 
-从图像中去除照明效果，仅保留颜色渐变。该方法速度较慢，但对阴影不敏感。
+**返回值**
 
-**返回值**：返回图像对象，以便进一步调用其他方法。
+返回图像对象，以便进一步调用其他方法。
 
-**注意**：仅支持RGB565图像。
+**注意事项**
 
-### `linpolar`
+仅支持RGB565图像。
 
-```python
-image.linpolar([reverse=False])
-```
+#### linpolar
+
+**描述**
 
 此方法用于将图像从笛卡尔坐标系重新投影至线性极坐标系。
 
@@ -1169,13 +1525,19 @@ image.linpolar([reverse=False])
 
 线性极坐标的重新投影过程将图像的旋转转换为 x 方向的平移。
 
-**注意**：此功能不支持压缩图像。
-
-### `logpolar`
+**语法**
 
 ```python
-image.logpolar([reverse=False])
+image.linpolar([reverse=False])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像。
+
+#### logpolar
+
+**描述**
 
 该方法用于将图像从笛卡尔坐标系重新投影至对数极坐标系。
 
@@ -1184,13 +1546,19 @@ image.logpolar([reverse=False])
 
 对数极坐标的重新投影过程将图像的旋转转换为 x 方向的平移和 y 方向的缩放。
 
-**注意**：此功能不支持压缩图像。
-
-### `lens_corr`
+**语法**
 
 ```python
-image.lens_corr([strength=1.8[, zoom=1.0]])
+image.logpolar([reverse=False])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像。
+
+#### lens_corr
+
+**描述**
 
 该方法用于进行镜头畸变校正，以消除镜头导致的鱼眼效果。
 
@@ -1200,13 +1568,19 @@ image.lens_corr([strength=1.8[, zoom=1.0]])
 
 该方法返回图像对象，以便用户可以继续调用其他方法。
 
-**注意**：此功能不支持压缩图像和 Bayer 图像。
-
-### `rotation_corr`
+**语法**
 
 ```python
-img.rotation_corr([x_rotation=0.0[, y_rotation=0.0[, z_rotation=0.0[, x_translation=0.0[, y_translation=0.0[, zoom=1.0[, fov=60.0[, corners]]]]]]]])
+image.lens_corr([strength=1.8[, zoom=1.0]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### rotation_corr
+
+**描述**
 
 通过对帧缓冲区进行 3D 旋转，来校正图像中的透视问题。
 
@@ -1222,26 +1596,38 @@ img.rotation_corr([x_rotation=0.0[, y_rotation=0.0[, z_rotation=0.0[, x_translat
 
 该方法返回图像对象，以便用户可以继续调用其他方法。
 
-**注意**：此功能不支持压缩图像或 Bayer 图像。
-
-### `get_similarity`
+**语法**
 
 ```python
-image.get_similarity(image)
+img.rotation_corr([x_rotation=0.0[, y_rotation=0.0[, z_rotation=0.0[, x_translation=0.0[, y_translation=0.0[, zoom=1.0[, fov=60.0[, corners]]]]]]]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像或 Bayer 图像。
+
+#### get_similarity
+
+**描述**
 
 此方法返回一个“相似度”对象，利用 SSIM 算法描述两幅图像之间的相似度，基于 8x8 像素色块进行比较。
 
 - **参数说明**：
   - `image`：可以是图像对象、未压缩图像文件路径（bmp/pgm/ppm），或标量值。如果为标量值，则可以是 RGB888 元组或基础像素值（如灰度图像的 8 位灰度级或 RGB 图像的字节反转 RGB565 值）。
 
-**注意**：此功能不支持压缩图像和 Bayer 图像。
-
-### `get_histogram`
+**语法**
 
 ```python
-image.get_histogram([thresholds[, invert=False[, roi[, bins[, l_bins[, a_bins[, b_bins]]]]]]])
+image.get_similarity(image)
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### get_histogram
+
+**描述**
 
 此方法在 ROI 的所有颜色通道上进行标准化直方图运算，并返回 histogram 对象。有关 histogram 对象的详细信息，请参阅相应文档。用户也可以使用 `image.get_hist` 或 `image.histogram` 调用此方法。
 
@@ -1251,13 +1637,19 @@ image.get_histogram([thresholds[, invert=False[, roi[, bins[, l_bins[, a_bins[, 
   - `roi`：感兴趣区域的矩形元组 `(x, y, w, h)`，如果未指定，则为整个图像。
   - `bins`：用于灰度图像的箱数，或用于 RGB565 图像的各个通道的箱数。
 
-**注意**：此功能不支持压缩图像和 Bayer 图像。
-
-### `get_statistics`
+**语法**
 
 ```python
-image.get_statistics([thresholds[, invert=False[, roi[, bins[, l_bins[, a_bins[, b_bins]]]]]]])
+image.get_histogram([thresholds[, invert=False[, roi[, bins[, l_bins[, a_bins[, b_bins]]]]]]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### get_statistics
+
+**描述**
 
 此方法计算 ROI 内每个颜色通道的平均值、中位数、众数、标准偏差、最小值、最大值、下四分位和上四分位，并返回一个数据对象。
 
@@ -1267,13 +1659,19 @@ image.get_statistics([thresholds[, invert=False[, roi[, bins[, l_bins[, a_bins[,
   - `roi`：感兴趣区域的矩形元组 `(x, y, w, h)`，如果未指定，则为整个图像。
   - `bins`：用于灰度图像的箱数，或用于 RGB565 图像的各个通道的箱数。
 
-**注意**：此功能不支持压缩图像和 Bayer 图像。
-
-### `get_regression`
+**语法**
 
 ```python
-image.get_regression(thresholds[, invert=False[, roi[, x_stride=2[, y_stride=1[, area_threshold=10[, pixels_threshold=10[, robust=False]]]]]]])
+image.get_statistics([thresholds[, invert=False[, roi[, bins[, l_bins[, a_bins[, b_bins]]]]]]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### get_regression
+
+**描述**
 
 该方法对图像中所有符合阈值的像素进行线性回归计算。该计算采用最小二乘法，速度较快，但无法处理异常值。若 `robust` 设置为 `True`，则将使用泰尔指数计算像素间斜率的中位数。
 
@@ -1288,19 +1686,31 @@ image.get_regression(thresholds[, invert=False[, roi[, x_stride=2[, y_stride=1[,
 
 该方法返回一个 `image.line` 对象，详细使用可参见以下博文：[Linear Regression Line Following](https://openmv.io/blogs/news/linear-regression-line-following)。
 
-**注意**：此功能不支持压缩图像和 Bayer 图像。
-
-### `find_blobs`
+**语法**
 
 ```python
-image.find_blobs(thresholds[, invert=False[, roi[, x_stride=2[, y_stride=1[, area_threshold=10[, pixels_threshold=10[, merge=False[, margin=0[, threshold_cb=None[, merge_cb=None]]]]]]]]]])
+image.get_regression(thresholds[, invert=False[, roi[, x_stride=2[, y_stride=1[, area_threshold=10[, pixels_threshold=10[, robust=False]]]]]]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### find_blobs
+
+**描述**
 
 此函数用于查找图像中的所有色块，并返回一个包含每个色块对象的列表。有关 `image.blob` 对象的更多信息，请参阅相关文档。
 
 参数 `thresholds` 必须为元组列表，形式为 `[(lo, hi), (lo, hi), ...]`，用于定义需要追踪的颜色范围。对于灰度图像，每个元组应包含两个值：最小灰度值和最大灰度值。函数将仅考虑落在这些阈值之间的像素区域。对于 RGB565 图像，每个元组需要包含六个值 `(l_lo, l_hi, a_lo, a_hi, b_lo, b_hi)`，分别对应 LAB 色彩空间中的 L、A 和 B 通道的最小和最大值。该函数会自动纠正最小值和最大值的交换情况。如果元组包含超过六个值，则其余值将被忽略；若元组不足，则假定缺失的阈值为最大范围。
 
-**注释：**
+**语法**
+
+```python
+image.find_blobs(thresholds[, invert=False[, roi[, x_stride=2[, y_stride=1[, area_threshold=10[, pixels_threshold=10[, merge=False[, margin=0[, threshold_cb=None[, merge_cb=None]]]]]]]]]])
+```
+
+**注意事项**
 
 要获取目标对象的阈值，只需在 IDE 帧缓冲区内选择（单击并拖动）要跟踪的对象，直方图将实时更新。然后，记录下每个直方图通道中颜色分布的起始与结束位置，这些值将作为 `thresholds` 的低值和高值。建议手动确定阈值，以避免上下四分位数的微小差异。
 
@@ -1313,7 +1723,7 @@ image.find_blobs(thresholds[, invert=False[, roi[, x_stride=2[, y_stride=1[, are
 - `area_threshold` 用于过滤掉边界框区域小于此值的色块。
 - `pixels_threshold` 用于过滤掉像素数量少于此值的色块。
 - `merge` 若为 `True`，则合并所有未被过滤的色块，这些色块的边界矩形互相重叠。`margin` 可用于在合并测试中增大或减小色块边界矩形的大小。例如，边缘为 1 的两个重叠色块将被合并。
-  
+
 合并色块可实现颜色代码的追踪。每个色块对象具有一个 `code` 值，该值为一个位向量。例如，若在 `image.find_blobs` 中输入两个颜色阈值，则第一个阈值对应的代码为 1，第二个为 2（第三个代码为 4，第四个代码为 8，以此类推）。合并色块时，所有的 `code` 通过逻辑或运算进行合并，以指示产生它们的颜色。这使得同时追踪两种颜色成为可能，若两个颜色得到同一个色块对象，则可能对应于某一种颜色代码。
 
 在使用严格的颜色范围时，可能无法完全追踪目标对象的所有像素，此时可考虑合并色块。若希望合并色块但不希望不同阈值的色块被合并，可以分别调用两次 `image.find_blobs`。
@@ -1321,13 +1731,13 @@ image.find_blobs(thresholds[, invert=False[, roi[, x_stride=2[, y_stride=1[, are
 - `threshold_cb` 可设置为在每个色块经过阈值筛选后调用的回调函数，以从即将合并的色块列表中过滤出特定色块。回调函数将接收一个参数：待筛选的色块对象。若希望保留色块，回调函数应返回 `True`，否则返回 `False`。
 - `merge_cb` 可设置为在两个即将合并的色块间调用的回调函数，以控制合并的批准或禁止。回调函数将接收两个参数，即两个待合并的色块对象。若希望合并色块，应返回 `True`，否则返回 `False`。
 
-**注意：** 此功能不支持压缩图像和 Bayer 图像。
+**注意事项**
 
-### `find_lines`
+此功能不支持压缩图像和 Bayer 图像。
 
-```python
-image.find_lines([roi[, x_stride=2[, y_stride=1[, threshold=1000[, theta_margin=25[, rho_margin=25]]]]]])
-```
+#### find_lines
+
+**描述**
 
 此函数使用霍夫变换查找图像中的所有直线，并返回一个 `image.line` 对象的列表。
 
@@ -1340,13 +1750,19 @@ image.find_lines([roi[, x_stride=2[, y_stride=1[, threshold=1000[, theta_margin=
 
 该方法通过在图像上应用索贝尔滤波器，并利用其幅值和梯度响应执行霍夫变换。无需对图像进行任何预处理，尽管图像的清理和过滤将会产生更为稳定的结果。
 
-**注意：** 此功能不支持压缩图像和 Bayer 图像。
-
-### `find_line_segments`
+**语法**
 
 ```python
-image.find_line_segments([roi[, merge_distance=0[, max_theta_difference=15]]])
+image.find_lines([roi[, x_stride=2[, y_stride=1[, threshold=1000[, theta_margin=25[, rho_margin=25]]]]]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### find_line_segments
+
+**描述**
 
 该函数使用霍夫变换查找图像中的线段，并返回一个 `image.line` 对象的列表。
 
@@ -1356,13 +1772,19 @@ image.find_line_segments([roi[, merge_distance=0[, max_theta_difference=15]]])
 
 该方法使用 LSD 库（OpenCV 亦采用）来查找图像中的线段。虽然速度较慢，但准确性高，且线段不会出现跳跃现象。
 
-**注意：** 此功能不支持压缩图像和 Bayer 图像。
-
-### `find_circles`
+**语法**
 
 ```python
-image.find_circles([roi[, x_stride=2[, y_stride=1[, threshold=2000[, x_margin=10[, y_margin=10[, r_margin=10]]]]]]])
+image.find_line_segments([roi[, merge_distance=0[, max_theta_difference=15]]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### find_circles
+
+**描述**
 
 该函数使用霍夫变换在图像中查找圆形，并返回一个 `image.circle` 对象的列表。
 
@@ -1379,13 +1801,19 @@ image.find_circles([roi[, x_stride=2[, y_stride=1[, threshold=2000[, x_margin=10
 
 该方法通过在图像上应用索贝尔滤波器，并利用其幅值和梯度响应执行霍夫变换。无需对图像进行任何预处理，尽管图像的清理和过滤将会产生更为稳定的结果。
 
-**注意：** 此功能不支持压缩图像和 Bayer 图像。
-
-### `find_rects`
+**语法**
 
 ```python
-image.find_rects([roi=Auto, threshold=10000])
+image.find_circles([roi[, x_stride=2[, y_stride=1[, threshold=2000[, x_margin=10[, y_margin=10[, r_margin=10]]]]]]])
 ```
+
+**注意事项**
+
+此功能不支持压缩图像和 Bayer 图像。
+
+#### find_rects
+
+**描述**
 
 此函数使用与 AprilTag 相同的四边形检测算法查找图像中的矩形。该算法最适用于与背景形成鲜明对比的矩形。AprilTag 的四边形检测能够处理任意缩放、旋转和剪切的矩形，并返回一个包含 `image.rect` 对象的列表。
 
@@ -1393,13 +1821,19 @@ image.find_rects([roi=Auto, threshold=10000])
 
 在返回的矩形列表中，边界大小（通过在矩形边缘的所有像素上滑动索贝尔算子并累加其值）小于 `threshold` 的矩形将被过滤。适当的 `threshold` 值取决于具体的应用场景。
 
-**注意：** 不支持压缩图像和 Bayer 图像。
-
-### `find_qrcodes`
+**语法**
 
 ```python
-image.find_qrcodes([roi])
+image.find_rects([roi=Auto, threshold=10000])
 ```
+
+**注意事项**
+
+不支持压缩图像和 Bayer 图像。
+
+#### find_qrcodes
+
+**描述**
 
 该函数查找指定 ROI 内的所有二维码，并返回一个包含 `image.qrcode` 对象的列表。有关更多信息，请参考 `image.qrcode` 对象的相关文档。
 
@@ -1407,13 +1841,19 @@ image.find_qrcodes([roi])
 
 - `roi` 是用于指定感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，ROI 默认为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 不支持压缩图像和 Bayer 图像。
-
-### `find_apriltags`
+**语法**
 
 ```python
-image.find_apriltags([roi[, families=image.TAG36H11[, fx[, fy[, cx[, cy]]]]]])
+image.find_qrcodes([roi])
 ```
+
+**注意事项**
+
+不支持压缩图像和 Bayer 图像。
+
+#### find_apriltags
+
+**描述**
 
 该函数查找指定 ROI 内的所有 AprilTag，并返回一个包含 `image.apriltag` 对象的列表。有关更多信息，请参考 `image.apriltag` 对象的相关文档。
 
@@ -1443,13 +1883,19 @@ image.find_apriltags([roi[, families=image.TAG36H11[, fx[, fy[, cx[, cy]]]]]])
 
 - `cy` 是图像的中心，即 `image.height()/2`，而非 `roi.h()/2`。
 
-**注意：** 不支持压缩图像和 Bayer 图像。
-
-### `find_datamatrices`
+**语法**
 
 ```python
-image.find_datamatrices([roi[, effort=200]])
+image.find_apriltags([roi[, families=image.TAG36H11[, fx[, fy[, cx[, cy]]]]]])
 ```
+
+**注意事项**
+
+不支持压缩图像和 Bayer 图像。
+
+#### find_datamatrices
+
+**描述**
 
 该函数查找指定 ROI 内的所有数据矩阵，并返回一个包含 `image.datamatrix` 对象的列表。有关更多信息，请参考 `image.datamatrix` 对象的相关文档。
 
@@ -1459,13 +1905,19 @@ image.find_datamatrices([roi[, effort=200]])
 
 - `effort` 控制查找矩形码匹配所需的计算时间。默认值为 200，适用于所有用例。然而，您可以在降低检测率的情况下提高帧速率，或在降低帧速率的情况下提高检测率。请注意，当 `effort` 设置低于约 160 时，无法进行任何检测；相反，您可以将其设置为任何更高的值，但若设置高于 240，检测率将不会进一步提高。
 
-**注意：** 不支持压缩图像和 Bayer 图像。
-
-### `find_barcodes`
+**语法**
 
 ```python
-image.find_barcodes([roi])
+image.find_datamatrices([roi[, effort=200]])
 ```
+
+**注意事项**
+
+不支持压缩图像和 Bayer 图像。
+
+#### find_barcodes
+
+**描述**
 
 该函数查找指定 ROI 内的所有一维条形码，并返回一个包含 `image.barcode` 对象的列表。有关更多信息，请参考 `image.barcode` 对象的相关文档。
 
@@ -1492,13 +1944,19 @@ image.find_barcodes([roi])
 
 - `roi` 是用于指定感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，ROI 默认为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 不支持压缩图像和 Bayer 图像。
-
-### `find_displacement`
+**语法**
 
 ```python
-image.find_displacement(template[, roi[, template_roi[, logpolar=False]]])
+image.find_barcodes([roi])
 ```
+
+**注意事项**
+
+不支持压缩图像和 Bayer 图像。
+
+#### find_displacement
+
+**描述**
 
 该函数根据模板查找图像的变换偏移量。此方法可用于实现光流分析。返回结果为一个 `image.displacement`
 
@@ -1512,41 +1970,63 @@ image.find_displacement(template[, roi[, template_roi[, logpolar=False]]])
 
 `image.find_displacement` 通常用于计算两个图像之间的 X/Y 平移。然而，如果设置 `logpolar=True`，则将同时找到旋转和缩放比例的变化。相同的 `image.displacement` 对象可以提供这两种结果。
 
-**注意：** 不支持压缩图像和 Bayer 图像。
-
-**注解：** 请在长宽一致的图像（例如 `sensor.B64X64`）上使用此方法。
-
-### `find_number`
+**语法**
 
 ```python
-image.find_number(roi)
+image.find_displacement(template[, roi[, template_roi[, logpolar=False]]])
 ```
+
+**注意事项**
+
+不支持压缩图像和 Bayer 图像。
+
+**注意事项**
+
+请在长宽一致的图像（例如 `sensor.B64X64`）上使用此方法。
+
+#### find_number
+
+**描述**
 
 该函数利用在 MINST 数据集上训练的 LENET-6 卷积神经网络（CNN）检测图像中任何位置的 28x28 ROI 中的数字。返回一个包含检测到的数字（0-9）和相应置信度（0-1）的元组。
 
 - `roi` 是感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，ROI 默认为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 此方法仅支持灰度图像，且为实验性功能。若未来运行基于 Caffe 在 PC 上训练的任何 CNN，该方法可能会被删除。最新版本（3.0.0）固件已移除此函数。
-
-### `classify_object`
+**语法**
 
 ```python
-image.classify_object(roi)
+image.find_number(roi)
 ```
+
+**注意事项**
+
+此方法仅支持灰度图像，且为实验性功能。若未来运行基于 Caffe 在 PC 上训练的任何 CNN，该方法可能会被删除。最新版本（3.0.0）固件已移除此函数。
+
+#### classify_object
+
+**描述**
 
 此函数利用 CIFAR-10 卷积神经网络 (CNN) 对图像中的感兴趣区域 (ROI) 进行对象分类，能够识别出飞机、汽车、鸟类、猫、鹿、狗、青蛙、马、船和卡车等类别。该方法内部会自动将输入图像缩放至 32x32 像素以供 CNN 处理。
 
 - `roi` 是感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，默认 ROI 为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 此方法仅支持 RGB565 格式的图像。
-
-**注解：** 该方法为实验性功能，未来若实施基于 Caffe 在 PC 上训练的 CNN，可能会移除此方法。
-
-### `find_template`
+**语法**
 
 ```python
-image.find_template(template, threshold[, roi[, step=2[, search=image.SEARCH_EX]]])
+image.classify_object(roi)
 ```
+
+**注意事项**
+
+此方法仅支持 RGB565 格式的图像。
+
+**注意事项**
+
+该方法为实验性功能，未来若实施基于 Caffe 在 PC 上训练的 CNN，可能会移除此方法。
+
+#### find_template
+
+**描述**
 
 此函数通过归一化互相关 (NCC) 算法在图像中寻找第一个与模板匹配的位置，并返回匹配位置的边界框元组 `(x, y, w, h)`；若未找到匹配，返回 `None`。
 
@@ -1560,13 +2040,19 @@ image.find_template(template, threshold[, roi[, step=2[, search=image.SEARCH_EX]
 
 - `search` 可取 `image.SEARCH_DS` 或 `image.SEARCH_EX`。`image.SEARCH_DS` 搜索模板所用的算法较 `image.SEARCH_EX` 更快，但在模板位于图像边缘时，可能无法成功搜索。`image.SEARCH_EX` 可对图像进行更为详尽的搜索，但其运行速度低于 `image.SEARCH_DS`。
 
-**注意：** 此方法仅支持灰度图像。
-
-### `find_features`
+**语法**
 
 ```python
-image.find_features(cascade[, threshold=0.5[, scale=1.5[, roi]]])
+image.find_template(template, threshold[, roi[, step=2[, search=image.SEARCH_EX]]])
 ```
+
+**注意事项**
+
+此方法仅支持灰度图像。
+
+#### find_features
+
+**描述**
 
 该方法在图像中搜索与 Haar Cascade 模型匹配的所有区域，并返回这些特征的边界框矩形元组 `(x, y, w, h)` 的列表。若未找到任何特征，则返回空列表。
 
@@ -1578,13 +2064,19 @@ image.find_features(cascade[, threshold=0.5[, scale=1.5[, roi]]])
 
 - `roi` 是感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，默认 ROI 为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 此方法仅支持灰度图像。
-
-### `find_eye`
+**语法**
 
 ```python
-image.find_eye(roi)
+image.find_features(cascade[, threshold=0.5[, scale=1.5[, roi]]])
 ```
+
+**注意事项**
+
+此方法仅支持灰度图像。
+
+#### find_eye
+
+**描述**
 
 该函数在指定的感兴趣区域 `(x, y, w, h)` 内查找瞳孔，并返回图像中瞳孔的位置元组 `(x, y)`。若未找到瞳孔，则返回 `(0, 0)`。
 
@@ -1592,25 +2084,37 @@ image.find_eye(roi)
 
 - `roi` 是感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，默认 ROI 为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 此方法仅支持灰度图像。
-
-### `find_lbp`
+**语法**
 
 ```python
-image.find_lbp(roi)
+image.find_eye(roi)
 ```
+
+**注意事项**
+
+此方法仅支持灰度图像。
+
+#### find_lbp
+
+**描述**
 
 此函数从指定的 ROI 元组 `(x, y, w, h)` 中提取局部二值模式 (LBP) 关键点。您可以使用 `image.match_descriptor` 函数比较两组关键点，以获得匹配距离。
 
 - `roi` 是感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，默认 ROI 为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 此方法仅支持灰度图像。
-
-### `find_keypoints`
+**语法**
 
 ```python
-image.find_keypoints([roi[, threshold=20[, normalized=False[, scale_factor=1.5[, max_keypoints=100[, corner_detector=image.CORNER_AGAST]]]]]])
+image.find_lbp(roi)
 ```
+
+**注意事项**
+
+此方法仅支持灰度图像。
+
+#### find_keypoints
+
+**描述**
 
 该函数从指定的 ROI 元组 `(x, y, w, h)` 中提取 ORB 关键点。您可以使用 `image.match_descriptor` 函数比较两组关键点以获取匹配区域。若未发现关键点，则返回 `None`。
 
@@ -1626,13 +2130,19 @@ image.find_keypoints([roi[, threshold=20[, normalized=False[, scale_factor=1.5[,
 
 - `corner_detector` 是提取关键点所使用的角点检测器算法。可选值为 `image.CORNER_FAST` 或 `image.CORNER_AGAST`。FAST 角点检测器速度较快，但准确度较低。
 
-**注意：** 此方法仅支持灰度图像。
-
-### `find_edges`
+**语法**
 
 ```python
-image.find_edges(edge_type[, threshold])
+image.find_keypoints([roi[, threshold=20[, normalized=False[, scale_factor=1.5[, max_keypoints=100[, corner_detector=image.CORNER_AGAST]]]]]])
 ```
+
+**注意事项**
+
+此方法仅支持灰度图像。
+
+#### find_edges
+
+**描述**
 
 该函数将图像转换为黑白图像，仅保留边缘为白色像素。
 
@@ -1642,21 +2152,35 @@ image.find_edges(edge_type[, threshold])
 
 - `threshold` 是包含低阈值和高阈值的二元元组。您可以通过调整该值来控制边缘质量，默认设置为 `(100, 200)`。
 
-**注意：** 此方法仅支持灰度图像。
-
-### `find_hog`
+**语法**
 
 ```python
-image.find_hog([roi[, size=8]])
+image.find_edges(edge_type[, threshold])
 ```
+
+**注意事项**
+
+此方法仅支持灰度图像。
+
+#### find_hog
+
+**描述**
 
 此函数使用 HOG（定向梯度直方图）算法替换 ROI 中的像素。
 
 - `roi` 是感兴趣区域的矩形元组 `(x, y, w, h)`。若未指定，默认 ROI 为整个图像。操作范围仅限于该区域内的像素。
 
-**注意：** 此方法仅支持灰度图像。
+**语法**
 
-### `draw_ellipse-2`
+```python
+image.find_hog([roi[, size=8]])
+```
+
+**注意事项**
+
+此方法仅支持灰度图像。
+
+#### draw_ellipse-2
 
 ```python
 image.draw_ellipse(cx, cy, rx, ry, color, thickness=1)
@@ -1674,77 +2198,105 @@ image.draw_ellipse(cx, cy, rx, ry, color, thickness=1)
 
 该函数返回图像对象，以便您可以使用 `.` 表示法调用其他方法。
 
-**注意：** 此方法不支持压缩图像和 Bayer 图像。
+**注意事项**
+
+此方法不支持压缩图像和 Bayer 图像。
 
 **OpenMV 原生 API** 移植自 `openmv`，功能保持一致。用户可以参考原生文档获取更多 API 细节。
 
-## image 模块函数
+### image 模块函数
 
-### `rgb_to_lab`
+#### rgb_to_lab
+
+**描述**
 
 将 RGB888 转换为 LAB 颜色空间。
+
+**语法**
 
 ```python
 image.rgb_to_lab(rgb_tuple)
 ```
 
-### `lab_to_rgb`
+#### lab_to_rgb
+
+**描述**
 
 将 LAB 颜色空间转换为 RGB888。
+
+**语法**
 
 ```python
 image.lab_to_rgb(lab_tuple)
 ```
 
-### `rgb_to_grayscale`
+#### rgb_to_grayscale
+
+**描述**
 
 将 RGB888 转换为灰度值。
+
+**语法**
 
 ```python
 image.rgb_to_grayscale(rgb_tuple)
 ```
 
-### `grayscale_to_rgb`
+#### grayscale_to_rgb
+
+**描述**
 
 将灰度值转换为 RGB888。
+
+**语法**
 
 ```python
 image.grayscale_to_rgb(g_value)
 ```
 
-### `load_descriptor`
+#### load_descriptor
+
+**描述**
 
 从文件加载描述符对象。
+
+**语法**
 
 ```python
 image.load_descriptor(path)
 ```
 
-### `save_descriptor`
+#### save_descriptor
+
+**描述**
 
 保存描述符对象到文件。
+
+**语法**
 
 ```python
 image.save_descriptor(path, descriptor)
 ```
 
-### `match_descriptor`
+#### match_descriptor
+
+**描述**
 
 比较两个描述符对象，返回匹配结果。
+
+**语法**
 
 ```python
 image.match_descriptor(descriptor0, descriptor1, threshold=70, filter_outliers=False)
 ```
 
-## 类 `HaarCascade`
+### 类 HaarCascade
 
 `HaarCascade` 特征描述符用于 `image.find_features()` 方法，不提供直接调用的方法。
 
-### 构造函数
+#### 构造函数
 
-```python
-class image.HaarCascade(path[, stages=Auto])
-```
+**描述**
 
 此构造函数从 Haar Cascade 二进制文件（适合 OpenMV Cam 的格式）加载 Haar Cascade。如果您传入字符串 "frontalface" 而非路径，则构造函数将加载内置的正脸 Haar Cascade。同样，您可以通过传入 "eye" 来加载相应的 Haar Cascade。该方法返回加载的 Haar Cascade 对象，以供后续使用 `image.find_features()`。
 
@@ -1760,177 +2312,255 @@ class image.HaarCascade(path[, stages=Auto])
 
 **答：** Haar Cascades 是通过带有正负标记的图像对生成算法进行训练而成。例如，使用数百张包含猫（标记为正例）的图像和数百张不含猫（标记为负例）的图像来训练该算法。最终生成的模型便是用于检测猫的 Haar Cascade。
 
-## 类 `Similarity`
+**语法**
+
+```python
+class image.HaarCascade(path[, stages=Auto])
+```
+
+### 类 Similarity
 
 相似度对象由 `image.get_similarity` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `image.get_similarity()` 函数来创建此对象。
+
+**语法**
 
 ```python
 class image.similarity
 ```
 
-请通过调用 `image.get_similarity()` 函数来创建此对象。
+#### mean
 
-### `mean`
+**描述**
+
+此函数返回 8x8 像素块结构相似性差异的均值，范围为 [-1, +1]，其中 -1 表示完全不同，+1 表示完全相同。您也可以通过索引 [0] 直接获取该值。
+
+**语法**
 
 ```python
 similarity.mean()
 ```
 
-此函数返回 8x8 像素块结构相似性差异的均值，范围为 [-1, +1]，其中 -1 表示完全不同，+1 表示完全相同。您也可以通过索引 [0] 直接获取该值。
+#### stdev
 
-### `stdev`
+**描述**
+
+此函数返回 8x8 像素块结构相似性差异的标准偏差。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 similarity.stdev()
 ```
 
-此函数返回 8x8 像素块结构相似性差异的标准偏差。您也可以通过索引 [1] 获取该值。
+#### min
 
-### `min`
-
-```python
-similarity.min()
-```
+**描述**
 
 此函数返回 8x8 像素块结构相似性差异的最小值，范围为 [-1, +1]，其中 -1 表示完全不同，+1 表示完全相同。您也可以通过索引 [2] 获取该值。
 
 > 通过查看此值，您可以快速判断两个图像之间的任何 8x8 像素块是否存在显著差异，即值远低于 +1。
 
-### `max`
+**语法**
 
 ```python
-similarity.max()
+similarity.min()
 ```
+
+#### max
+
+**描述**
 
 此函数返回 8x8 像素块结构相似性差异的最大值，范围为 [-1, +1]，其中 -1 表示完全不同，+1 表示完全相同。您也可以通过索引 [3] 获取该值。
 
 > 通过查看此值，您可以快速判断两个图像之间的任何 8x8 像素块是否完全相同，即值远大于 -1。
 
-## 类 `Histogram`
+**语法**
+
+```python
+similarity.max()
+```
+
+### 类 Histogram
 
 直方图对象由 `image.get_histogram` 方法返回。灰度直方图包含多个标准化的二进制通道，其总和为1。RGB565格式的直方图则有三个二进制通道，同样经过标准化处理，确保其总和为1。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `image.get_histogram()` 函数来创建该对象。
+
+**语法**
 
 ```python
 class image.histogram
 ```
 
-请通过调用 `image.get_histogram()` 函数来创建该对象。
+#### bins
 
-### `bins`
+**描述**
+
+返回灰度直方图的浮点数列表。您也可以通过索引 [0] 访问该值。
+
+**语法**
 
 ```python
 histogram.bins()
 ```
 
-返回灰度直方图的浮点数列表。您也可以通过索引 [0] 访问该值。
+#### l_bins
 
-### `l_bins`
+**描述**
+
+返回RGB565格式直方图中LAB的L通道的浮点数列表。您可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 histogram.l_bins()
 ```
 
-返回RGB565格式直方图中LAB的L通道的浮点数列表。您可以通过索引 [0] 获取该值。
+#### a_bins
 
-### `a_bins`
+**描述**
+
+返回RGB565格式直方图中LAB的A通道的浮点数列表。您可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 histogram.a_bins()
 ```
 
-返回RGB565格式直方图中LAB的A通道的浮点数列表。您可以通过索引 [1] 获取该值。
+#### b_bins
 
-### `b_bins`
+**描述**
+
+返回RGB565格式直方图中LAB的B通道的浮点数列表。您可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 histogram.b_bins()
 ```
 
-返回RGB565格式直方图中LAB的B通道的浮点数列表。您可以通过索引 [2] 获取该值。
+#### get_percentile
 
-### `get_percentile`
-
-```python
-histogram.get_percentile(percentile)
-```
+**描述**
 
 计算直方图通道的累计分布函数（CDF），并返回指定百分位数（0.0 - 1.0）对应的直方图值。
 
 例如，如果传入0.1，该方法将指示在累加过程中，哪个二进制值使累加器超过0.1。在未出现异常效用干扰自适应色跟踪结果的情况下，此方法对确定颜色分布的最小值（0.1）和最大值（0.9）尤为有效。
 
-### `get_threshold`
+**语法**
+
+```python
+histogram.get_percentile(percentile)
+```
+
+#### get_threshold
+
+**描述**
+
+采用Otsu方法计算最佳阈值，将直方图的每个通道一分为二。该方法返回一个 `image.threshold` 对象，特别适用于确定最佳的 `image.binary()` 阈值。
+
+**语法**
 
 ```python
 histogram.get_threshold()
 ```
 
-采用Otsu方法计算最佳阈值，将直方图的每个通道一分为二。该方法返回一个 `image.threshold` 对象，特别适用于确定最佳的 `image.binary()` 阈值。
+#### get_statistics
 
-### `get_statistics`
+**描述**
+
+计算直方图中每个颜色通道的平均值、中位数、众数、标准差、最小值、最大值、下四分位数和上四分位数，并返回一个 `statistics` 对象。您也可以使用 `histogram.statistics()` 和 `histogram.get_stats()` 作为该方法的别名。
+
+**语法**
 
 ```python
 histogram.get_statistics()
 ```
 
-计算直方图中每个颜色通道的平均值、中位数、众数、标准差、最小值、最大值、下四分位数和上四分位数，并返回一个 `statistics` 对象。您也可以使用 `histogram.statistics()` 和 `histogram.get_stats()` 作为该方法的别名。
-
-## 类 `Percentile`
+### 类 Percentile
 
 百分位值对象由 `histogram.get_percentile` 方法返回。灰度百分位值包含一个通道，不使用 `l_*`、`a_*` 或 `b_*` 方法。RGB565格式的百分位值包含三个通道，需使用 `l_*`、`a_*` 和 `b_*` 方法。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `histogram.get_percentile()` 函数来创建该对象。
+
+**语法**
 
 ```python
 class image.percentile
 ```
 
-请通过调用 `histogram.get_percentile()` 函数来创建该对象。
+#### value
 
-### `value`
-
-```python
-percentile.value()
-```
+**描述**
 
 返回灰度百分位值（取值范围为0-255）。
 
 您也可以通过索引 [0] 访问该值。
 
-### `l_value`
+**语法**
 
 ```python
-percentile.l_value()
+percentile.value()
 ```
+
+#### l_value
+
+**描述**
 
 返回RGB565格式中LAB的L通道的百分位值（取值范围为0-100）。
 
 您也可以通过索引 [0] 获取该值。
 
-### `a_value`
+**语法**
 
 ```python
-percentile.a_value()
+percentile.l_value()
 ```
+
+#### a_value
+
+**描述**
 
 返回RGB565格式中LAB的A通道的百分位值（取值范围为-128至127）。
 
 您也可以通过索引 [1] 获取该值。
 
-### `b_value`
+**语法**
 
 ```python
-percentile.b_value()
+percentile.a_value()
 ```
+
+#### b_value
+
+**描述**
 
 返回RGB565格式中LAB的B通道的百分位值（取值范围为-128至127）。
 
 您也可以通过索引 [2] 获取该值。
 
-## 类 `Threshold`
+**语法**
+
+```python
+percentile.b_value()
+```
+
+### 类 Threshold
 
 阈值对象由 `histogram.get_threshold` 方法返回。
 
@@ -1938,55 +2568,75 @@ percentile.b_value()
 
 RGB565格式的阈值包含三个通道，需使用 `l_*`、`a_*` 和 `b_*` 方法。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `histogram.get_threshold()` 函数来创建该对象。
+
+**语法**
 
 ```python
 class image.threshold
 ```
 
-请通过调用 `histogram.get_threshold()` 函数来创建该对象。
+#### value
 
-### `value`
-
-```python
-threshold.value()
-```
+**描述**
 
 返回灰度图的阈值（范围在0至255之间）。
 
 您也可以通过索引 [0] 获取该值。
 
-### `l_value`
+**语法**
 
 ```python
-threshold.l_value()
+threshold.value()
 ```
+
+#### l_value
+
+**描述**
 
 返回RGB565格式中LAB的L通道的阈值（范围在0至100之间）。
 
 您也可以通过索引 [0] 获取该值。
 
-### `a_value`
+**语法**
 
 ```python
-threshold.a_value()
+threshold.l_value()
 ```
+
+#### a_value
+
+**描述**
 
 返回RGB565格式中LAB的A通道的阈值（范围在-128至127之间）。
 
 您也可以通过索引 [1] 获取该值。
 
-### `b_value`
+**语法**
 
 ```python
-threshold.b_value()
+threshold.a_value()
 ```
+
+#### b_value
+
+**描述**
 
 返回RGB565格式中LAB的B通道的阈值（范围在-128至127之间）。
 
 您也可以通过索引 [2] 获取该值。
 
-## 类 `Statistics`
+**语法**
+
+```python
+threshold.b_value()
+```
+
+### 类 Statistics
 
 统计数据对象由 `histogram.get_statistics` 或 `image.get_statistics` 方法返回。
 
@@ -1994,129 +2644,175 @@ threshold.b_value()
 
 RGB565格式的统计数据包含三个通道，需使用 `l_*`、`a_*` 和 `b_*` 方法。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `histogram.get_statistics()` 或 `image.get_statistics()` 函数来创建该对象。
+
+**语法**
 
 ```python
 class image.statistics
 ```
 
-请通过调用 `histogram.get_statistics()` 或 `image.get_statistics()` 函数来创建该对象。
+##### mean
 
-#### `mean`
-
-```python
-statistics.mean()
-```
+**描述**
 
 返回灰度均值（范围为0-255，类型为int）。
 
 您也可以通过索引 [0] 获取该值。
 
-### `median`
+**语法**
 
 ```python
-statistics.median()
+statistics.mean()
 ```
+
+#### median
+
+**描述**
 
 返回灰度中位数（范围为0-255，类型为int）。
 
 您也可以通过索引 [1] 获取该值。
 
-### `mode`
+**语法**
 
 ```python
-statistics.mode()
+statistics.median()
 ```
+
+#### mode
+
+**描述**
 
 返回灰度众数（范围为0-255，类型为int）。
 
 您也可以通过索引 [2] 获取该值。
 
-### `stdev`
+**语法**
 
 ```python
-statistics.stdev()
+statistics.mode()
 ```
+
+#### stdev
+
+**描述**
 
 返回灰度标准差（范围为0-255，类型为int）。
 
 您也可以通过索引 [3] 获取该值。
 
-### `min`
+**语法**
 
 ```python
-statistics.min()
+statistics.stdev()
 ```
+
+#### min
+
+**描述**
 
 返回灰度最小值（范围为0-255，类型为int）。
 
 您也可以通过索引 [4] 获取该值。
 
-### `max`
+**语法**
 
 ```python
-statistics.max()
+statistics.min()
 ```
+
+#### max
+
+**描述**
 
 返回灰度最大值（范围为0-255，类型为int）。
 
 您也可以通过索引 [5] 获取该值。
 
-### `lq`
+**语法**
 
 ```python
-statistics.lq()
+statistics.max()
 ```
+
+#### lq
+
+**描述**
 
 返回灰度下四分位数（范围为0-255，类型为int）。
 
 您也可以通过索引 [6] 获取该值。
 
-### `uq`
+**语法**
 
 ```python
-statistics.uq()
+statistics.lq()
 ```
+
+#### uq
+
+**描述**
 
 返回灰度上四分位数（范围为0-255，类型为int）。
 
 您也可以通过索引 [7] 获取该值。
 
-### `l_mean`
+**语法**
 
 ```python
-statistics.l_mean()
+statistics.uq()
 ```
+
+#### l_mean
+
+**描述**
 
 返回RGB565格式中LAB的L通道的均值（范围为0-255，类型为int）。
 
 您也可以通过索引 [0] 获取该值。
 
-### `l_median`
+**语法**
 
 ```python
-statistics.l_median()
+statistics.l_mean()
 ```
+
+#### l_median
+
+**描述**
 
 返回RGB565格式中LAB的L通道的中位数（范围为0-255，类型为int）。
 
 您也可以通过索引 [1] 获取该值。
 
-### `l_mode`
+**语法**
 
 ```python
-statistics.l_mode()
+statistics.l_median()
 ```
+
+#### l_mode
+
+**描述**
 
 返回RGB565格式中LAB的L通道的众数（范围为0-255，类型为int）。
 
 您也可以通过索引 [2] 获取该值。
 
-### `l_stdev`
+**语法**
 
 ```python
-statistics.l_stdev()
+statistics.l_mode()
 ```
+
+#### l_stdev
+
+**描述**
 
 返回RGB565格式中LAB的L通道
 
@@ -2124,687 +2820,1015 @@ statistics.l_stdev()
 
 您也可以通过索引 [3] 获取该值。
 
-### `l_min`
+**语法**
 
 ```python
-statistics.l_min()
+statistics.l_stdev()
 ```
+
+#### l_min
+
+**描述**
 
 返回RGB565格式中LAB的L通道的最小值（范围为0-255，类型为int）。
 
 您也可以通过索引 [4] 获取该值。
 
-### `l_max`
+**语法**
 
 ```python
-statistics.l_max()
+statistics.l_min()
 ```
+
+#### l_max
+
+**描述**
 
 返回RGB565格式中LAB的L通道的最大值（范围为0-255，类型为int）。
 
 您也可以通过索引 [5] 获取该值。
 
-### `l_lq`
+**语法**
+
+```python
+statistics.l_max()
+```
+
+#### l_lq
+
+**描述**
+
+返回RGB565格式中LAB的L通道下四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [6] 获取该值。
+
+**语法**
 
 ```python
 statistics.l_lq()
 ```
 
-返回RGB565格式中LAB的L通道下四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [6] 获取该值。
+#### l_uq
 
-### `l_uq`
+**描述**
+
+返回RGB565格式中LAB的L通道上四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [7] 获取该值。
+
+**语法**
 
 ```python
 statistics.l_uq()
 ```
 
-返回RGB565格式中LAB的L通道上四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [7] 获取该值。
+#### a_mean
 
-### `a_mean`
+**描述**
+
+返回RGB565格式中LAB的A通道均值，取值范围为0至255（类型为int）。您也可以通过索引 [8] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_mean()
 ```
 
-返回RGB565格式中LAB的A通道均值，取值范围为0至255（类型为int）。您也可以通过索引 [8] 获取该值。
+#### a_median
 
-### `a_median`
+**描述**
+
+返回RGB565格式中LAB的A通道中位数，取值范围为0至255（类型为int）。您也可以通过索引 [9] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_median()
 ```
 
-返回RGB565格式中LAB的A通道中位数，取值范围为0至255（类型为int）。您也可以通过索引 [9] 获取该值。
+#### a_mode
 
-### `a_mode`
+**描述**
+
+返回RGB565格式中LAB的A通道众数，取值范围为0至255（类型为int）。您也可以通过索引 [10] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_mode()
 ```
 
-返回RGB565格式中LAB的A通道众数，取值范围为0至255（类型为int）。您也可以通过索引 [10] 获取该值。
+#### a_stdev
 
-### `a_stdev`
+**描述**
+
+返回RGB565格式中LAB的A通道标准偏差，取值范围为0至255（类型为int）。您也可以通过索引 [11] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_stdev()
 ```
 
-返回RGB565格式中LAB的A通道标准偏差，取值范围为0至255（类型为int）。您也可以通过索引 [11] 获取该值。
+#### a_min
 
-### `a_min`
+**描述**
+
+返回RGB565格式中LAB的A通道最小值，取值范围为0至255（类型为int）。您也可以通过索引 [12] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_min()
 ```
 
-返回RGB565格式中LAB的A通道最小值，取值范围为0至255（类型为int）。您也可以通过索引 [12] 获取该值。
+#### a_max
 
-### `a_max`
+**描述**
+
+返回RGB565格式中LAB的A通道最大值，取值范围为0至255（类型为int）。您也可以通过索引 [13] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_max()
 ```
 
-返回RGB565格式中LAB的A通道最大值，取值范围为0至255（类型为int）。您也可以通过索引 [13] 获取该值。
+#### a_lq
 
-### `a_lq`
+**描述**
+
+返回RGB565格式中LAB的A通道下四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [14] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_lq()
 ```
 
-返回RGB565格式中LAB的A通道下四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [14] 获取该值。
+#### a_uq
 
-### `a_uq`
+**描述**
+
+返回RGB565格式中LAB的A通道上四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [15] 获取该值。
+
+**语法**
 
 ```python
 statistics.a_uq()
 ```
 
-返回RGB565格式中LAB的A通道上四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [15] 获取该值。
+#### b_mean
 
-### `b_mean`
+**描述**
+
+返回RGB565格式中LAB的B通道均值，取值范围为0至255（类型为int）。您也可以通过索引 [16] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_mean()
 ```
 
-返回RGB565格式中LAB的B通道均值，取值范围为0至255（类型为int）。您也可以通过索引 [16] 获取该值。
+#### b_median
 
-### `b_median`
+**描述**
+
+返回RGB565格式中LAB的B通道中位数，取值范围为0至255（类型为int）。您也可以通过索引 [17] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_median()
 ```
 
-返回RGB565格式中LAB的B通道中位数，取值范围为0至255（类型为int）。您也可以通过索引 [17] 获取该值。
+#### b_mode
 
-### `b_mode`
+**描述**
+
+返回RGB565格式中LAB的B通道众数，取值范围为0至255（类型为int）。您也可以通过索引 [18] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_mode()
 ```
 
-返回RGB565格式中LAB的B通道众数，取值范围为0至255（类型为int）。您也可以通过索引 [18] 获取该值。
+#### b_stdev
 
-### `b_stdev`
+**描述**
+
+返回RGB565格式中LAB的B通道标准偏差，取值范围为0至255（类型为int）。您也可以通过索引 [19] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_stdev()
 ```
 
-返回RGB565格式中LAB的B通道标准偏差，取值范围为0至255（类型为int）。您也可以通过索引 [19] 获取该值。
+#### b_min
 
-### `b_min`
+**描述**
+
+返回RGB565格式中LAB的B通道最小值，取值范围为0至255（类型为int）。您也可以通过索引 [20] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_min()
 ```
 
-返回RGB565格式中LAB的B通道最小值，取值范围为0至255（类型为int）。您也可以通过索引 [20] 获取该值。
+#### b_max
 
-### `b_max`
+**描述**
+
+返回RGB565格式中LAB的B通道最大值，取值范围为0至255（类型为int）。您也可以通过索引 [21] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_max()
 ```
 
-返回RGB565格式中LAB的B通道最大值，取值范围为0至255（类型为int）。您也可以通过索引 [21] 获取该值。
+#### b_lq
 
-### `b_lq`
+**描述**
+
+返回RGB565格式中LAB的B通道下四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [22] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_lq()
 ```
 
-返回RGB565格式中LAB的B通道下四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [22] 获取该值。
+#### b_uq
 
-### `b_uq`
+**描述**
+
+返回RGB565格式中LAB的B通道上四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [23] 获取该值。
+
+**语法**
 
 ```python
 statistics.b_uq()
 ```
 
-返回RGB565格式中LAB的B通道上四分位数，取值范围为0至255（类型为int）。您也可以通过索引 [23] 获取该值。
-
-## 类 `Blob`
+### 类 Blob
 
 色块对象由 `image.find_blobs` 方法返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `image.find_blobs()` 函数以创建该对象。
+
+**语法**
 
 ```python
 class image.blob
 ```
 
-请通过调用 `image.find_blobs()` 函数以创建该对象。
+#### rect
 
-### `rect`
+**描述**
+
+返回一个矩形元组 (x, y, w, h)，用于色块边界框的图像绘制等其他图像处理方法，例如 `image.draw_rectangle`。
+
+**语法**
 
 ```python
 blob.rect()
 ```
 
-返回一个矩形元组 (x, y, w, h)，用于色块边界框的图像绘制等其他图像处理方法，例如 `image.draw_rectangle`。
+#### x
 
-### `x`
+**描述**
+
+返回色块边界框的 x 坐标（类型为 int）。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 blob.x()
 ```
 
-返回色块边界框的 x 坐标（类型为 int）。您也可以通过索引 [0] 获取该值。
+#### y
 
-### `y`
+**描述**
+
+返回色块边界框的 y 坐标（类型为 int）。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 blob.y()
 ```
 
-返回色块边界框的 y 坐标（类型为 int）。您也可以通过索引 [1] 获取该值。
+#### w
 
-### `w`
+**描述**
+
+返回色块边界框的宽度（类型为 int）。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 blob.w()
 ```
 
-返回色块边界框的宽度（类型为 int）。您也可以通过索引 [2] 获取该值。
+#### h
 
-### `h`
+**描述**
+
+返回色块边界框的高度（类型为 int）。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 blob.h()
 ```
 
-返回色块边界框的高度（类型为 int）。您也可以通过索引 [3] 获取该值。
+#### pixels
 
-### `pixels`
+**描述**
+
+返回属于该色块的像素数量（类型为 int）。您也可以通过索引 [4] 获取该值。
+
+**语法**
 
 ```python
 blob.pixels()
 ```
 
-返回属于该色块的像素数量（类型为 int）。您也可以通过索引 [4] 获取该值。
+#### cx
 
-### `cx`
+**描述**
+
+返回色块中心的 x 坐标（类型为 int）。您也可以通过索引 [5] 获取该值。
+
+**语法**
 
 ```python
 blob.cx()
 ```
 
-返回色块中心的 x 坐标（类型为 int）。您也可以通过索引 [5] 获取该值。
+#### cy
 
-### `cy`
+**描述**
+
+返回色块中心的 y 坐标（类型为 int）。您也可以通过索引 [6] 获取该值。
+
+**语法**
 
 ```python
 blob.cy()
 ```
 
-返回色块中心的 y 坐标（类型为 int）。您也可以通过索引 [6] 获取该值。
+#### rotation
 
-### `rotation`
+**描述**
+
+返回色块的旋转角度（单位：弧度）。对于类似铅笔或钢笔的色块，该值在0至180之间。如果色块是圆形的，则该值无效；如果色块具有完全的不对称性，则旋转角度范围为0至360度。您也可以通过索引 [7] 获取该值。
+
+**语法**
 
 ```python
 blob.rotation()
 ```
 
-返回色块的旋转角度（单位：弧度）。对于类似铅笔或钢笔的色块，该值在0至180之间。如果色块是圆形的，则该值无效；如果色块具有完全的不对称性，则旋转角度范围为0至360度。您也可以通过索引 [7] 获取该值。
+#### code
 
-### `code`
+**描述**
+
+返回一个16位的二进制数，其中每个颜色阈值对应一位，表示该色块的属性。例如，如果通过 `image.find_blobs` 查找三个颜色阈值，则该色块可以设置为第0/1/2位。注意：除非在调用 `image.find_blobs` 时设置 `merge=True`，否则每个色块只能设置一位。因此，不同颜色阈值的多个色块可以合并在一起。您也可以利用该方法结合多个阈值实现颜色代码的跟踪。您也可以通过索引 [8] 获取该值。
+
+**语法**
 
 ```python
 blob.code()
 ```
 
-返回一个16位的二进制数，其中每个颜色阈值对应一位，表示该色块的属性。例如，如果通过 `image.find_blobs` 查找三个颜色阈值，则该色块可以设置为第0/1/2位。注意：除非在调用 `image.find_blobs` 时设置 `merge=True`，否则每个色块只能设置一位。因此，不同颜色阈值的多个色块可以合并在一起。您也可以利用该方法结合多个阈值实现颜色代码的跟踪。您也可以通过索引 [8] 获取该值。
+#### count
 
-### `count`
+**描述**
+
+返回合并为该色块的多个色块的数量。只有在调用 `image.find_blobs` 时设置 `merge=True`，此数字才会大于1。您也可以通过索引 [9] 获取该值。
+
+**语法**
 
 ```python
 blob.count()
 ```
 
-返回合并为该色块的多个色块的数量。只有在调用 `image.find_blobs` 时设置 `merge=True`，此数字才会大于1。您也可以通过索引 [9] 获取该值。
+#### area
 
-### `area`
+**描述**
+
+返回色块周围边框的面积（计算方式为 w * h）。
+
+**语法**
 
 ```python
 blob.area()
 ```
 
-返回色块周围边框的面积（计算方式为 w * h）。
+#### density
 
-### `density`
+**描述**
+
+返回色块的密度比，表示在色块边界框区域内的像素点数量。一般而言，较低的密度比表明该对象的锁定效果不佳。
+
+**语法**
 
 ```python
 blob.density()
 ```
 
-返回色块的密度比，表示在色块边界框区域内的像素点数量。一般而言，较低的密度比表明该对象的锁定效果不佳。
-
-## 类 `Line`
+### 类 Line
 
 直线对象由 `image.find_lines`、`image.find_line_segments` 或 `image.get_regression` 方法返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `image.find_lines()`、`image.find_line_segments()` 或 `image.get_regression()` 函数以创建该对象。
+
+**语法**
 
 ```python
 class image.line
 ```
 
-请通过调用 `image.find_lines()`、`image.find_line_segments()` 或 `image.get_regression()` 函数以创建该对象。
+#### line
 
-### `line`
+**描述**
+
+返回一个直线元组 (x1, y1, x2, y2)，用于图像绘制等其他图像处理方法，例如 `image.draw_line`。
+
+**语法**
 
 ```python
 line.line()
 ```
 
-返回一个直线元组 (x1, y1, x2, y2)，用于图像绘制等其他图像处理方法，例如 `image.draw_line`。
+#### x1
 
-### `x1`
+**描述**
+
+返回直线的第一个顶点 (p1) 的 x 坐标分量。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 line.x1()
 ```
 
-返回直线的第一个顶点 (p1) 的 x 坐标分量。您也可以通过索引 [0] 获取该值。
+#### y1
 
-### `y1`
+**描述**
+
+返回直线的第一个顶点 (p1) 的 y 坐标分量。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 line.y1()
 ```
 
-返回直线的第一个顶点 (p1) 的 y 坐标分量。您也可以通过索引 [1] 获取该值。
+#### x2
 
-### `x2`
+**描述**
+
+返回直线的第二个顶点 (p2) 的 x 坐标分量。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 line.x2()
 ```
 
-返回直线的第二个顶点 (p2) 的 x 坐标分量。您也可以通过索引 [2] 获取该值。
+#### y2
 
-### `y2`
+**描述**
+
+返回直线的第二个顶点 (p2) 的 y 坐标分量。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 line.y2()
 ```
 
-返回直线的第二个顶点 (p2) 的 y 坐标分量。您也可以通过索引 [3] 获取该值。
+#### length
 
-### `length`
+**描述**
+
+返回直线的长度，计算方式为 \(\sqrt{((x2-x1)^2) + ((y2-y1)^2)}\)。您也可以通过索引 [4] 获取该值。
+
+**语法**
 
 ```python
 line.length()
 ```
 
-返回直线的长度，计算方式为 \(\sqrt{((x2-x1)^2) + ((y2-y1)^2)}\)。您也可以通过索引 [4] 获取该值。
+#### magnitude
 
-### `magnitude`
+**描述**
+
+返回霍夫变换后直线的长度。您也可以通过索引 [5] 获取该值。
+
+**语法**
 
 ```python
 line.magnitude()
 ```
 
-返回霍夫变换后直线的长度。您也可以通过索引 [5] 获取该值。
+#### theta
 
-### `theta`
+**描述**
+
+返回霍夫变换后直线的角度（范围：0-179度）。您也可以通过索引 [7] 获取该值。
+
+**语法**
 
 ```python
 line.theta()
 ```
 
-返回霍夫变换后直线的角度（范围：0-179度）。您也可以通过索引 [7] 获取该值。
+#### rho
 
-### `rho`
+**描述**
+
+返回霍夫变换后直线的ρ值。您也可以通过索引 [8] 获取该值。
+
+**语法**
 
 ```python
 line.rho()
 ```
 
-返回霍夫变换后直线的ρ值。您也可以通过索引 [8] 获取该值。
-
-## 类 `Circle`
+### 类 Circle
 
 圆形对象由 `image.find_circles` 方法返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `image.find_circles()` 函数以创建该对象。
+
+**语法**
 
 ```python
 class image.circle
 ```
 
-请通过调用 `image.find_circles()` 函数以创建该对象。
+#### x
 
-### `x`
+**描述**
+
+返回圆心的 x 坐标。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 circle.x()
 ```
 
-返回圆心的 x 坐标。您也可以通过索引 [0] 获取该值。
+#### y
 
-### `y`
+**描述**
+
+返回圆心的 y 坐标。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 circle.y()
 ```
 
-返回圆心的 y 坐标。您也可以通过索引 [1] 获取该值。
+#### r
 
-### `r`
+**描述**
+
+返回圆的半径。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 circle.r()
 ```
 
-返回圆的半径。您也可以通过索引 [2] 获取该值。
+#### magnitude
 
-### `magnitude`
+**描述**
+
+返回圆的大小。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 circle.magnitude()
 ```
 
-返回圆的大小。您也可以通过索引 [3] 获取该值。
-
-## 类 `Rect`
+### 类 Rect
 
 矩形对象由 `image.find_rects` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请使用 `image.find_rects()` 函数创建此对象。
+
+**语法**
 
 ```python
 class image.rect
 ```
 
-请使用 `image.find_rects()` 函数创建此对象。
+#### corners
 
-### `corners`
+**描述**
+
+该方法返回一个包含矩形对象四个角的元组列表，每个元组格式为 (x, y)。四个角的顺序通常为从左下角开始，按逆时针方向排列。
+
+**语法**
 
 ```python
 rect.corners()
 ```
 
-该方法返回一个包含矩形对象四个角的元组列表，每个元组格式为 (x, y)。四个角的顺序通常为从左下角开始，按逆时针方向排列。
+#### rect
 
-### `rect`
+**描述**
+
+该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的边界框。
+
+**语法**
 
 ```python
 rect.rect()
 ```
 
-该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的边界框。
+#### x
 
-### `x`
+**描述**
+
+该方法返回矩形左上角的 x 坐标。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 rect.x()
 ```
 
-该方法返回矩形左上角的 x 坐标。您也可以通过索引 [0] 获取该值。
+#### y
 
-### `y`
+**描述**
+
+该方法返回矩形左上角的 y 坐标。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 rect.y()
 ```
 
-该方法返回矩形左上角的 y 坐标。您也可以通过索引 [1] 获取该值。
+#### w
 
-### `w`
+**描述**
+
+该方法返回矩形的宽度。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 rect.w()
 ```
 
-该方法返回矩形的宽度。您也可以通过索引 [2] 获取该值。
+#### h
 
-### `h`
+**描述**
+
+该方法返回矩形的高度。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 rect.h()
 ```
 
-该方法返回矩形的高度。您也可以通过索引 [3] 获取该值。
+#### magnitude
 
-### `magnitude`
+**描述**
+
+该方法返回矩形的大小。您也可以通过索引 [4] 获取该值。
+
+**语法**
 
 ```python
 rect.magnitude()
 ```
 
-该方法返回矩形的大小。您也可以通过索引 [4] 获取该值。
-
-## 类 `QRCode`
+### 类 QRCode
 
 二维码对象由 `image.find_qrcodes` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请使用 `image.find_qrcodes()` 函数创建此对象。
+
+**语法**
 
 ```python
 class image.qrcode
 ```
 
-请使用 `image.find_qrcodes()` 函数创建此对象。
+#### corners
 
-### `corners`
+**描述**
+
+该方法返回一个包含二维码四个角的元组列表，每个元组格式为 (x, y)。四个角的顺序通常为从左上角开始，按顺时针方向排列。
+
+**语法**
 
 ```python
 qrcode.corners()
 ```
 
-该方法返回一个包含二维码四个角的元组列表，每个元组格式为 (x, y)。四个角的顺序通常为从左上角开始，按顺时针方向排列。
+#### rect
 
-### `rect`
+**描述**
+
+该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的二维码边界框。
+
+**语法**
 
 ```python
 qrcode.rect()
 ```
 
-该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的二维码边界框。
+#### x
 
-### `x`
+**描述**
+
+该方法返回二维码边界框的 x 坐标 (int)。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 qrcode.x()
 ```
 
-该方法返回二维码边界框的 x 坐标 (int)。您也可以通过索引 [0] 获取该值。
+#### y
 
-### `y`
+**描述**
+
+该方法返回二维码边界框的 y 坐标 (int)。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 qrcode.y()
 ```
 
-该方法返回二维码边界框的 y 坐标 (int)。您也可以通过索引 [1] 获取该值。
+#### w
 
-### `w`
+**描述**
+
+该方法返回二维码边界框的宽度 (int)。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 qrcode.w()
 ```
 
-该方法返回二维码边界框的宽度 (int)。您也可以通过索引 [2] 获取该值。
+#### h
 
-### `h`
+**描述**
+
+该方法返回二维码边界框的高度 (int)。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 qrcode.h()
 ```
 
-该方法返回二维码边界框的高度 (int)。您也可以通过索引 [3] 获取该值。
+#### payload
 
-### `payload`
+**描述**
+
+该方法返回二维码的有效载荷字符串，例如 URL。您也可以通过索引 [4] 获取该值。
+
+**语法**
 
 ```python
 qrcode.payload()
 ```
 
-该方法返回二维码的有效载荷字符串，例如 URL。您也可以通过索引 [4] 获取该值。
+#### version
 
-### `version`
+**描述**
+
+该方法返回二维码的版本号 (int)。您也可以通过索引 [5] 获取该值。
+
+**语法**
 
 ```python
 qrcode.version()
 ```
 
-该方法返回二维码的版本号 (int)。您也可以通过索引 [5] 获取该值。
+#### ecc_level
 
-### `ecc_level`
+**描述**
+
+该方法返回二维码的错误纠正水平 (int)。您也可以通过索引 [6] 获取该值。
+
+**语法**
 
 ```python
 qrcode.ecc_level()
 ```
 
-该方法返回二维码的错误纠正水平 (int)。您也可以通过索引 [6] 获取该值。
+#### mask
 
-### `mask`
+**描述**
+
+该方法返回二维码的掩码 (int)。您也可以通过索引 [7] 获取该值。
+
+**语法**
 
 ```python
 qrcode.mask()
 ```
 
-该方法返回二维码的掩码 (int)。您也可以通过索引 [7] 获取该值。
+#### data_type
 
-### `data_type`
+**描述**
+
+该方法返回二维码的数据类型。您也可以通过索引 [8] 获取该值。
+
+**语法**
 
 ```python
 qrcode.data_type()
 ```
 
-该方法返回二维码的数据类型。您也可以通过索引 [8] 获取该值。
+#### eci
 
-### `eci`
+**描述**
+
+该方法返回二维码的 ECI（编码指示），用于存储 QR 码中数据字节的编码。处理包含非标准 ASCII 文本的二维码时，需查看此值。您也可以通过索引 [9] 获取该值。
+
+**语法**
 
 ```python
 qrcode.eci()
 ```
 
-该方法返回二维码的 ECI（编码指示），用于存储 QR 码中数据字节的编码。处理包含非标准 ASCII 文本的二维码时，需查看此值。您也可以通过索引 [9] 获取该值。
+#### is_numeric
 
-### `is_numeric`
+**描述**
+
+若二维码的数据类型为数字格式，则返回 True。
+
+**语法**
 
 ```python
 qrcode.is_numeric()
 ```
 
-若二维码的数据类型为数字格式，则返回 True。
+#### is_alphanumeric
 
-### `is_alphanumeric`
+**描述**
+
+若二维码的数据类型为字母数字格式，则返回 True。
+
+**语法**
 
 ```python
 qrcode.is_alphanumeric()
 ```
 
-若二维码的数据类型为字母数字格式，则返回 True。
+#### is_binary
 
-### `is_binary`
+**描述**
+
+若二维码的数据类型为二进制格式，则返回 True。若需准确处理所有类型的文本，请检查 `eci` 是否为 True，以确定数据的文本编码。通常为标准 ASCII，但可能是包含两个字节字符的 UTF-8。
+
+**语法**
 
 ```python
 qrcode.is_binary()
 ```
 
-若二维码的数据类型为二进制格式，则返回 True。若需准确处理所有类型的文本，请检查 `eci` 是否为 True，以确定数据的文本编码。通常为标准 ASCII，但可能是包含两个字节字符的 UTF-8。
+#### is_kanji
 
-### `is_kanji`
+**描述**
+
+若二维码的数据类型为日文汉字格式，则返回 True。若返回值为 True，需自行解码字符串，因为日文汉字每个字符为 10 位，而 MicroPython 不支持解析此类文本。
+
+**语法**
 
 ```python
 qrcode.is_kanji()
 ```
 
-若二维码的数据类型为日文汉字格式，则返回 True。若返回值为 True，需自行解码字符串，因为日文汉字每个字符为 10 位，而 MicroPython 不支持解析此类文本。
-
-## 类 `AprilTag`
+### 类 AprilTag
 
 AprilTag 对象由 `image.find_apriltags` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请使用 `image.find_apriltags()` 函数创建此对象。
+
+**语法**
 
 ```python
 class image.apriltag
 ```
 
-请使用 `image.find_apriltags()` 函数创建此对象。
+#### corners
 
-### `corners`
+**描述**
+
+该方法返回一个包含 AprilTag 四个角的元组列表，每个元组格式为 (x, y)。四个角的顺序通常为从左上角开始，按顺时针方向排列。
+
+**语法**
 
 ```python
 apriltag.corners()
 ```
 
-该方法返回一个包含 AprilTag 四个角的元组列表，每个元组格式为 (x, y)。四个角的顺序通常为从左上角开始，按顺时针方向排列。
+#### rect
 
-### `rect`
+**描述**
+
+该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的 AprilTag 边界框。
+
+**语法**
 
 ```python
 apriltag.rect()
 ```
 
-该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的 AprilTag 边界框。
+#### x
 
-### `x`
+**描述**
+
+该方法返回 AprilTag 边界框的 x 坐标 (int)。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 apriltag.x()
 ```
 
-该方法返回 AprilTag 边界框的 x 坐标 (int)。您也可以通过索引 [0] 获取该值。
+#### y
 
-### `y`
+**描述**
+
+该方法返回 AprilTag 边界框的 y 坐标 (int)。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 apriltag.y()
 ```
 
-该方法返回 AprilTag 边界框的 y 坐标 (int)。您也可以通过索引 [1] 获取该值。
+#### w
 
-### `w`
+**描述**
+
+该方法返回 AprilTag 边界框的宽度 (int)。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 apriltag.w()
 ```
 
-该方法返回 AprilTag 边界框的宽度 (int)。您也可以通过索引 [2] 获取该值。
+#### h
 
-### `h`
+**描述**
+
+该方法返回 AprilTag 边界框的高度 (int)。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 apriltag.h()
 ```
 
-该方法返回 AprilTag 边界框的高度 (int)。您也可以通过索引 [3] 获取该值。
+#### id
 
-### `id`
-
-```python
-apriltag.id()
-```
+**描述**
 
 该方法返回 AprilTag 的数字 ID。
 
@@ -2817,11 +3841,15 @@ apriltag.id()
 
 您也可以通过索引 [4] 获取该值。
 
-### `family`
+**语法**
 
 ```python
-apriltag.family()
+apriltag.id()
 ```
+
+#### family
+
+**描述**
 
 该方法返回 AprilTag 的数字家族。
 
@@ -2834,31 +3862,55 @@ apriltag.family()
 
 您也可以通过索引 [5] 获取该值。
 
-### `cx`
+**语法**
+
+```python
+apriltag.family()
+```
+
+#### cx
+
+**描述**
+
+该方法返回 AprilTag 的中心 x 坐标 (int)。您也可以通过索引 [6] 获取该值。
+
+**语法**
 
 ```python
 apriltag.cx()
 ```
 
-该方法返回 AprilTag 的中心 x 坐标 (int)。您也可以通过索引 [6] 获取该值。
+#### cy
 
-### `cy`
+**描述**
+
+该方法返回 AprilTag 的中心 y 坐标 (int)。您也可以通过索引 [7] 获取该值。
+
+**语法**
 
 ```python
 apriltag.cy()
 ```
 
-该方法返回 AprilTag 的中心 y 坐标 (int)。您也可以通过索引 [7] 获取该值。
+#### rotation
 
-### `rotation`
+**描述**
+
+该方法返回 AprilTag 的旋转角度，以弧度计量 (int)。您也可以通过索引 [8] 获取该值。
+
+**语法**
 
 ```python
 apriltag.rotation()
 ```
 
-该方法返回 AprilTag 的旋转角度，以弧度计量 (int)。您也可以通过索引 [8] 获取该值。
+#### decision_margin
 
-### `decision_margin`
+**描述**
+
+该方法返回 AprilTag 的决策边际，反映了对检测的置信度 (float)。您也可以通过索引 [9] 获取该值。
+
+**语法**
 
 ```python
 aprilt
@@ -2866,13 +3918,9 @@ aprilt
 ag.decision_margin()
 ```
 
-该方法返回 AprilTag 的决策边际，反映了对检测的置信度 (float)。您也可以通过索引 [9] 获取该值。
+#### hamming
 
-### `hamming`
-
-```python
-apriltag.hamming()
-```
+**描述**
 
 该方法返回 AprilTag 可接受的最大汉明距离（即可接受的数位误差）。具体如下：
 
@@ -2885,11 +3933,15 @@ apriltag.hamming()
 
 您可以通过索引 [10] 获取该值。
 
-### `goodness`
+**语法**
 
 ```python
-apriltag.goodness()
+apriltag.hamming()
 ```
+
+#### goodness
+
+**描述**
 
 该方法返回 AprilTag 图像的色饱和度，取值范围为 0.0 到 1.0，其中 1.0 表示最佳状态。
 
@@ -2897,275 +3949,395 @@ apriltag.goodness()
 
 您可以通过索引 [11] 获取该值。
 
-### `x_translation`
+**语法**
 
 ```python
-apriltag.x_translation()
+apriltag.goodness()
 ```
+
+#### x_translation
+
+**描述**
 
 该方法返回摄像机在 x 方向上的位移，单位未知。
 
 此方法对于确定远离摄像机的 AprilTag 的位置非常有用。然而，AprilTag 的大小以及您使用的镜头等因素都会影响 x 单位的归属。为了方便使用，我们建议您使用查找表将该方法的输出转换为适用于您应用程序的信息。
 
-注意：此处的方向为从左至右。
+**语法**
+
+```python
+apriltag.x_translation()
+```
+
+**注意事项**
+
+此处的方向为从左至右。
 
 您可以通过索引 [12] 获取该值。
 
-### `y_translation`
+#### y_translation
 
-```python
-apriltag.y_translation()
-```
+**描述**
 
 该方法返回摄像机在 y 方向上的位移，单位未知。
 
 此方法对于确定远离摄像机的 AprilTag 的位置非常有用。然而，AprilTag 的大小以及您使用的镜头等因素都会影响 y 单位的归属。为了方便使用，我们建议您使用查找表将该方法的输出转换为适用于您应用程序的信息。
 
-注意：此处的方向为从上至下。
+**语法**
+
+```python
+apriltag.y_translation()
+```
+
+**注意事项**
+
+此处的方向为从上至下。
 
 您可以通过索引 [13] 获取该值。
 
-### `z_translation`
+#### z_translation
 
-```python
-apriltag.z_translation()
-```
+**描述**
 
 该方法返回摄像机在 z 方向上的位移，单位未知。
 
 此方法对于确定远离摄像机的 AprilTag 的位置非常有用。然而，AprilTag 的大小以及您使用的镜头等因素都会影响 z 单位的归属。为了方便使用，我们建议您使用查找表将该方法的输出转换为适用于您应用程序的信息。
 
-注意：此处的方向为从前至后。
+**语法**
+
+```python
+apriltag.z_translation()
+```
+
+**注意事项**
+
+此处的方向为从前至后。
 
 您可以通过索引 [14] 获取该值。
 
-### `x_rotation`
+#### x_rotation
 
-```python
-apriltag.x_rotation()
-```
+**描述**
 
 该方法返回 AprilTag 在 x 平面上的旋转角度，以弧度计量。例如，若从左至右移动摄像头观察 AprilTag，则可应用此方法。
 
 您可以通过索引 [15] 获取该值。
 
-### `y_rotation`
+**语法**
 
 ```python
-apriltag.y_rotation()
+apriltag.x_rotation()
 ```
+
+#### y_rotation
+
+**描述**
 
 该方法返回 AprilTag 在 y 平面上的旋转角度，以弧度计量。例如，若从上至下移动摄像头观察 AprilTag，则可应用此方法。
 
 您可以通过索引 [16] 获取该值。
 
-### `z_rotation`
+**语法**
+
+```python
+apriltag.y_rotation()
+```
+
+#### z_rotation
+
+**描述**
+
+该方法返回 AprilTag 在 z 平面上的旋转角度，以弧度计量。例如，若旋转摄像头观察 AprilTag，则可应用此方法。
+
+**语法**
 
 ```python
 apriltag.z_rotation()
 ```
 
-该方法返回 AprilTag 在 z 平面上的旋转角度，以弧度计量。例如，若旋转摄像头观察 AprilTag，则可应用此方法。
+**注意事项**
 
-注意：此方法为 `apriltag.rotation()` 的重命名版本。
+此方法为 `apriltag.rotation()` 的重命名版本。
 
 您可以通过索引 [17] 获取该值。
 
-## 类 `DataMatrix`
+### 类 DataMatrix
 
 数据矩阵对象由 `image.find_datamatrices` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请调用 `image.find_datamatrices()` 函数来创建此对象。
+
+**语法**
 
 ```python
 class image.datamatrix
 ```
 
-请调用 `image.find_datamatrices()` 函数来创建此对象。
+#### corners
 
-### `corners`
+**描述**
+
+该方法返回一个包含数据矩阵四个角的元组列表，每个元组格式为 (x, y)。四个角通常按从左上角开始，沿顺时针方向排列。
+
+**语法**
 
 ```python
 datamatrix.corners()
 ```
 
-该方法返回一个包含数据矩阵四个角的元组列表，每个元组格式为 (x, y)。四个角通常按从左上角开始，沿顺时针方向排列。
+#### rect
 
-### `rect`
+**描述**
+
+该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的数据矩阵边界框。
+
+**语法**
 
 ```python
 datamatrix.rect()
 ```
 
-该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的数据矩阵边界框。
+#### x
 
-### `x`
+**描述**
+
+该方法返回数据矩阵边界框的 x 坐标（整数）。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 datamatrix.x()
 ```
 
-该方法返回数据矩阵边界框的 x 坐标（整数）。您也可以通过索引 [0] 获取该值。
+#### y
 
-### `y`
+**描述**
+
+该方法返回数据矩阵边界框的 y 坐标（整数）。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 datamatrix.y()
 ```
 
-该方法返回数据矩阵边界框的 y 坐标（整数）。您也可以通过索引 [1] 获取该值。
+#### w
 
-### `w`
+**描述**
+
+该方法返回数据矩阵边界框的宽度（整数）。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 datamatrix.w()
 ```
 
-该方法返回数据矩阵边界框的宽度（整数）。您也可以通过索引 [2] 获取该值。
+#### h
 
-### `h`
+**描述**
+
+该方法返回数据矩阵边界框的高度（整数）。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 datamatrix.h()
 ```
 
-该方法返回数据矩阵边界框的高度（整数）。您也可以通过索引 [3] 获取该值。
+#### payload
 
-### `payload`
-
-```python
-datamatrix.payload()
-```
+**描述**
 
 该方法返回数据矩阵的有效载荷字符串。例如：“字符串”。
 
 您也可以通过索引 [4] 获取该值。
 
-### `rotation`
+**语法**
 
 ```python
-datamatrix.rotation()
+datamatrix.payload()
 ```
+
+#### rotation
+
+**描述**
 
 该方法返回数据矩阵的旋转角度（以弧度计量，浮点数）。
 
 您也可以通过索引 [5] 获取该值。
 
-### `rows`
+**语法**
 
 ```python
-datamatrix.rows()
+datamatrix.rotation()
 ```
+
+#### rows
+
+**描述**
 
 该方法返回数据矩阵的行数（整数）。
 
 您也可以通过索引 [6] 获取该值。
 
-### `columns`
+**语法**
 
 ```python
-datamatrix.columns()
+datamatrix.rows()
 ```
+
+#### columns
+
+**描述**
 
 该方法返回数据矩阵的列数（整数）。
 
 您也可以通过索引 [7] 获取该值。
 
-### `capacity`
+**语法**
 
 ```python
-datamatrix.capacity()
+datamatrix.columns()
 ```
+
+#### capacity
+
+**描述**
 
 该方法返回数据矩阵能够容纳的字符数量。
 
 您也可以通过索引 [8] 获取该值。
 
-### `padding`
+**语法**
 
 ```python
-datamatrix.padding()
+datamatrix.capacity()
 ```
+
+#### padding
+
+**描述**
 
 该方法返回数据矩阵中未使用的字符数量。
 
 您也可以通过索引 [9] 获取该值。
 
-## 类 `BarCode`
+**语法**
+
+```python
+datamatrix.padding()
+```
+
+### 类 BarCode
 
 条形码对象由 `image.find_barcodes` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请调用 `image.find_barcodes()` 函数来创建此对象。
+
+**语法**
 
 ```python
 class image.barcode
 ```
 
-请调用 `image.find_barcodes()` 函数来创建此对象。
+#### corners
 
-### `corners`
+**描述**
+
+该方法返回一个包含条形码四个角的元组列表，每个元组格式为 (x, y)。四个角通常按从左上角开始，沿顺时针方向排列。
+
+**语法**
 
 ```python
 barcode.corners()
 ```
 
-该方法返回一个包含条形码四个角的元组列表，每个元组格式为 (x, y)。四个角通常按从左上角开始，沿顺时针方向排列。
+#### rect
 
-### `rect`
+**描述**
+
+该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的条形码边界框。
+
+**语法**
 
 ```python
 barcode.rect()
 ```
 
-该方法返回一个矩形元组 (x, y, w, h)，可用于其他图像处理方法，如 `image.draw_rectangle` 中的条形码边界框。
+#### x
 
-### `x`
+**描述**
+
+该方法返回条形码边界框的 x 坐标（整数）。您也可以通过索引 [0] 获取该值。
+
+**语法**
 
 ```python
 barcode.x()
 ```
 
-该方法返回条形码边界框的 x 坐标（整数）。您也可以通过索引 [0] 获取该值。
+#### y
 
-### `y`
+**描述**
+
+该方法返回条形码边界框的 y 坐标（整数）。您也可以通过索引 [1] 获取该值。
+
+**语法**
 
 ```python
 barcode.y()
 ```
 
-该方法返回条形码边界框的 y 坐标（整数）。您也可以通过索引 [1] 获取该值。
+#### w
 
-### `w`
+**描述**
+
+该方法返回条形码边界框的宽度（整数）。您也可以通过索引 [2] 获取该值。
+
+**语法**
 
 ```python
 barcode.w()
 ```
 
-该方法返回条形码边界框的宽度（整数）。您也可以通过索引 [2] 获取该值。
+#### h
 
-### `h`
+**描述**
+
+该方法返回条形码边界框的高度（整数）。您也可以通过索引 [3] 获取该值。
+
+**语法**
 
 ```python
 barcode.h()
 ```
 
-该方法返回条形码边界框的高度（整数）。您也可以通过索引 [3] 获取该值。
+#### payload
 
-### `payload`
-
-```python
-barcode.payload()
-```
+**描述**
 
 该方法返回条形码的有效载荷字符串，例如：“数量”。
 
 您也可以通过索引 [4] 获取该值。
 
-### `type`
+**语法**
 
 ```python
-barcode.type()
+barcode.payload()
 ```
+
+#### type
+
+**描述**
 
 该方法返回条形码的类型（整数）。可能的类型包括：
 
@@ -3191,21 +4363,29 @@ barcode.type()
 
 您也可以通过索引 [5] 获取该值。
 
-### `rotation`
+**语法**
 
 ```python
-barcode.rotation()
+barcode.type()
 ```
+
+#### rotation
+
+**描述**
 
 该方法返回条形码的旋转角度（以弧度计量，浮点数）。
 
 您也可以通过索引 [6] 获取该值。
 
-### `quality`
+**语法**
 
 ```python
-barcode.quality()
+barcode.rotation()
 ```
+
+#### quality
+
+**描述**
 
 该方法返回条形码在图像中被检测到的次数（整数）。
 
@@ -3213,288 +4393,362 @@ barcode.quality()
 
 您也可以通过索引 [7] 获取该值。
 
-## 类 `Displacement`
+**语法**
+
+```python
+barcode.quality()
+```
+
+### 类 Displacement
 
 位移对象由 `image.find_displacement` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `image.find_displacement()` 函数来创建此对象。
+
+**语法**
 
 ```python
 class image.displacement
 ```
 
-请通过调用 `image.find_displacement()` 函数来创建此对象。
+#### x_translation
 
-### `x_translation`
-
-```python
-displacement.x_translation()
-```
+**描述**
 
 该方法返回两个图像之间的 x 方向平移量，以像素为单位。返回值为浮点数，表示精确的子像素位移。
 
 您也可以通过索引 [0] 获取该值。
 
-### `y_translation`
+**语法**
 
 ```python
-displacement.y_translation()
+displacement.x_translation()
 ```
+
+#### y_translation
+
+**描述**
 
 该方法返回两个图像之间的 y 方向平移量，以像素为单位。返回值为浮点数，表示精确的子像素位移。
 
 您也可以通过索引 [1] 获取该值。
 
-### `rotation`
+**语法**
 
 ```python
-displacement.rotation()
+displacement.y_translation()
 ```
+
+#### rotation
+
+**描述**
 
 该方法返回两个图像之间的旋转量，以弧度为单位。返回值为浮点数，表示精确的子像素旋转。
 
 您也可以通过索引 [2] 获取该值。
 
-### `scale`
+**语法**
 
 ```python
-displacement.scale()
+displacement.rotation()
 ```
+
+#### scale
+
+**描述**
 
 该方法返回两个图像之间的缩放比例，以浮点数表示。
 
 您也可以通过索引 [3] 获取该值。
 
-### `response`
+**语法**
 
 ```python
-displacement.response()
+displacement.scale()
 ```
+
+#### response
+
+**描述**
 
 该方法返回两幅图像之间位移匹配结果的质量评估，值范围为 0 到 1。若返回值小于 0.1，则该位移对象可能被视为噪声。
 
 您也可以通过索引 [4] 获取该值。
 
-## 类 `Kptmatch`
+**语法**
+
+```python
+displacement.response()
+```
+
+### 类 Kptmatch
 
 特征点对象由 `image.match_descriptor` 函数返回。
 
-### 构造函数
+#### 构造函数
+
+**描述**
+
+请通过调用 `image.match_descriptor()` 函数来创建此对象。
+
+**语法**
 
 ```python
 class image.kptmatch
 ```
 
-请通过调用 `image.match_descriptor()` 函数来创建此对象。
+#### rect
 
-### `rect`
+**描述**
+
+该方法返回一个矩形元组 (x, y, w, h)，可用于绘制特征点边界框的其他图像处理方法，如 `image.draw_rectangle`。
+
+**语法**
 
 ```python
 kptmatch.rect()
 ```
 
-该方法返回一个矩形元组 (x, y, w, h)，可用于绘制特征点边界框的其他图像处理方法，如 `image.draw_rectangle`。
+#### cx
 
-### `cx`
-
-```python
-kptmatch.cx()
-```
+**描述**
 
 该方法返回特征点中心的 x 坐标，类型为整数。
 
 您也可以通过索引 [0] 获取该值。
 
-### `cy`
+**语法**
 
 ```python
-kptmatch.cy()
+kptmatch.cx()
 ```
+
+#### cy
+
+**描述**
 
 该方法返回特征点中心的 y 坐标，类型为整数。
 
 您也可以通过索引 [1] 获取该值。
 
-### `x`
+**语法**
 
 ```python
-kptmatch.x()
+kptmatch.cy()
 ```
+
+#### x
+
+**描述**
 
 该方法返回特征点边界框的 x 坐标，类型为整数。
 
 您也可以通过索引 [2] 获取该值。
 
-### `y`
+**语法**
 
 ```python
-kptmatch.y()
+kptmatch.x()
 ```
+
+#### y
+
+**描述**
 
 该方法返回特征点边界框的 y 坐标，类型为整数。
 
 您也可以通过索引 [3] 获取该值。
 
-### `w`
+**语法**
 
 ```python
-kptmatch.w()
+kptmatch.y()
 ```
+
+#### w
+
+**描述**
 
 该方法返回特征点边界框的宽度，类型为整数。
 
 您也可以通过索引 [4] 获取该值。
 
-### `h`
+**语法**
 
 ```python
-kptmatch.h()
+kptmatch.w()
 ```
+
+#### h
+
+**描述**
 
 该方法返回特征点边界框的高度，类型为整数。
 
 您也可以通过索引 [5] 获取该值。
 
-### `count`
+**语法**
 
 ```python
-kptmatch.count()
+kptmatch.h()
 ```
+
+#### count
+
+**描述**
 
 该方法返回匹配特征点的数量，类型为整数。
 
 您也可以通过索引 [6] 获取该值。
 
-### `theta`
+**语法**
 
 ```python
-kptmatch.theta()
+kptmatch.count()
 ```
+
+#### theta
+
+**描述**
 
 该方法返回估计的特征点的旋度，类型为整数。
 
 您也可以通过索引 [7] 获取该值。
 
-### `match`
+**语法**
 
 ```python
-kptmatch.match()
+kptmatch.theta()
 ```
+
+#### match
+
+**描述**
 
 该方法返回匹配关键点的 (x, y) 元组列表。
 
 您也可以通过索引 [8] 获取该值。
 
+**语法**
+
+```python
+kptmatch.match()
+```
+
 ## 常量
 
-### `image.SEARCH_EX`
+### image.SEARCH_EX
 
 用于执行详尽的模板匹配搜索。
 
-### `image.SEARCH_DS`
+### image.SEARCH_DS
 
 用于执行更快的模板匹配搜索。
 
-### `image.EDGE_CANNY`
+### image.EDGE_CANNY
 
 应用 Canny 边缘检测算法对图像进行边缘检测。
 
-### `image.EDGE_SIMPLE`
+### image.EDGE_SIMPLE
 
 使用阈值高通滤波算法对图像进行边缘检测。
 
-### `image.CORNER_FAST`
+### image.CORNER_FAST
 
 用于 ORB 特征点的高速低准确率角点检测算法。
 
-### `image.CORNER_AGAST`
+### image.CORNER_AGAST
 
 用于 ORB 特征点的低速高准确率角点检测算法。
 
-### `image.TAG16H5`
+### image.TAG16H5
 
 用于 AprilTags 的 TAG16H5 标签组位掩码枚举。
 
-### `image.TAG25H7`
+### image.TAG25H7
 
 用于 AprilTags 的 TAG25H7 标签组位掩码枚举。
 
-### `image.TAG25H9`
+### image.TAG25H9
 
 用于 AprilTags 的 TAG25H9 标签组位掩码枚举。
 
-### `image.TAG36H10`
+### image.TAG36H10
 
 用于 AprilTags 的 TAG36H10 标签组位掩码枚举。
 
-### `image.TAG36H11`
+### image.TAG36H11
 
 用于 AprilTags 的 TAG36H11 标签组位掩码枚举。
 
-### `image.ARTOOLKIT`
+### image.ARTOOLKIT
 
 用于 AprilTags 的 ARTOLKIT 标签组位掩码枚举。
 
-### `image.EAN2`
+### image.EAN2
 
 EAN2 条形码类型的枚举。
 
-### `image.EAN5`
+### image.EAN5
 
 EAN5 条形码类型的枚举。
 
-### `image.EAN8`
+### image.EAN8
 
 EAN8 条形码类型的枚举。
 
-### `image.UPCE`
+### image.UPCE
 
 UPCE 条形码类型的枚举。
 
-### `image.ISBN10`
+### image.ISBN10
 
 ISBN10 条形码类型的枚举。
 
-### `image.UPCA`
+### image.UPCA
 
 UPCA 条形码类型的枚举。
 
-### `image.EAN13`
+### image.EAN13
 
 EAN13 条形码类型的枚举。
 
-### `image.ISBN13`
+### image.ISBN13
 
 ISBN13 条形码类型的枚举。
 
-### `image.I25`
+### image.I25
 
 I25 条形码类型的枚举。
 
-### `image.DATABAR`
+### image.DATABAR
 
 DATABAR 条形码类型的枚举。
 
-### `image.DATABAR_EXP`
+### image.DATABAR_EXP
 
 DATABAR_EXP 条形码类型的枚举。
 
-### `image.CODABAR`
+### image.CODABAR
 
 CODABAR 条形码类型的枚举。
 
-### `image.CODE39`
+### image.CODE39
 
 CODE39 条形码类型的枚举。
 
-### `image.PDF417`
+### image.PDF417
 
 PDF417 条形码类型的枚举（目前尚未实现）。
 
-### `image.CODE93`
+### image.CODE93
 
 CODE93 条形码类型的枚举。
 
-### `image.CODE128`
+### image.CODE128
 
 CODE128 条形码类型的枚举。

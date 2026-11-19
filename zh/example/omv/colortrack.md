@@ -1,4 +1,4 @@
-# 颜色识别(find_blobs)例程讲解
+# 色块检测与颜色跟踪示例
 
 ## 概述
 
@@ -145,5 +145,5 @@ finally:
 ```
 
 ```{admonition} 提示
-具体接口定义请参考 [find_blobs](../../api/openmv/image.md#find-blobs)
+具体接口定义请参考 [find_blobs](../../api/openmv/image.md#find_blobs)
 ```

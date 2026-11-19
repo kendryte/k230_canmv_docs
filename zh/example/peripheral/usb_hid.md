@@ -1,4 +1,4 @@
-# USB HID 示例
+# USB HID 使用示例
 
 ## 概述
 
@@ -208,7 +208,7 @@ while True:
 
 ## 常见用法建议
 
-### 1. 使用自动重连
+### 使用自动重连
 
 建议创建对象时启用：
 
@@ -218,12 +218,12 @@ kbd = Keyboard(timeout_ms=1000, auto_reconnect=True)
 
 这样在 USB HID 设备拔出后，后续 `poll()`、`read()`、`info()` 会尝试自动恢复。
 
-### 2. 区分原始按键与解析字符
+### 区分原始按键与解析字符
 
 - 需要做快捷键、游戏控制、原始按键处理时，用 `events`
 - 需要输入文本时，用 `chars` 和 `text`
 
-### 3. 处理超时返回
+### 处理超时返回
 
 - `poll(timeout_ms)`：超时返回 `False`
 - `read(timeout_ms)`：超时返回 `None`

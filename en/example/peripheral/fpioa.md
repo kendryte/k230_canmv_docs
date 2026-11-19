@@ -1,4 +1,4 @@
-# FPIOA Usage Tutorial
+# Pin Multiplexing (FPIOA) Example
 
 ## Overview
 

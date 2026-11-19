@@ -1,38 +1,38 @@
-# `VDEC` Module API Manual
+# Video Decoding (media.vdecoder) API Reference
 
 ## Overview
 
 This document provides a detailed introduction to the K230_CanMV VDEC module's API. This module supports H.264 and H.265 decoding, and can be bound to the VO module to output the decoded data to the VO display device.
 
-## API Introduction
+## API Reference
 
 This module provides the `Decoder` class, which contains the following methods:
 
-### Decoder.\_\_init\_\_
+### `Decoder.__init__`
 
 **Description**
 
 Constructor used to initialize a decoder instance.
 
-**Syntax**  
+**Syntax**
 
 ```python
 decoder = Decoder(type)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description | Input/Output |
-|----------|--------------|-----------|
-| type     | Encoding type | Input      |
+| Parameter | Description |
+| --- | --- |
+| type | Encoding type |
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| Decoder object |  Decoder object   |
+| Return Value | Description |
+| --- | --- |
+| Decoder object | Decoder object |
 
-**Notes**  
+**Notes**
 
 The VDEC module supports up to four concurrent decodings.
 
@@ -42,7 +42,7 @@ The VDEC module supports up to four concurrent decodings.
 
 Create a decoder instance.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Decoder.create()
@@ -50,13 +50,11 @@ Decoder.create()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
 ### Decoder.destroy
 
@@ -64,7 +62,7 @@ None
 
 Destroy a decoder instance.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Decoder.destroy()
@@ -72,13 +70,11 @@ Decoder.destroy()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
 ### Decoder.start
 
@@ -86,7 +82,7 @@ None
 
 Start the decoder and begin the decoding process.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Decoder.start()
@@ -94,13 +90,11 @@ Decoder.start()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
 ### Decoder.decode
 
@@ -108,23 +102,21 @@ None
 
 Decode one frame of data.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Decoder.decode(stream_data)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name   | Description     | Input/Output |
-|------------|----------|-----------|
-| stream_data | Encoded data | Input      |
+| Parameter | Description |
+| --- | --- |
+| stream_data | Encoded data |
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
 ### Decoder.stop
 
@@ -132,7 +124,7 @@ Decoder.decode(stream_data)
 
 Release the stream buffer of the current decoded frame.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Decoder.stop()
@@ -142,11 +134,9 @@ Decoder.stop()
 
 None
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None
 
 ### Decoder.get_vdec_channel
 
@@ -154,7 +144,7 @@ None
 
 Return the decoder output channel number.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Decoder.get_vdec_channel()
@@ -162,13 +152,13 @@ Decoder.get_vdec_channel()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| chn    | Decoder output channel number |
+| Return Value | Description |
+| --- | --- |
+| chn | Decoder output channel number |
 
 ### Decoder.bind_info
 
@@ -176,30 +166,30 @@ None
 
 Used when calling `Display.bind_layer`, to obtain binding information.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Decoder.bind_info(x = 0, y = 0, width = 1920,height = 1080,pix_format=PIXEL_FORMAT_YUV_SEMIPLANAR_420,chn = 0)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description               | Input/Output |
-|----------|--------------------|-----------|
-| x        | Horizontal starting coordinate of the binding area | Input      |
-| y        | Vertical starting coordinate of the binding area | Input      |
-| width    | Width of the decoded frame      | Input      |
-| height   | Height of the decoded frame      | Input      |
-| pix_format | Image pixel format    | Input      |
-| chn      | Decoder output channel number    | Input      |
+| Parameter | Description |
+| --- | --- |
+| x | Horizontal starting coordinates of the bound area |
+| y | Vertical starting coordinates of the bound area |
+| width | Width of the decoded frame |
+| height | Height of the decoded frame |
+| pix_format | Image pixel format |
+| chn | Decoder output channel number |
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description    |
-|--------|---------|
+| Return Value | Description |
+| --- | --- |
 | dict object | Contains the channel's source information, area size, and pixel format |
 
-## Data Structure Description
+## Data Types and Constants
 
 ### StreamData
 
@@ -207,7 +197,7 @@ Decoder.bind_info(x = 0, y = 0, width = 1920,height = 1080,pix_format=PIXEL_FORM
 
 Stream structure containing decoded data and its timestamp information.
 
-**Definition**
+**Syntax**
 
 ```python
 class StreamData:
@@ -218,12 +208,12 @@ class StreamData:
 
 **Members**
 
-| Member Name | Description       |
-|----------|------------|
-| data     | Stream data   |
-| pts      | Timestamp information |
+| Member Name | Description |
+| --- | --- |
+| data | Stream data |
+| pts | Timestamp information |
 
-## Example Program
+## Usage Example
 
 ### Example 1
 

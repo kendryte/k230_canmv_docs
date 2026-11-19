@@ -1,4 +1,4 @@
-# `UART` Module API Manual
+# Serial Communication (machine.UART) API Reference
 
 ## Overview
 
@@ -8,7 +8,7 @@ K230 integrates five UART (Universal Asynchronous Receiver/Transmitter) hardware
 Before physically connecting UART pins, you must confirm whether the corresponding I/O domain of the development board uses **1.8 V** or **3.3 V** to ensure external device level matching. Do not connect 5 V UART signals. Do not use the low-quality CH340G modules shown in the documentation. For wiring requirements, prohibited module images, and voltage check methods, see [Serial Port Level and Adapter Module Safety](../../example/peripheral/uart.md).
 ```
 
-## API Introduction
+## API Reference
 
 The UART class is located in the `machine` module.
 
@@ -17,27 +17,29 @@ The UART class is located in the `machine` module.
 ```python
 from machine import UART
 
-# Configure UART1: baud rate 115200, 8 data bits, no parity, 1 stop bit
+# 配置 UART1: 波特率 115200, 8 位数据位, 无奇偶校验, 1 个停止位
 u1 = UART(UART.UART1, baudrate=115200, bits=UART.EIGHTBITS, parity=UART.PARITY_NONE, stop=UART.STOPBITS_ONE)
 
-# Write data to UART
+# 写入数据到 UART
 u1.write("UART1 test")
 
-# Read data from UART
+# 从 UART 读取数据
 r = u1.read()
 
-# Read one line of data
+# 读取一行数据
 r = u1.readline()
 
-# Read data into a byte buffer
+# 将数据读入字节缓冲区
 b = bytearray(8)
 r = u1.readinto(b)
 
-# Release UART resources
+# 释放 UART 资源
 u1.deinit()
 ```
 
 ### Constructor
+
+**Syntax**
 
 ```python
 uart = UART(id, baudrate=115200, bits=UART.EIGHTBITS, parity=UART.PARITY_NONE, stop=UART.STOPBITS_ONE, timeout = 0)
@@ -45,20 +47,26 @@ uart = UART(id, baudrate=115200, bits=UART.EIGHTBITS, parity=UART.PARITY_NONE, s
 
 **Parameters**
 
-- `id`: UART module number, valid values are `UART1`, `UART2`, `UART4`.
-- `baudrate`: UART baud rate, optional parameter, default value is 115200.
-- `bits`: number of data bits per character, valid values are `FIVEBITS`, `SIXBITS`, `SEVENBITS`, `EIGHTBITS`, optional parameter, default value is `EIGHTBITS`.
-- `parity`: parity check, valid values are `PARITY_NONE`, `PARITY_ODD`, `PARITY_EVEN`, optional parameter, default value is `PARITY_NONE`.
-- `stop`: number of stop bits, valid values are `STOPBITS_ONE`, `STOPBITS_TWO`, optional parameter, default value is `STOPBITS_ONE`.
-- `timeout`: data read timeout, in `ms`
+| Parameter | Description |
+| --- | --- |
+| `id` | UART module number, valid value as `UART1`, `UART2`, `UART4` |
+| `baudrate` | UART port rate, optional parameter, default value of 115200 |
+| `bits` | Number of data places per character, valid as `FIVEBITS`, `SIXBITS`, `SEVENBITS`, `EIGHTBITS`, optional parameter with default value `EIGHTBITS` |
+| `parity` | Odds check, valid as `PARITY_NONE`, `PARITY_ODD`, `PARITY_EVEN`, optional parameter with default value `PARITY_NONE` |
+| `stop` | Stop the number of digits, valid as `STOPBITS_ONE`, `STOPBITS_TWO`, optional parameter with default value `STOPBITS_ONE` |
+| `timeout` | Timeout for reading data in units `ms` |
 
-### `init` Method
+### init
+
+**Description**
+
+Configure UART parameters.
+
+**Syntax**
 
 ```python
 UART.init(baudrate=115200, bits=UART.EIGHTBITS, parity=UART.PARITY_NONE, stop=UART.STOPBITS_ONE)
 ```
-
-Configure UART parameters.
 
 **Parameters**
 
@@ -66,85 +74,111 @@ Refer to the constructor.
 
 **Return Value**
 
-None
+None.
 
-### `read` Method
+### read
+
+**Description**
+
+Read characters. If `nbytes` is specified, at most that many bytes are read; otherwise, as much data as possible is read.
+
+**Syntax**
 
 ```python
 UART.read([nbytes])
 ```
 
-Read characters. If `nbytes` is specified, at most that many bytes are read; otherwise, as much data as possible is read.
-
 **Parameters**
 
-- `nbytes`: maximum number of bytes to read, optional parameter.
+| Parameter Name | Description |
+| --- | --- |
+| `nbytes` | The number of bytes to read, optional parameters |
 
 **Return Value**
 
 Returns a bytes object containing the read bytes.
 
-### `readline` Method
+### readline
+
+**Description**
+
+Read one line of data, ending with a newline character.
+
+**Syntax**
 
 ```python
 UART.readline()
 ```
 
-Read one line of data, ending with a newline character.
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
 Returns a bytes object containing the read bytes.
 
-### `readinto` Method
+### readinto
+
+**Description**
+
+Read bytes into `buf`. If `nbytes` is specified, at most that many bytes are read; otherwise, at most `len(buf)` bytes are read.
+
+**Syntax**
 
 ```python
 UART.readinto(buf[, nbytes])
 ```
 
-Read bytes into `buf`. If `nbytes` is specified, at most that many bytes are read; otherwise, at most `len(buf)` bytes are read.
-
 **Parameters**
 
-- `buf`: a buffer object.
-- `nbytes`: maximum number of bytes to read, optional parameter.
+| Parameter Name | Description |
+| --- | --- |
+| `buf` | A buffer object |
+| `nbytes` | The number of bytes to read, optional parameters |
 
 **Return Value**
 
 Returns the number of bytes read and stored in `buf`.
 
-### `write` Method
+### write
+
+**Description**
+
+Write a byte buffer to the UART.
+
+**Syntax**
 
 ```python
 UART.write(buf)
 ```
 
-Write a byte buffer to the UART.
-
 **Parameters**
 
-- `buf`: a buffer object.
+| Parameter | Description |
+| --- | --- |
+| `buf` | A buffer object |
 
 **Return Value**
 
 Returns the number of bytes written.
 
-### `deinit` Method
+### deinit
+
+**Description**
+
+Release UART resources.
+
+**Syntax**
 
 ```python
 UART.deinit()
 ```
 
-Release UART resources.
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.

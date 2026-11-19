@@ -1,4 +1,4 @@
-# Using the CanMV Visual Studio Code Extension
+# Visual Studio Code Extension Usage Guide
 
 <a id="introduction"></a>
 

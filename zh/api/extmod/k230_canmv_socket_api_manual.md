@@ -1,10 +1,10 @@
-# `socket` 模块 API 手册
+# 网络套接字（socket）API 参考
 
 ## 概述
 
 该模块封装了 `socket` 库，用户可以通过调用 `socket` 库进行网络应用程序开发。
 
-## 示例
+## 使用示例
 
 ```python
 # 配置 tcp/udp socket 调试工具
@@ -41,13 +41,13 @@ def client():
 client()
 ```
 
-## API 定义
+## API 参考
 
-详见 [Micropython socket module](https://docs.micropython.org/en/latest/library/socket.html)
+详见 [MicroPython socket module](https://docs.micropython.org/en/latest/library/socket.html)
 
 ### 构造函数
 
-- **class** socket.socket(*af=AF_INET*, *type=SOCK_STREAM*, *proto=IPPROTO_TCP*)  
+- **class** socket.socket(*af=AF_INET*, *type=SOCK_STREAM*, *proto=IPPROTO_TCP*)
 
   创建一个新的套接字对象，使用指定的地址族（`af`）、套接字类型（`type`）和协议（`proto`）。通常，**无需**显式指定 `proto` 参数，MicroPython 会根据 `type` 自动选择相应的协议类型。示例：
   - 创建一个 TCP 流套接字：`socket(AF_INET, SOCK_STREAM)`
@@ -130,4 +130,3 @@ client()
 - **socket.error**
 
   在 MicroPython 中未定义 `socket.error` 异常，直接使用 `OSError`。
-  

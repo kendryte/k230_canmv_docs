@@ -1,4 +1,4 @@
-# Wired Network Example Explanation
+# Wired Network Examples
 
 ## Example Location
 
@@ -15,7 +15,7 @@ on a fixed name.
 
 ## Code Flow
 
-### 1. Import Common Network Functions
+### Import Common Network Functions
 
 ```python
 from libs.Network import configure_ip, connect_network, network_device_name
@@ -25,7 +25,7 @@ from libs.Network import configure_ip, connect_network, network_device_name
 - `configure_ip()`: Applies static address or DHCP, and waits for the address to take effect;
 - `network_device_name()`: Reads the actual netdev name corresponding to the current LAN.
 
-### 2. Connect to LAN Using DHCP
+### Connect to LAN Using DHCP
 
 ```python
 a, ip = connect_network("lan")
@@ -41,7 +41,7 @@ is available, not to shut down the device. `ifconfig()` returns:
 (IP address, subnet mask, default gateway, DNS server)
 ```
 
-### 3. Temporarily Switch to Static Address
+### Temporarily Switch to Static Address
 
 ```python
 configure_ip(a, (
@@ -57,7 +57,7 @@ The four values must match the actual network. The example address is for
 demonstration only; if the network segment or gateway does not match, network
 communication will be interrupted after switching.
 
-### 4. Restore DHCP
+### Restore DHCP
 
 ```python
 ip = configure_ip(a, "dhcp")
@@ -68,7 +68,7 @@ print("LAN address:", ip)
 `configure_ip()` not only initiates DHCP but also waits for a non-zero IP, so
 subsequent Socket code does not need to poll `ifconfig()` by itself.
 
-### 5. Query MAC Address
+### Query MAC Address
 
 ```python
 print(a.config("mac"))

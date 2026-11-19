@@ -1,4 +1,4 @@
-# nncase_runtime Module Usage Instructions
+# nncase_runtime Module Usage Guide
 
 ## Overview
 
@@ -10,7 +10,7 @@ This document introduces the CanMV nncase_runtime module, guiding developers to 
 
 Before using the nncase_runtime module, you need to import the relevant libraries:
 
-```Python
+```python
 import nncase_runtime as nn
 import ulab.numpy as np
 ```
@@ -19,7 +19,7 @@ import ulab.numpy as np
 
 Initialize the model inference module:
 
-```Python
+```python
 kpu = nn.kpu()
 ```
 
@@ -27,7 +27,7 @@ kpu = nn.kpu()
 
 Initialize the image processing module:
 
-```Python
+```python
 ai2d = nn.ai2d()
 ```
 
@@ -35,11 +35,11 @@ ai2d = nn.ai2d()
 
 Load the kmodel using `kpu.load_kmodel()`, which supports passing a file path or binary data.
 
-```Python
-# 方式一：传入文件路径
+```python
+# Method 1: Pass a file path
 kpu.load_kmodel('/sdcard/examples/kmodel/test.kmodel')
 
-# 方式二：传入二进制数据
+# Method 2: Pass binary data
 with open("/sdcard/examples/kmodel/test.kmodel", "rb") as f:
     data = f.read()
     kpu.load_kmodel(data)
@@ -47,11 +47,11 @@ with open("/sdcard/examples/kmodel/test.kmodel", "rb") as f:
 
 After loading is complete, you can use the following interfaces to query the model's input and output information:
 
-```Python
-print(kpu.inputs_size())        # 输入个数
-print(kpu.outputs_size())       # 输出个数
-print(kpu.inputs_desc(0))       # 第0个输入的描述，dict，含 tensor_datatype/tensor_start/tensor_size
-print(kpu.outputs_desc(0))      # 第0个输出的描述
+```python
+print(kpu.inputs_size())        # Number of inputs
+print(kpu.outputs_size())       # Number of outputs
+print(kpu.inputs_desc(0))       # Description of the 0th input, a dict containing tensor_datatype/tensor_start/tensor_size
+print(kpu.outputs_desc(0))      # Description of the 0th output
 ```
 
 ### Using KPU Standalone for Inference
@@ -60,12 +60,12 @@ print(kpu.outputs_desc(0))      # 第0个输出的描述
 
 Before model inference, you need to set the corresponding model input data:
 
-```Python
+```python
 data = np.zeros((1, 3, 320, 320), dtype=np.uint8)
 kpu_input = nn.from_numpy(data)
 kpu.set_input_tensor(0, kpu_input)
 
-# 模型存在多个输入
+# The model has multiple inputs
 kpu.set_input_tensor(1, kpu_input_1)
 kpu.set_input_tensor(2, kpu_input_2)
 ```
@@ -74,11 +74,11 @@ kpu.set_input_tensor(2, kpu_input_2)
 
 Execute inference and get results:
 
-```Python
+```python
 kpu.run()
 
-result = kpu.get_output_tensor(i)  # 返回第i个输出tensor
-data = result.to_numpy()  # 将输出tensor转换为numpy对象
+result = kpu.get_output_tensor(i)  # Return the i-th output tensor
+data = result.to_numpy()  # Convert the output tensor to a numpy object
 ```
 
 ### Using AI2D+KPU for Inference
@@ -89,17 +89,17 @@ Use AI2D to preprocess data collected by the camera, then use KPU for inference.
 
 The AI2D features include `crop`, `shift`, `pad`, `resize`, and `affine`. Configure the corresponding parameters according to your requirements. Unused features can be ignored.
 
-```Python
+```python
 # Basic configuration: input and output layout, input and output dtype
 ai2d.set_dtype(nncase_runtime.ai2d_format.NCHW_FMT,
                nncase_runtime.ai2d_format.NCHW_FMT, 
                np.uint8, np.uint8)
              
-# Feature configuration, taking pad and resize as examples
+# Feature configuration; using pad and resize as examples
 ai2d.set_pad_param(True, [0, 0, 0, 0, 1, 1, 2, 2], 0, [127, 127, 127])
 ai2d.set_resize_param(True, nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)
 
-# Execution configuration, needs to configure input and output shape
+# Execution configuration; input and output shape must be configured
 ai2d_builder = ai2d.build([1, 3, 224, 224], [1, 3, 256, 256])
 ```
 
@@ -107,19 +107,19 @@ ai2d_builder = ai2d.build([1, 3, 224, 224], [1, 3, 256, 256])
 
 Perform inference combining AI2D and KPU:
 
-```Python
+```python
 data = np.zeros((1, 3, 224, 224), dtype=np.uint8)
 ai2d_input = nn.from_numpy(data)
 
-# Get the input tensor of the KPU
+# Get the input tensor of KPU
 kpu_input = kpu.get_input_tensor(0)
 
-# Set the KPU's input tensor as the output of AI2D
+# Set the input tensor of KPU to the output of AI2D
 ai2d_builder.run(ai2d_input, kpu_input)
 kpu.run()
 
-# Get the output tensor of the KPU
-result = kpu.get_output_tensor(i)  # Returns the i-th output tensor
+# Get the output tensor of KPU
+result = kpu.get_output_tensor(i)  # Return the i-th output tensor
 data = result.to_numpy()  # Convert the output tensor to a numpy object
 ```
 
@@ -129,7 +129,7 @@ nncase's memory pool **only grows, never shrinks**: even if a previously loaded 
 
 It is recommended to actively release each object using its `release()` method rather than relying on the timing of garbage collection:
 
-```Python
+```python
 import nncase_runtime as nn
 import gc
 
@@ -140,9 +140,9 @@ try:
     kpu = nn.kpu()
     kpu.load_kmodel(kmodel_path)
     ai2d = nn.ai2d()
-    # ... configure and build, run inference ...
+    # ... Configure, build, and perform inference ...
 finally:
-    # 1) Release the interpreter first: it holds references to input/output tensors
+    # 1) Release the interpreter first: it holds references to the input/output tensors
     if kpu is not None:
         kpu.release()
     # 2) Then release ai2d_builder and ai2d
@@ -152,7 +152,7 @@ finally:
         ai2d.release()
     # 3) Reclaim Python objects
     gc.collect()
-    # 4) Finally return memory to the nncase memory pool
+    # 4) Finally return the memory to the nncase memory pool
     nn.shrink_memory_pool()
 ```
 
@@ -164,9 +164,9 @@ finally:
 - For tensors obtained via `kpu.get_input_tensor(i)` / `get_output_tensor(i)`, set them to `None` for `gc.collect()` to reclaim them after use; do not release them separately before `kpu.release()`.
 ```
 
-```{admonition} Tip
+```{admonition} Message
 :class: note
-If you use the [`AIBase`](../../api/aidemo/aibase_module_api_manual.md) wrapper library, the entire flow above has already been handled by `AIBase.deinit()` (**including `gc.collect()` and `shrink_memory_pool()`**); you only need to call `app.deinit()` in `finally`. See [Two Main Loop Patterns](../../ai_dev_doc.md#main-loop-patterns) for the complete usage.
+If used [`AIBase`](../../api/aidemo/aibase_module_api_manual.md) Cover library, the above set of processes has been completed by `AIBase.deinit()`.(**Organisation `gc.collect()` and `shrink_memory_pool()`**) just need to `finally` Incoming `app.deinit()`. See full writing. [Two Main Loop Patterns](../../ai_dev_doc.md#main-loop-patterns)。
 ```
 
 ## Summary

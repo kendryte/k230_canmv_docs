@@ -1,4 +1,4 @@
-# Data Matrix Code Recognition Routine Explanation
+# Data Matrix Recognition Example
 
 ## Overview
 
@@ -15,7 +15,7 @@ If the recognition success rate is low, try adjusting the camera's mirror and fl
 ```
 
 ```python
-# Data Matrix Example
+# 数据矩阵示例
 import time
 import math
 import os
@@ -26,28 +26,28 @@ from media.sensor import *
 from media.display import *
 from media.media import *
 
-# Define the width and height of the detection image
+# 定义检测图像的宽度和高度
 DETECT_WIDTH = 640
 DETECT_HEIGHT = 480
 
 sensor = None
 
 try:
-    # Construct a Sensor object with default configuration
+    # 使用默认配置构造 Sensor 对象
     sensor = Sensor(width=DETECT_WIDTH, height=DETECT_HEIGHT)
-    # Reset the sensor
+    # 重置 sensor
     sensor.reset()
 
-    # Set the output size and format
+    # 设置输出大小和格式
     sensor.set_framesize(width=DETECT_WIDTH, height=DETECT_HEIGHT)
     sensor.set_pixformat(Sensor.GRAYSCALE)
 
-    # Initialize display
+    # 初始化显示
     Display.init(Display.VIRT, width=DETECT_WIDTH, height=DETECT_HEIGHT, fps=100)
 
-    # Initialize the media manager
+    # 初始化媒体管理器
     MediaManager.init()
-    # Start the sensor
+    # 启动 sensor
     sensor.run()
 
     fps = time.clock()
@@ -55,35 +55,35 @@ try:
     while True:
         fps.tick()
 
-        # Check if should exit
+        # 检查是否应该退出
         os.exitpoint()
         
         img = sensor.snapshot()
         for matrix in img.find_datamatrices():
-            # Draw a rectangle around the recognized Data Matrix code
+            # 绘制识别到的 Data Matrix 码的矩形框
             img.draw_rectangle([v for v in matrix.rect()], color=(255, 0, 0))
             print_args = (matrix.rows(), matrix.columns(), matrix.payload(), (180 * matrix.rotation()) / math.pi, fps.fps())
-            print("Matrix [%d:%d], Content \"%s\", Rotation %f (degrees), FPS %f" % print_args)
+            print("矩阵 [%d:%d], 内容 \"%s\", 旋转 %f (度), FPS %f" % print_args)
 
-        # Draw the result to the screen
+        # 将结果绘制到屏幕上
         Display.show_image(img)
         gc.collect()
 
 except KeyboardInterrupt:
-    print("User stopped")
+    print("用户停止")
 except BaseException as e:
-    print(f"Exception '{e}'")
+    print(f"异常 '{e}'")
 finally:
-    # Stop the sensor
+    # 停止 sensor
     if isinstance(sensor, Sensor):
         sensor.stop()
-    # Destroy the display
+    # 销毁 display
     Display.deinit()
 
     os.exitpoint(os.EXITPOINT_ENABLE_SLEEP)
     time.sleep_ms(100)
 
-    # Release media buffers
+    # 释放媒体缓冲区
     MediaManager.deinit()
 ```
 
@@ -99,6 +99,6 @@ finally:
   - Print detailed information about the Data Matrix code, including the number of rows, columns, content, rotation angle, and frame rate.
 - **Exception handling**: Capture user interrupts or other exceptions, ensuring the sensor stops normally and resources are released.
 
-```{admonition} Tip
+```{admonition} Message
 For specific interface definitions, please refer to [find_datamatrices](../../api/openmv/image.md#find-datamatrices).
 ```

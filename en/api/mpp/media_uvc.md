@@ -1,4 +1,4 @@
-# `UVC` Module API Manual
+# USB Video (media.uvc) API Reference
 
 ## Overview
 
@@ -14,7 +14,7 @@ The module uses `FOURCC` to describe video formats. The supported host input for
 
 Only a single UVC camera is supported by default.
 
-## Recommended Workflow
+## Usage Process
 
 1. `UVC.probe()` to detect the camera
 1. `UVC.list_video_mode()` to view the modes supported by the device
@@ -24,13 +24,13 @@ Only a single UVC camera is supported by default.
 1. Loop calling `UVC.snapshot()` to get images
 1. `UVC.stop()` to stop the video stream
 
-It is recommended to call `UVC.stop()` inside a `try/finally` block to ensure proper stream shutdown even on abnormal exit.
+It is recommended that `UVC.stop()` be called in `try/finally` to ensure that the flow is properly stopped when an exception exits.
 
 ## API Reference
 
-### `UVC.probe()` - Detect Camera
+### UVC.probe() - detect cameras
 
-**Function**
+**Description**
 
 Detects whether a UVC camera is currently connected to the system, and returns the vendor/product string.
 
@@ -44,8 +44,8 @@ plugin, devname = UVC.probe()
 
 **Return Values**
 
-| Return Value | Type | Description |
-|---|---|---|
+| Return Value | Return Value | Description |
+| --- | --- | --- |
 | `plugin` | `bool` | Whether a UVC camera is detected |
 | `devname` | `str` / `None` | Device information, in the format `vendor#product` |
 
@@ -56,9 +56,9 @@ plugin, devinfo = UVC.probe()
 print(f"detect: {plugin}, devinfo: {devinfo}")
 ```
 
-### `UVC.video_mode()` - Get or Construct Video Mode
+### UVC.video_mode() - Fetch or Construct Video Mode
 
-**Function**
+**Description**
 
 - When called without arguments: returns the currently negotiated video mode
 - When called with arguments: constructs a target video mode object
@@ -66,21 +66,21 @@ print(f"detect: {plugin}, devinfo: {devinfo}")
 **Syntax**
 
 ```python
-# Get current mode
+# Get the current mode
 mode = UVC.video_mode()
 
-# Construct target mode
+# Construct the target mode
 mode = UVC.video_mode(width, height, fourcc, fps)
 ```
 
 **Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| `width` | `int` | Image width |
-| `height` | `int` | Image height |
-| `fourcc` | `int` | Pixel format, uses `UVC.FOURCC_*` constants |
-| `fps` | `int` | Target frame rate |
+| Parameter Name | Description |
+| --- | --- |
+| `width` | Type: `int`; image width |
+| `height` | Type: `int`; image height |
+| `fourcc` | Type: `int`;pixels formatting, use `UVC.FOURCC_*` Constants |
+| `fps` | Type: `int`; Target Frame Rate |
 
 **Description**
 
@@ -88,9 +88,9 @@ mode = UVC.video_mode(width, height, fourcc, fps)
 - When `fps` is omitted, `frameinterval = 0` is passed to the lower layer, allowing the driver to select the default frame rate
 - After `UVC.select_video_mode()` succeeds, the returned mode object will be updated to the actual negotiated values
 
-### `UVC.list_video_mode()` - List Device Supported Modes
+### UVC.list_video_mode() - List Device Support Mode
 
-**Function**
+**Description**
 
 Enumerates the full list of modes supported by the camera. Each item in the list is a `uvc_video_mode` object containing width, height, `fourcc`, and `fps`.
 
@@ -107,9 +107,9 @@ for i, mode in enumerate(UVC.list_video_mode()):
     print(f"{i}: {mode}")
 ```
 
-### `UVC.select_video_mode(mode)` - Select Video Mode
+### UVC.select_video_mode(mode) - Select Video Mode
 
-**Function**
+**Description**
 
 Initializes the UVC device according to the user-specified target mode, and returns the actual negotiated mode.
 
@@ -121,32 +121,32 @@ succ, actual_mode = UVC.select_video_mode(mode)
 
 **Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| `mode` | `uvc_video_mode` | Target mode |
+| Parameter Name | Description |
+| --- | --- |
+| `mode` | Type: `uvc_video_mode`; target mode |
 
 **Return Values**
 
-| Return Value | Type | Description |
-|---|---|---|
+| Return Value | Return Value | Description |
+| --- | --- | --- |
 | `succ` | `bool` | Whether initialization succeeded |
 | `actual_mode` | `uvc_video_mode` | The actual negotiated mode |
 
 **Common `FOURCC`**
 
-The `mode.fourcc` passed into `UVC.select_video_mode()` typically uses the following constants:
+`UVC.select_video_mode()` Incoming `mode.fourcc` The following constants are usually used:
 
-| Constant | Description |
-|---|---|
+| Constants | Description |
+| --- | --- |
 | `UVC.FOURCC_YUY2` | YUY2 / YUYV 4:2:2 |
 | `UVC.FOURCC_UYVY` | UYVY 4:2:2 |
 | `UVC.FOURCC_NV12` | NV12 4:2:0 |
 | `UVC.FOURCC_I420` | I420 4:2:0 |
 | `UVC.FOURCC_MJPEG` | MJPEG compressed format |
 
-### `UVC.start()` - Start Video Stream
+### UVC.start() - Launch video stream
 
-**Function**
+**Description**
 
 Starts the UVC video stream and configures the return type of `snapshot()`.
 
@@ -158,24 +158,24 @@ success = UVC.start(delay_ms=0, cvt=True)
 
 **Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| `delay_ms` | `int` | Additional wait time in milliseconds after starting |
-| `cvt` | `bool` | Whether to perform format conversion on `snapshot()` returned data |
+| Parameter Name | Description |
+| --- | --- |
+| `delay_ms` | Type: `int`; extra milliseconds to wait after startup |
+| `cvt` | Type: `bool`; whether to perform format conversion on the data returned by `snapshot()` |
 
 **`cvt` Semantics**
 
 | Input Format | `cvt=True` | `cvt=False` |
-|---|---|---|
+| --- | --- | --- |
 | `FOURCC_MJPEG` | `snapshot()` returns NV12 frame (internally uses hardware JPEG decoding) | Returns JPEG image |
 | `FOURCC_YUY2` | Returns RGB565 image | Returns YUV422 image |
 | `FOURCC_UYVY` | Returns RGB565 image | Returns YUV422 image |
 | `FOURCC_NV12` | Not supported, will raise exception in `snapshot()` | Returns YUV420 image |
 | `FOURCC_I420` | Not supported, will raise exception in `snapshot()` | Returns YUV420 image |
 
-### `UVC.stop()` - Stop Video Stream
+### UVC.stop() - Stop Video Stream
 
-**Function**
+**Description**
 
 Stops the UVC video stream and releases internal state.
 
@@ -185,9 +185,9 @@ Stops the UVC video stream and releases internal state.
 UVC.stop()
 ```
 
-### `UVC.snapshot()` - Get One Frame Image
+### UVC.snapshot() - Get a frame image
 
-**Function**
+**Description**
 
 Takes one frame image from the current video stream.
 
@@ -200,16 +200,16 @@ frame = UVC.snapshot(timeout_ms)
 
 **Parameters**
 
-| Parameter | Type | Description |
-|---|---|---|
-| `timeout_ms` | `int` | Timeout for getting one frame, in milliseconds |
+| Parameter Name | Description |
+| --- | --- |
+| `timeout_ms` | Type: `int`; get a frame of timeout in milliseconds |
 
 **Return Value**
 
 The return type depends on the current `fourcc` and `UVC.start(cvt=...)` configuration:
 
 | Current Mode | Returned Object |
-|---|---|
+| --- | --- |
 | `MJPEG + cvt=True` | NV12 video frame object |
 | `MJPEG + cvt=False` | JPEG `Image` |
 | `YUY2/UYVY + cvt=True` | RGB565 `Image` |
@@ -219,14 +219,14 @@ The return type depends on the current `fourcc` and `UVC.start(cvt=...)` configu
 **Description**
 
 - May return `None` on timeout or when no new frame is temporarily available
-- `NV12/I420` will raise a `RuntimeError` when `cvt=True`
+- `NV12/I420` throws `RuntimeError` when `cvt=True`
 
-## `uvc_video_mode` Object
+## uvc_video_mode object
 
 ### Fields
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `width` | `int` | Width |
 | `height` | `int` | Height |
 | `fourcc` | `int` | Pixel format |
@@ -245,12 +245,12 @@ Output example:
 {"width":640, "height":480, "format":mjpeg, "fourcc":0x47504a4d, "fps":30.00}
 ```
 
-Note:
+**Notes**
 
 - `format` is only reflected in the print string
 - The field actually used in code to determine the format is `mode.fourcc`
 
-## Example
+## Usage Examples
 
 ### Example 1: MJPEG Software Decoding Display
 

@@ -1,4 +1,4 @@
-# Common Image Drawing Routines Explained
+# Image Drawing Examples
 
 ## Overview
 

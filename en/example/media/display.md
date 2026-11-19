@@ -1,4 +1,4 @@
-# Display Example Explanation
+# Display Output Example
 
 ## Overview
 

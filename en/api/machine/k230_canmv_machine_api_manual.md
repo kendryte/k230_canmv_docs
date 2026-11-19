@@ -1,88 +1,110 @@
-# `machine` Module API Manual
+# Hardware Control (machine) API Reference
 
 ## Overview
 
 The `machine` module contains functions related to specific hardware boards. Most of the functions in this module allow direct and unrestricted access to and control over hardware components on the system. Improper use may cause board malfunction, deadlock, or crash, and may even result in hardware damage in extreme cases.
 
-## API Introduction
+## API Reference
 
-### `reset` Method
+### reset
+
+**Description**
+
+Immediately reset the SoC (System on Chip).
+
+**Syntax**
 
 ```python
 machine.reset()
 ```
 
-Immediately reset the SoC (System on Chip).
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
-### `bootloader` Method
+### bootloader
+
+**Description**
+
+Enter the bootloader.
+
+**Syntax**
 
 ```python
 machine.bootloader()
 ```
 
-Enter the bootloader.
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
-None
+None.
 
-### `mem_copy` Method
+### mem_copy
+
+**Description**
+
+Copy a specified amount of data from the source memory address to the destination memory address.
+
+**Syntax**
 
 ```python
 machine.mem_copy(dst, src, size)
 ```
 
-Copy a specified amount of data from the source memory address to the destination memory address.
-
 **Parameters**
 
-- `dst`: Destination address.
-- `src`: Source address.
-- `size`: Number of bytes to copy.
+| Parameter | Description |
+| --- | --- |
+| `dst` | Target Address |
+| `src` | Source Address |
+| `size` | Bytes to Copy |
 
 **Return Value**
 
 None
 
-### `temperature` Method
+### temperature
+
+**Description**
+
+Get the result from the chip's internal temperature sensor
+
+**Syntax**
 
 ```python
 temp = machine.temperature()
 ```
 
-Get the result from the chip's internal temperature sensor
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
 Temperature value, floating-point number
 
-### `chipid` Method
+### chipid
+
+**Description**
+
+Get the chip `ID`
+
+**Syntax**
 
 ```python
 chipid = machine.chipid()
 ```
 
-Get the chip `ID`
-
 **Parameters**
 
-None
+None.
 
 **Return Value**
 

@@ -1,4 +1,4 @@
-# `network` 模块 API 手册
+# 网络管理（network）API 参考
 
 ## 概述
 
@@ -13,11 +13,17 @@
 支持的 Wi-Fi vendor driver、固件配置和安全模式限制见
 [Wi-Fi 驱动与设备选择](../../userguide/wifi_drivers.md)。
 
-## 网络设备管理
+## API 参考
 
-### `network.get_dev_list()`
+### 网络设备管理
+
+#### network.get_dev_list
+
+**描述**
 
 返回当前已注册的网络设备名称列表。设备热插拔后，列表会随之变化。
+
+**语法**
 
 ```python
 import network
@@ -25,17 +31,32 @@ import network
 print(network.get_dev_list())
 ```
 
-### `network.get_default_dev()`
+#### network.get_default_dev
+
+**描述**
 
 返回当前默认上行网络设备的名称。没有满足路由条件的设备时返回 `None`。
 
-### `network.set_default_dev(device)`
+**语法**
+
+```python
+network.get_default_dev()
+```
+
+#### network.set_default_dev
+
+**描述**
 
 设置首选的默认上行设备。`device` 可以是 LAN/WLAN 对象、`get_dev_list()` 返回的
 设备名，或逻辑接口常量。Wi-Fi AP 不能作为默认上行设备。
 
 首选设备不可用时，系统会自动切换到其他可用上行设备；首选设备恢复后会自动
 切回。传入 `None` 可清除首选设备并恢复全自动选择：
+
+自动选择只考虑已启用、链路已连接、已取得非零 IP 和网关的 LAN 与 Wi-Fi STA
+接口。多个接口同时可用时，默认优先 LAN。
+
+**语法**
 
 ```python
 import network
@@ -48,17 +69,22 @@ print(network.get_default_dev())
 network.set_default_dev(None)
 ```
 
-自动选择只考虑已启用、链路已连接、已取得非零 IP 和网关的 LAN 与 Wi-Fi STA
-接口。多个接口同时可用时，默认优先 LAN。
+#### network.get_netdev_name
 
-### `network.get_netdev_name(interface_id)`
+**描述**
 
 将逻辑接口解析为当前设备名。`interface_id` 可使用 `network.STA_IF`、
 `network.AP_IF` 或 `network.LAN_IF`；接口尚不可用时返回 `None`。
 
-## `LAN` 类
+**语法**
 
-参考文档: [Micropython LAN](https://docs.micropython.org/en/latest/library/network.LAN.html)
+```python
+network.get_netdev_name(interface_id)
+```
+
+### LAN 类
+
+参考文档: [MicroPython LAN](https://docs.micropython.org/en/latest/library/network.LAN.html)
 
 此类为有线网络的配置接口。示例代码如下：
 
@@ -71,7 +97,7 @@ print(nic.ifconfig())
 ...
 ```
 
-### 构造函数
+#### 构造函数
 
 - **class** `network.LAN([interface_id])` [¶](https://docs.micropython.org/en/latest/library/network.LAN.html#network.LAN)
 
@@ -79,7 +105,7 @@ print(nic.ifconfig())
   `network.LAN_IF`。`LAN_RTL8152`、`LAN_NCM` 和 `LAN_ECM` 为兼容旧代码保留，
   新代码不应通过芯片型号选择 LAN。
 
-### 方法
+#### 方法
 
 - **LAN.active([state])** [¶](https://docs.micropython.org/en/latest/library/network.LAN.html#network.LAN.active)
 
@@ -115,9 +141,9 @@ print(nic.ifconfig())
 
   返回该对象当前对应的动态网络设备名；设备不可用时返回 `None`。
 
-## `WLAN` 类
+### WLAN 类
 
-参考文档: [Micropython WLAN](https://docs.micropython.org/en/latest/library/network.WLAN.html)
+参考文档: [MicroPython WLAN](https://docs.micropython.org/en/latest/library/network.WLAN.html)
 
 此类为 WiFi 网络配置接口。示例代码如下：
 
@@ -152,7 +178,9 @@ print(sta.status())
 
 ```
 
-### 构造函数
+#### 构造函数
+
+**描述**
 
 - **class** `network.WLAN([interface_id[, wlan_device]])`
 
@@ -170,15 +198,17 @@ print(sta.status())
   查找。该参数选择传输类型，不选择 vendor model；只有确实需要固定某种硬件
   连接方式时才传第二个参数。
 
-  ```python
-  # 自动选择可用 Wi-Fi
-  sta = network.WLAN(network.STA_IF, network.WLAN_AUTO)
+**语法**
 
-  # 明确选择 USB Wi-Fi
-  usb_sta = network.WLAN(network.STA_IF, network.WLAN_USB)
-  ```
+```python
+# 自动选择可用 Wi-Fi
+sta = network.WLAN(network.STA_IF, network.WLAN_AUTO)
 
-### 方法
+# 明确选择 USB Wi-Fi
+usb_sta = network.WLAN(network.STA_IF, network.WLAN_USB)
+```
+
+#### 方法
 
 - **WLAN.active()**
 
@@ -204,7 +234,7 @@ print(sta.status())
   # print(sta.scan())
   [{"ssid":"XCTech", "bssid":xxxxxxxxx, "channel":3, "rssi":-76, "security":"SECURITY_WPA_WPA2_MIXED_PSK", "band":"2.4G", "hidden":0},...]
   ```
-  
+
 - **WLAN.status([param])**
 
   返回当前网络连接的信息。当不传参数时，返回当前的连接状态。例如：
@@ -224,7 +254,7 @@ print(sta.status())
     - `ap`: 连接的热点名称
   - `Ap` 模式时
     - `stations`: 返回连接的设备信息
-  
+
 - **WLAN.isconnected()**
 
   返回是否连接到热点
@@ -292,7 +322,7 @@ print(sta.status())
   ```
 
   未指定 `security` 时，传入 `key` 默认使用 `SECURITY_WPA2_AES_PSK`；未传入 `key` 默认使用 `SECURITY_OPEN`。
-  
+
 - **WLAN.stop()**
 
   停止开启热点
@@ -310,12 +340,12 @@ print(sta.status())
   返回该 WLAN 对象所选物理设备在当前角色下的动态网络设备名；设备不可用时
   返回 `None`。
 
-## `libs.Network` 公共网络库
+### libs.Network 公共网络库
 
 CanMV 示例统一使用 `/sdcard/libs/Network.py` 管理网络。该库负责选择接口、等待
 IP、设置默认上行、显示设备信息，并让一个应用的各组件复用同一个接口对象。
 
-### 网络类型与 Wi-Fi 设备
+#### 网络类型与 Wi-Fi 设备
 
 `network_type` 支持：
 
@@ -327,9 +357,17 @@ IP、设置默认上行、显示设备信息，并让一个应用的各组件复
 `wlan_device` 支持 `"auto"`、`"usb"`、`"sdio"` 和 `"spi"`，默认使用
 `"auto"`。
 
-### `connect_network()`
+#### connect_network
+
+**描述**
 
 连接指定网络并返回 `(netif, ip)`：
+
+常用参数包括 `ip_config`（`"dhcp"` 或静态 `ifconfig` 四元组）、`channel`、
+`set_default` 和 `show`。LAN 与 Wi-Fi STA 默认会被设置为首选上行；Wi-Fi AP
+不会被设置为默认上行。
+
+**语法**
 
 ```python
 from libs.Network import connect_network
@@ -344,15 +382,25 @@ netif, ip = connect_network(
 print(ip)
 ```
 
-常用参数包括 `ip_config`（`"dhcp"` 或静态 `ifconfig` 四元组）、`channel`、
-`set_default` 和 `show`。LAN 与 Wi-Fi STA 默认会被设置为首选上行；Wi-Fi AP
-不会被设置为默认上行。
+#### NetworkManager
 
-### `NetworkManager`
+**描述**
 
 `NetworkManager` 保存并复用接口，适合 HTTP、WebSocket、媒体推流等由多个组件
 共享网络的应用。重复调用 `connect()` 时，若原接口仍然可用，不会创建第二个
 接口。
+
+主要方法：
+
+- `connect(**kwargs)`：连接或复用接口，返回 `(netif, ip)`；
+- `disconnect(restore_default=True)`：停止 Wi-Fi，并按需恢复自动路由选择；
+- `info()` / `show_info()`：返回或打印当前接口信息；
+- `show_devices()`：打印并返回已注册设备列表；
+- `wait_for_ip()`：等待当前接口取得 IP；
+- `set_default()`：将当前接口设为首选上行；
+- `scan()`：使用所选 Wi-Fi 设备扫描热点。
+
+**语法**
 
 ```python
 from libs.Network import NetworkManager
@@ -368,17 +416,7 @@ netif, ip = manager.connect()
 manager.show_info()
 ```
 
-主要方法：
-
-- `connect(**kwargs)`：连接或复用接口，返回 `(netif, ip)`；
-- `disconnect(restore_default=True)`：停止 Wi-Fi，并按需恢复自动路由选择；
-- `info()` / `show_info()`：返回或打印当前接口信息；
-- `show_devices()`：打印并返回已注册设备列表；
-- `wait_for_ip()`：等待当前接口取得 IP；
-- `set_default()`：将当前接口设为首选上行；
-- `scan()`：使用所选 Wi-Fi 设备扫描热点。
-
-### 其他辅助函数
+#### 其他辅助函数
 
 - `get_interface()`：取得接口对象，但不连接或修改默认路由；
 - `get_devices()` / `get_default_device()` / `set_default_device()`：设备列表与默认

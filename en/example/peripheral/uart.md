@@ -1,4 +1,4 @@
-# UART Usage Tutorial
+# UART Example
 
 ## What is UART?
 
@@ -23,13 +23,13 @@ Please power off before wiring, and ensure that TX connects to RX, RX connects t
 
 ## K230 UART Features
 
-| Feature          | Description                                                              |
-| ------ | ------------------------------------------------------------------------- |
-| Number of supported channels | 5 UARTs: UART0 \~ UART4                              |
-| Available channels description | UART0 is occupied by system debugging, **UART1, 2, 3, 4 are available**           |
-| Configurable parameters        | Baud rate, data bits, stop bits, parity bit, etc.                                       |
-| Pin multiplexing              | Supports setting any IO as UART function via **IOMUX**                                |
-| Data operation methods         | Supports methods such as `write()`, `read()`, `readline()`, `readinto()`, etc. |
+| Feature | Description |
+| --- | --- |
+| Number of supported channels | 5 UARTs: UART0 \~ UART4 |
+| Available channels description | UART0 is occupied by system debugging, **UART1, 2, 3, 4 are available** |
+| Configurable parameters | Baud rate, data bits, stop bits, parity bit, etc. |
+| Pin multiplexing | Supports setting any IO as UART function via **IOMUX** |
+| Data operation methods | Supports methods such as `write()`, `read()`, `readline()`, `readinto()`, etc. |
 
 ## Application Example: Serial Send/Receive Test
 
@@ -40,38 +40,38 @@ The following example demonstrates how to initialize the UART1 interface and per
 ```python
 from machine import UART
 
-# ========== Initialize UART1 ==========
+# ========== 初始化 UART1 ==========
 u1 = UART(
-    UART.UART1,           # UART1 channel
-    baudrate=115200,      # Baud rate 115200
-    bits=UART.EIGHTBITS,  # 8 data bits
-    parity=UART.PARITY_NONE,  # No parity
-    stop=UART.STOPBITS_ONE    # 1 stop bit
+    UART.UART1,           # UART1 通道
+    baudrate=115200,      # 波特率 115200
+    bits=UART.EIGHTBITS,  # 数据位 8 位
+    parity=UART.PARITY_NONE,  # 无校验
+    stop=UART.STOPBITS_ONE    # 停止位 1 位
 )
 
-# ========== Send data ==========
-u1.write("UART1 test")  # Send string
+# ========== 发送数据 ==========
+u1.write("UART1 test")  # 发送字符串
 
-# ========== Read data ==========
-r = u1.read()            # Read received byte data (may be None)
-r = u1.readline()        # Read a whole line (terminated by newline)
+# ========== 读取数据 ==========
+r = u1.read()            # 读取接收到的字节数据（可能为 None）
+r = u1.readline()        # 读取一整行数据（以换行符结尾）
 b = bytearray(8)
-u1.readinto(b)           # Fill received data into the bytearray
+u1.readinto(b)           # 将接收到的数据填充到 bytearray 中
 
-# ========== Release resources ==========
+# ========== 释放资源 ==========
 u1.deinit()
 ```
 
 ## Interface Description
 
-| Method Name        | Description                         |
-| --------------- | -------------------------- |
-| `UART()`        | Create a UART object, specifying the channel number and communication parameters      |
-| `write(data)`   | Write a string or byte data to the serial port              |
-| `read()`        | Read all available data, return a bytes object or None      |
-| `readline()`    | Read one line of data, terminated by a newline character `\n`        |
+| Method Name | Description |
+| --- | --- |
+| `UART()` | Create a UART object, specifying the channel number and communication parameters |
+| `write(data)` | Write a string or byte data to the serial port |
+| `read()` | Read all available data, return a bytes object or None |
+| `readline()` | Read one line of data, terminated by a newline character `\n` |
 | `readinto(buf)` | Read data into the specified buffer (such as `bytearray`) |
-| `deinit()`      | Stop the serial port and release resources                  |
+| `deinit()` | Stop the serial port and release resources |
 
 ## Application Scenario Examples
 
@@ -81,11 +81,11 @@ u1.deinit()
 
 ## Troubleshooting
 
-| Issue               | Troubleshooting Suggestions                      |
-| ---------------- | ------------------------- |
-| Unable to receive data          | Check the baud rate settings and whether the IO mapping is correct         |
-| Received data is garbled           | Confirm that the communication parameters on both ends are consistent (baud rate, data bits, etc.)     |
-| Read result is None       | There is no readable data in the serial port buffer              |
+| Issue | Troubleshooting Suggestions |
+| --- | --- |
+| Unable to receive data | Check the baud rate settings and whether the IO mapping is correct |
+| Received data is garbled | Confirm that the communication parameters on both ends are consistent (baud rate, data bits, etc.) |
+| Read result is None | There is no readable data in the serial port buffer |
 | UART0/UART3 cannot be used | These two channels are occupied by the system; it is recommended to use UART1/2/4 |
 
 ## Further Reading

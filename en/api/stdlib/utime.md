@@ -1,30 +1,34 @@
-# `utime` Time-related Functions API Manual
+# Time and Timing (time/utime) API Reference
 
-This module implements a subset of the functionality of the corresponding CPython module, as described below. For more information, refer to the original CPython documentation: [time](https://docs.python.org/3.5/library/time.html#module-time).
+## Overview
 
-The `utime` module provides functions for getting the current time and date, measuring time intervals, and performing delays.
+This module implements a subset of the functionality of the CPython module, as described below. For more information, refer to the original CPython documentation: [time](https://docs.python.org/3.5/library/time.html#module-time).
 
-**Epoch Time**: The Unix port version uses 1970-01-01 00:00:00 UTC as the standard epoch time for POSIX systems.
+The `utime` module provides functions for obtaining the current time and date, measuring time intervals, and performing delayed operations.
 
-**Maintaining Actual Calendar Date/Time**: This requires the use of a real-time clock (RTC). On systems running an underlying operating system (including some real-time operating systems, RTOS), the RTC may be enabled by default. The work of setting and maintaining the actual calendar time is handled by the operating system or RTOS and is performed outside of MicroPython. MicroPython only queries the date and time through the operating system's API.
+**Epoch time**: The Unix system port version uses 1970-01-01 00:00:00 UTC as the standard epoch time for POSIX systems.
 
-## Functions
+**Maintaining the actual calendar date/time**: This requires the use of a real-time clock (RTC). On systems running underlying operating systems (including some real-time operating systems, RTOSes), the RTC may be enabled by default. Setting and maintaining the actual calendar time is handled by the operating system or RTOS outside of MicroPython. MicroPython only queries the date and time through the operating system's API.
 
-### `ntp_sync`
+## API Reference
+
+### ntp_sync
+
+**Description**
+
+When the system is connected to the internet, calling this function can synchronize the current time from the internet. The function returns `True` or `False`, indicating whether synchronization was successful. Some development boards do not support the RTC module, so this function always returns `False` on those boards.
+
+**Syntax**
 
 ```python
 utime.ntp_sync()
 ```
 
-When the system is connected to the network, calling this function synchronizes the current time from the internet. The function returns `True` or `False`, indicating whether the synchronization was successful. Some development boards do not support the RTC module, so this function always returns `False` on those boards.
+### localtime
 
-### `localtime`
+**Description**
 
-```python
-utime.localtime([secs])
-```
-
-Converts a time expressed in seconds since the epoch into an 8-tuple containing the following information: (year, month, day, hour, minute, second, weekday, yearday). If no seconds are provided, the current time from the RTC is returned.
+Converts a time in seconds since the epoch into an 8-tuple containing the following information: (year, month, day, hour, minute, second, weekday, yearday). If no number of seconds is provided, the current time from the RTC is returned.
 
 - The year includes the century (e.g., 2014)
 - The month ranges from 1-12
@@ -35,129 +39,193 @@ Converts a time expressed in seconds since the epoch into an 8-tuple containing 
 - The weekday ranges from 0 (Monday) to 6 (Sunday)
 - The yearday ranges from 1-366
 
-### `mktime`
+**Syntax**
+
+```python
+utime.localtime([secs])
+```
+
+### mktime
+
+**Description**
+
+This function is the inverse of `localtime()`. It accepts an 8-tuple representing local time and returns the number of seconds since 1970-01-01 00:00:00.
+
+**Syntax**
 
 ```python
 utime.mktime(tuple)
 ```
 
-This function is the inverse of `localtime()`. It takes an 8-tuple representing local time and returns the number of seconds since 1970-01-01 00:00:00.
+### sleep
 
-### `sleep`
+**Description**
+
+Delays execution for the specified number of seconds. Some development boards support passing a floating-point number of seconds to achieve sub-second delays. However, for compatibility, the `sleep_ms()` and `sleep_us()` functions are recommended for millisecond and microsecond delays.
+
+**Syntax**
 
 ```python
 utime.sleep(seconds)
 ```
 
-Delays execution for the specified number of seconds. Some development boards support passing seconds as a floating-point number to achieve sub-second delays. However, for compatibility, it is recommended to use the `sleep_ms()` and `sleep_us()` functions to handle millisecond and microsecond delays.
+### sleep_ms
 
-### `sleep_ms`
+**Description**
+
+Delays execution for the specified number of milliseconds.
+
+**Syntax**
 
 ```python
 utime.sleep_ms(ms)
 ```
 
-Delays for the specified number of milliseconds.
+### sleep_us
 
-### `sleep_us`
+**Description**
+
+Delays execution for the specified number of microseconds.
+
+**Syntax**
 
 ```python
 utime.sleep_us(us)
 ```
 
-Delays for the specified number of microseconds.
+### ticks_ms
 
-### `ticks_ms`
+**Description**
+
+Returns an incrementing millisecond counter with an arbitrary internal system time reference point. The counter wraps around after reaching a certain value.
+
+**Syntax**
 
 ```python
 utime.ticks_ms()
 ```
 
-Returns an incrementing millisecond counter with an arbitrary reference point in the system's internal time, which will wrap around after a certain value.
+### ticks_us
 
-### `ticks_us`
+**Description**
+
+Similar to `ticks_ms()`, but returns a microsecond counter.
+
+**Syntax**
 
 ```python
 utime.ticks_us()
 ```
 
-Similar to `ticks_ms()`, but returns microsecond-level counts.
+### ticks_cpu
 
-### `ticks_cpu`
+**Description**
+
+Provides a counter with the highest resolution, typically associated with the CPU clock, for high-precision benchmarking or compact real-time loops.
+
+**Syntax**
 
 ```python
 utime.ticks_cpu()
 ```
 
-Provides the highest resolution counter, usually related to the CPU clock, used for high-precision benchmarking or tight real-time loops.
+### ticks_add
 
-### `ticks_add`
+**Description**
+
+Calculates a new ticks value based on a specified time increment (`delta`, which may be positive or negative), for use in setting task deadlines, etc.
+
+**Syntax**
 
 ```python
 utime.ticks_add(ticks, delta)
 ```
 
-Calculates a new ticks value based on the specified time increment (`delta`, which can be positive or negative), used to set task deadlines, etc.
+### ticks_diff
 
-### `ticks_diff`
+**Description**
+
+Calculates the difference between two `ticks` values, with support for counter wraparound.
+
+**Syntax**
 
 ```python
 utime.ticks_diff(ticks1, ticks2)
 ```
 
-Calculates the difference between two `ticks` values, supporting the handling of counter wraparound.
+### time
 
-### `time`
+**Description**
+
+Returns the number of seconds since the epoch, provided that the RTC has been set. If the RTC has not been set, it returns the number of seconds since the system was powered on or reset.
+
+**Syntax**
 
 ```python
 utime.time()
 ```
 
-Returns the number of seconds since the epoch, provided the RTC is set. If the RTC is not set, it returns the number of seconds since the system was powered on or reset.
+### ticks
 
-### `ticks`
+**Description**
+
+Equivalent to `utime.ticks_ms()`.
+
+**Syntax**
 
 ```python
 utime.ticks()
 ```
 
-Equivalent to `utime.ticks_ms()`.
+### clock
 
-### `clock`
+**Description**
 
-```python
-utime.clock()
-```
+Returns a `clock` object for time measurement and FPS calculation.
 
-Returns a `clock` object, used for time measurement and FPS calculation.
-
-## `clock` class
-
-### Constructor
+**Syntax**
 
 ```python
 utime.clock()
 ```
 
-### Methods
+### clock Class
 
-#### `tick`
+#### Constructor
+
+**Syntax**
+
+```python
+utime.clock()
+```
+
+#### Methods
+
+##### tick
+
+**Description**
+
+Records the current time (in milliseconds), which can be used for FPS calculation.
+
+**Syntax**
 
 ```python
 clock.tick()
 ```
 
-Records the current time (in milliseconds), can be used for FPS calculation.
+##### fps
 
-#### `fps`
+**Description**
+
+Calculates the frame rate (FPS) based on the time interval since the previous `clock.tick()` call.
+
+**Syntax**
 
 ```python
 clock.fps()
 ```
 
-Calculates the frame rate (FPS) based on the time interval since the last `clock.tick()` call.
-
-Example:
+**Example**
 
 ```python
 import utime
@@ -168,18 +236,26 @@ while True:
     print("fps = ", clock.fps())
 ```
 
-#### `reset`
+##### reset
+
+**Description**
+
+Resets all timing markers.
+
+**Syntax**
 
 ```python
 clock.reset()
 ```
 
-Resets all timing markers.
+##### avg
 
-#### `avg`
+**Description**
+
+Calculates the average time consumed per frame.
+
+**Syntax**
 
 ```python
 clock.avg()
 ```
-
-Calculates the average time consumption per frame.

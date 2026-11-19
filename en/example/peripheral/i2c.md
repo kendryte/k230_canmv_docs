@@ -1,4 +1,4 @@
-# I2C Usage Tutorial (Master Mode)
+# I2C Host Usage Example
 
 ## Overview
 
@@ -22,16 +22,16 @@ Through the FPIOA module, the I2C interface can be assigned to specified IO line
 
 ### Regular I2C Operation API
 
-| Method         | Function            |
-| - | - |
-| `init()`   | Reinitialize I2C controller |
-| `scan()`   | Scan devices responding on the bus     |
+| Method | Function |
+| --- | --- |
+| `init()` | Reinitialize I2C controller |
+| `scan()` | Scan devices responding on the bus |
 
 #### Initialize I2C Device
 
 ```python
 from machine import I2C
-i2c = I2C(2, scl=11, sda=12, freq=40000)  # Default is 100kHz
+i2c = I2C(2, scl=11, sda=12, freq=40000)  # 默认为 100kHz
 ```
 
 #### Scan I2C Bus Device List
@@ -39,7 +39,7 @@ i2c = I2C(2, scl=11, sda=12, freq=40000)  # Default is 100kHz
 By calling the scan() method, we can scan out the addresses of all devices mounted on the current I2C bus.
 
 ```python
-print(i2c.scan())  # Returns the first responding device address, e.g., [59]
+print(i2c.scan())  # 返回第一个响应的设备地址，如 [59]
 ```
 
 The output is as follows: As can be seen, on the I2C2 bus we scanned one device, whose address is 80, which is actually a 24C32 EEPROM.
@@ -54,19 +54,19 @@ I2C bus operations interact directly with I2C slave devices and do not involve t
 
 The list of I2C bus operation methods is as follows:
 
-| 方法              | 读/写 | 特点                         |
-| - | - | - |
-| `readfrom`      | 读   | 返回一个新的 `bytes`             |
-| `readfrom_into` | 读   | 把数据写入现有 `buf` 中            |
-| `writeto`       | 写   | 一次写入一个 `bytes`/`bytearray` |
-| `writevto`      | 写   | 一次写入多个 buffer              |
+| Method | Read/Write | Feature |
+| --- | --- | --- |
+| `readfrom` | Read | returns a new `bytes` |
+| `readfrom_into` | Read | Writing data into existing `buf` |
+| `writeto` | Write | Write one at a time `bytes` / `bytearray` |
+| `writevto` | Write | Write multiple buffer at once |
 
 #### `readfrom(addr, nbytes, stop=True)`
 
-**功能：** 直接从设备读取 `nbytes` 字节数据。
-**返回值：** bytes 对象。
+**Function:** Reads `nbytes` byte data directly from the device.
+**Return value:** Bytes object.
 
-**例：**
+**Example:**
 
 ```python
 data = i2c.readfrom(0x50, 4)  # 从设备地址 0x50 读 4 个字节
@@ -74,10 +74,10 @@ data = i2c.readfrom(0x50, 4)  # 从设备地址 0x50 读 4 个字节
 
 #### `readfrom_into(addr, buf, stop=True)`
 
-**功能：** 和 `readfrom` 类似，但把数据**写入已有的 `bytearray` 缓冲区**中。
-**返回值：** 无（直接填充 `buf`）
+**Function:** and `readfrom` Similar, but with data **Write to Existing `bytearray` Buffer** Medium
+**Return value:** None (directly filled `buf`)
 
-**例：**
+**Example:**
 
 ```python
 buf = bytearray(4)
@@ -86,10 +86,10 @@ i2c.readfrom_into(0x50, buf)
 
 #### `writeto(addr, buf, stop=True)`
 
-**功能：** 向设备写入一个 `buf` 数据。
-**返回值：** 接收到 ACK 的字节数。
+**Function:** Writes a `buf` data to the device.
+**Return value:** The bytes received to the ACK.
 
-**例：**
+**Example:**
 
 ```python
 i2c.writeto(0x50, b'\x01\x02')
@@ -97,12 +97,12 @@ i2c.writeto(0x50, b'\x01\x02')
 
 #### `writevto(addr, vector, stop=True)`
 
-**功能：** 和 `writeto` 类似，但 `vector` 是多个 buffer 组成的列表或元组，会**一次性连续发送多个数据段**。
-**返回值：** 接收到 ACK 的字节数。
+**Function:** Similar to `writeto`, but `vector` is a list or group of buffers, will **Send multiple data segments on a one-time basis**。
+**Return value:** The bytes received to the ACK.
 
-**适合：** 需要先发命令再发数据的场景。
+**Appropriate for:** The scene where data are to be sent after a command is required.
 
-**例：**
+**Example:**
 
 ```python
 i2c.writevto(0x50, (b'\x00', b'\x01\x02'))  # 先发0x00，再发0x01 0x02
@@ -114,15 +114,15 @@ Many I2C devices (such as EEPROM, RTC) have internal "register addresses" or "me
 
 These methods are convenience functions that wrap "write memory address + read/write data".
 
-| Method                  | Read/Write | Feature                     |
-| - | - | - |
-| `readfrom_mem`      | Read   | Read n bytes starting from the memaddr address |
-| `readfrom_mem_into` | Read   | Same as above, but writes into an existing buf           |
-| `writeto_mem`       | Write   | Write to the memaddr address          |
+| Method | Read/Write | Feature |
+| --- | --- | --- |
+| `readfrom_mem` | Read | Read n bytes starting from the memaddr address |
+| `readfrom_mem_into` | Read | Same as above, but writes into an existing buf |
+| `writeto_mem` | Write | Write to the memaddr address |
 
 #### `readfrom_mem(addr, memaddr, nbytes, *, addrsize=8)`
 
-**Function:** Read `nbytes` bytes from `memaddr`.
+**Function:** Reads the `nbytes` bytes from `memaddr`.
 **Internally equivalent to:** `write(memaddr)` → `read(nbytes)`
 **Return value:** `bytes`
 
@@ -153,7 +153,7 @@ i2c.readfrom_mem_into(0x50, 0x0000, buf, addrsize=16)
 **Example:**
 
 ```python
-i2c.writeto_mem(0x3b, 0xff, b'\x80', mem_size=8)  # Page address 0xFF = 0x80
+i2c.writeto_mem(0x3b, 0xff, b'\x80', mem_size=8)  # 页地址 0xFF = 0x80
 ```
 
 ## Frequently Asked Questions FAQ
@@ -171,10 +171,10 @@ Please ensure:
 
 The K230 uses **7-bit address mode**, while some device manuals or examples use **8-bit addresses (including R/W bit)**, such as `0x78`. This can easily cause confusion. If you see that the device manual uses 8-bit addresses (including the R/W bit), please take the upper 7 bits as the address:
 
-| Mode       | Example Address | Description                          |
-| ---------- | --------------- | ------------------------------------ |
-| 7-bit address | `0x3C`        | Actual device address, used by K230  |
-| 8-bit address | `0x78`        | Usually used for transmission (i.e., `0x3C << 1`) |
+| Mode | Example Address | Description |
+| --- | --- | --- |
+| 7-bit address | `0x3C` | Actual device address, used by K230 |
+| 8-bit address | `0x78` | Usually used for transmission (i.e., `0x3C << 1`) |
 
 If you find the address doesn't match, try shifting the 8-bit address one bit to the right.
 

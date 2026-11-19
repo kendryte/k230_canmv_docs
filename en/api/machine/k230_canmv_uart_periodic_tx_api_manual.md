@@ -1,24 +1,24 @@
-# `uart_periodic_tx` Module API Manual
+# Serial Periodic Transmission (`uart_periodic_tx`) API Reference
 
 ## Overview
 
-`uart_periodic_tx` is an optional native module that periodically sends prepared complete UART frames using a hardware timer, and can also request an immediate send when a new frame is published. The timer callback only performs native UART write operations, does not execute Python code, and does not allocate GC memory in the callback.
+`uart_periodic_tx` is an optional native module that periodically transmits prepared complete UART frames using a hardware timer and can also request immediate transmission when a new frame is published. The timer callback only performs native UART write operations; it does not execute Python code or allocate GC memory in the callback.
 
-It is suitable for scenarios requiring stable periodic transmission of data frames of varying lengths, such as sending a status frame every 50 ms. The application calls `update()` in a normal Python context to publish the next frame; each publication can have a different data length, but must not exceed the `max_len` set at construction time.
+It is suitable for scenarios requiring stable periodic transmission of data frames of varying lengths, such as sending a status frame every 50 ms. The application calls `update()` in a normal Python context to publish the next frame; the data length may differ with each publication, but must not exceed the `max_len` set during construction.
 
 ```{note}
-This module is a UART periodic transmitter, not a general-purpose hardware timer task framework. It cannot schedule arbitrary Python functions in the timer, nor can it be used directly for network, SPI, or I2C transmission. Three internal buffers are used to prevent updates and sends from overwriting each other; they do not form a FIFO queue. The module only guarantees sending the most recently published data; rapidly calling `update()` in succession may cause unsent old data to be replaced by new data.
+This module is a UART periodic transmitter, not a general-purpose hardware timer task framework. It cannot schedule arbitrary Python functions in the timer, nor can it be used directly for network, SPI, or I2C transmission. The three internal buffers are used to prevent updates and transmissions from overwriting each other and do not constitute a FIFO queue; the module only guarantees transmission of the most recently published data, and rapid consecutive calls to `update()` may cause unsent old data to be replaced by new data.
 ```
 
 ## Enabling the Module
 
-This feature is disabled by default. Before compiling the firmware, execute the configuration command corresponding to your build environment in the source root directory:
+This feature is disabled by default. Before compiling the firmware, run the configuration command corresponding to the build environment in the source root directory:
 
 ```bash
 # When using k230-builder
 k230 make menuconfig
 
-# When compiling directly on the host
+# When compiling directly on the local machine
 make menuconfig
 ```
 
@@ -29,7 +29,7 @@ CanMV Micropython Components Configurations
     Enable UART periodic TX module
 ```
 
-Importing the module in firmware where this option is not enabled will raise an `ImportError`.
+Importing the module in firmware where this option is not enabled will result in an `ImportError`.
 
 ## Importing the Module
 
@@ -40,7 +40,7 @@ from uart_periodic_tx import UARTPeriodicTx
 
 ## Quick Start
 
-The following example maps UART3's TX to IO50 and sends one frame every 50 ms. Choose UART and pins not occupied by REPL or other system functions based on the development board and board-level configuration.
+The following example maps the TX of UART3 to IO50 and sends one frame every 50 ms. Select a UART and pins that are not occupied by the REPL or other system functions according to the development board and board-level configuration.
 
 ```python
 from machine import FPIOA, UART
@@ -75,11 +75,19 @@ finally:
     tx.deinit()
 ```
 
-The FPIOA UART TX pin mapping must be completed before calling `start()`. In the example above, the two published frames have lengths of 3 bytes and 5 bytes respectively. `update()` copies the passed-in buffer, so modifying the original `bytearray` after the call returns will not modify the published frame.
+The FPIOA UART TX pin mapping must be completed before calling `start()`. In the example above, the two publications contain 3 bytes and 5 bytes of data, respectively. `update()` copies the supplied buffer, so modifying the original `bytearray` after the call returns will not modify the published frame.
 
-## `UARTPeriodicTx` Class
+## API Reference
 
-### Constructor
+### UARTPeriodicTx Class
+
+#### Constructor
+
+**Description**
+
+Creates a periodic transmitter. The constructor allocates three transmission buffers, but does not claim the UART or hardware timer until `start()` is called.
+
+**Syntax**
 
 ```python
 UARTPeriodicTx(
@@ -96,137 +104,171 @@ UARTPeriodicTx(
 )
 ```
 
-Creates a periodic transmitter. The constructor allocates three sets of send buffers, but does not occupy a UART or hardware timer until `start()` is called.
+**Parameters**
 
-| Parameter | Description |
+| Parameter Name | Description |
 | --- | --- |
-| `uart_id` | UART hardware number, e.g., `UART.UART3`. A number is passed in, not a `machine.UART` object. The UART must be available and the TX pin must be correctly multiplexed. |
-| `timer_id` | Hardware timer number. Software timer number `-1` cannot be used. The current K230 timer numbers are `0` to `5`. |
-| `period` | Send period in ms, default `50`, minimum value `1`. |
-| `max_len` | Maximum length of a single frame, default `64`, range `1` to `4096` bytes. The module allocates three sets of buffers for this capacity. |
-| `baudrate` | UART baud rate, default `115200`. |
-| `bits` | Data bits, using the same constants as `machine.UART`, e.g., `UART.EIGHTBITS`. Supports 5 to 9 bits. |
-| `parity` | Parity mode, e.g., `UART.PARITY_NONE`, `UART.PARITY_ODD`, or `UART.PARITY_EVEN`. |
-| `stop` | Stop bits, e.g., `UART.STOPBITS_ONE` or `UART.STOPBITS_TWO`. |
-| `repeat_last` | Whether to repeat sending the last frame when there is no new `update()`, default `True`. When set to `False`, each non-empty frame successfully published via `update()` is sent only once after being completely written to UART; subsequent timer triggers will be skipped until a new `update()` occurs. |
+| `uart_id` | UART hardware number, such as `UART.UART3`. The value passed is the number rather than a `machine.UART` object. The UART must be available and its TX pin must be properly multiplexed |
+| `timer_id` | Hardware timer number. The software timer number `-1` cannot be used. The current K230 timer numbers range from `0` to `5` |
+| `period` | Transmission period in ms, default `50`, minimum `1` |
+| `max_len` | Maximum frame length, default `64`, range `1` to `4096` bytes. The module allocates three buffers for this capacity |
+| `baudrate` | UART baud rate, default `115200` |
+| `bits` | Number of data bits, using the same constants as `machine.UART`, such as `UART.EIGHTBITS`. Supports 5 to 9 bits |
+| `parity` | Parity mode, such as `UART.PARITY_NONE`, `UART.PARITY_ODD`, or `UART.PARITY_EVEN` |
+| `stop` | Number of stop bits, such as `UART.STOPBITS_ONE` or `UART.STOPBITS_TWO` |
+| `repeat_last` | Whether to repeatedly transmit the last frame when there is no new `update()`, default `True`. When set to `False`, each non-empty frame from a successful `update()` is transmitted only once after being completely written to the UART; subsequent timer triggers are skipped until a new `update()` occurs |
 
-`period` can be passed as the third positional argument; the remaining UART configuration parameters must be passed as keyword arguments.
+`period` may be passed as the third positional argument; all other UART configuration parameters must be passed as keyword arguments.
 
-### `update` Method
+#### update
+
+**Description**
+
+Copies and publishes one frame of complete data. By default, it is transmitted by the hardware timer on a subsequent trigger; when `send_now=True` is set, an immediate attempt is also made to transmit the frame after publication.
+
+**Syntax**
 
 ```python
 tx.update(data, send_now=False)
 ```
 
-Copies and publishes a complete frame of data. By default, it is sent by the hardware timer on subsequent triggers; when `send_now=True` is set, an immediate send of the frame will also be attempted after publication.
-
 **Parameters**
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `data` | Buffer object | e.g., `bytes`, `bytearray`, or `memoryview`. Each call can use a different length, which must not exceed `max_len`. Empty data can be published but will not be sent. |
-| `send_now` | `bool` | Keyword-only parameter, indicates whether to attempt an immediate send after publication, default `False`. When set to `True`, the transmitter must have already been started via `start()`. |
+| Parameter Name | Description |
+| --- | --- |
+| `data` | Type: buffer object; for example, `bytes`, `bytearray`, or `memoryview`. A different length may be used for each call, and the length must not exceed `max_len`. Empty data may be published but will not be transmitted |
+| `send_now` | Type: `bool`; keyword-only parameter indicating whether to immediately attempt transmission after publication, default `False`. When set to `True`, the transmitter must already have been started with `start()` |
 
-**Return Value: `bool`**
+**Return Value**
 
-- When `send_now=False`, returns `False`, indicating no immediate send was performed; this return value does not indicate that subsequent timers will not send this frame.
-- When `send_now=True`, returns `True` if the frame published in this call has been completely written to UART. Returns `False` if the UART is busy, a short write occurred, or a write error occurred; the data remains as the most recently published frame, and subsequent timers can retry sending it.
+`bool`
+
+- When `send_now=False`, returns `False`, indicating that no immediate transmission was performed; this return value does not mean that the frame will not be transmitted by a subsequent timer.
+- When `send_now=True`, returns `True` if the newly published frame was completely written to the UART. If the UART is busy, a short write occurs, or a write error occurs, returns `False`; the data remains the most recently published frame, and the timer may attempt to transmit it again subsequently.
 
 **Exceptions**
 
-- `ValueError`: The object has been released, or the data length exceeds `max_len`.
+- `ValueError`: The object has been deinitialized, or the data length exceeds `max_len`.
 - `RuntimeError`: `send_now=True` was set, but the transmitter has not been started or has already been stopped.
-- `OSError(EBUSY)`: All three buffers are temporarily unwritable. You can retry later in a normal Python context; do not call this method in a `machine.Timer` callback.
+- `OSError(EBUSY)`: All three buffers are temporarily unwritable. You may retry later in a normal Python context; do not call this method from a `machine.Timer` callback.
 
-`update()` does not wait for the UART to complete sending on the line, nor does it guarantee that the new frame will appear at the next hardware trigger. If the send path has already taken the current buffer, the new frame will take effect on subsequent triggers. When `repeat_last=True`, the timer continuously sends the most recently successfully published complete frame; when `repeat_last=False`, the frame is sent once after being completely written, then waits for the next `update()`.
+`update()` does not wait for the UART to complete transmission on the wire, nor does it guarantee that the new frame will appear exactly on the next hardware trigger. If the transmission path has already taken the current buffer, the new frame takes effect on a subsequent trigger. When `repeat_last=True`, the timer continuously transmits the most recently successfully published complete frame; when `repeat_last=False`, that frame waits for the next `update()` after being completely written once.
 
-When `repeat_last=True` and `send_now=True` are used simultaneously, the new frame is sent immediately, and the timer will still repeat the most recent frame on each periodic trigger. To send each update only once and have the timer retry if the immediate send fails, use `repeat_last=False`.
+When `repeat_last=True` is used together with `send_now=True`, the new frame is transmitted immediately, and the timer continues to repeat the most recent frame on every periodic trigger. If you want each update to be transmitted only once and want the timer to retry when immediate transmission fails, use `repeat_last=False`.
 
-### `start` Method
+#### start
+
+**Description**
+
+Claims the hardware timer and UART and begins periodic transmission. At least one successful call to `update()` should occur before calling this method; otherwise, timer triggers will be recorded as skipped transmissions.
+
+The same `timer_id` cannot be used by `machine.Timer` or another `UARTPeriodicTx` simultaneously. Resource conflicts raise `OSError(EBUSY)`.
+
+**Syntax**
 
 ```python
 tx.start()
 ```
 
-Requests the hardware timer and UART, and begins periodic sending. At least one successful `update()` call should be made before calling this, otherwise timer triggers will be counted as skipped sends.
+#### stop
 
-The same `timer_id` cannot be used simultaneously by `machine.Timer` or another `UARTPeriodicTx`. Resource conflicts will raise `OSError(EBUSY)`.
+**Description**
 
-### `stop` Method
+Stops periodic transmission and releases the runtime resources of the hardware timer and UART, but retains the object and allocated transmission buffers. `start()` may subsequently be called again.
+
+**Syntax**
 
 ```python
 tx.stop()
 ```
 
-Stops periodic sending and releases the runtime resources of the hardware timer and UART, but retains the object and the allocated send buffers. `start()` can be called again afterward.
+#### deinit
 
-### `deinit` Method
+**Description**
+
+Stops transmission and releases all native resources and buffers. The object cannot be used again after this call. It is recommended to call this method in a `try` / `finally` block to ensure that the hardware timer is released even on exceptional paths.
+
+**Syntax**
 
 ```python
 tx.deinit()
 ```
 
-Stops sending and releases all native resources and buffers. The object cannot be used again after this call. It is recommended to call this in a `try` / `finally` block to ensure hardware timers are released even on exception paths.
+#### active
 
-### `active` Method
+**Description**
+
+Returns a Boolean value indicating whether the hardware timer is running.
+
+**Syntax**
 
 ```python
 tx.active()
 ```
 
-Returns a boolean value indicating whether the hardware timer is running.
+#### is_sent
 
-### `is_sent` Method
+**Description**
+
+Returns whether the most recently published non-empty frame has been successfully and completely written to the UART at least once:
+
+- Returns `False` after the object is created and before the first successful transmission.
+- Returns `False` while a newly published frame has not yet been transmitted.
+- Returns `True` after an immediate or timer-based transmission has been completely written.
+- Returns `False` after empty data is published.
+
+This state corresponds to the UART driver's `write()` having accepted the complete frame. It does not indicate that the final bit has left the TX pin, nor that the receiver has received or acknowledged the frame. Calling this method after `deinit()` raises `ValueError`.
+
+**Syntax**
 
 ```python
 tx.is_sent()
 ```
 
-Returns whether the most recently published non-empty frame has been successfully and completely written to UART at least once:
+#### last_error
 
-- Returns `False` after object creation and before the first successful send.
-- Returns `False` after each new frame is published but not yet sent.
-- Returns `True` after an immediate send or a timer send completes a full write.
-- Returns `False` after publishing empty data.
-
-This status corresponds to the UART driver's `write()` having accepted the complete frame; it does not indicate that the last bit has left the transmit pin, nor that the receiver has received or acknowledged it. Calling this method again after `deinit()` raises `ValueError`.
-
-### `last_error` Method
+**Syntax**
 
 ```python
 tx.last_error()
 ```
 
-**Return Value: `int`**
+**Return Value**
 
-Returns the `errno` saved when the most recent UART `write()` returned a negative value. Returns `0` if no write error has occurred yet; subsequent successful writes do not clear the already recorded error code. Short writes are not negative errors and will not update this error code; check the `short_write` count returned by `stats()`.
+`int`
 
-Printing logs or raising Python exceptions in a hardware timer callback is not safe, so the module records the error code atomically and allows normal Python code to query it via this method.
+Returns the `errno` saved when the most recent UART `write()` returned a negative value. Returns `0` if no write error has occurred; a subsequent successful write does not clear an already recorded error code. A short write is not a negative-value error and does not update this error code; check the `short_write` count returned by `stats()` instead.
 
-### `stats` Method
+Printing logs or raising Python exceptions is not safe in a hardware timer callback, so the module atomically records the error code for ordinary Python code to query by calling this method.
+
+#### stats
+
+**Description**
+
+Returns a tuple of cumulative statistics:
+
+| Return Value | Description |
+| --- | --- |
+| `sent` | Number of times a UART write returned the complete frame length, including timer-based transmissions, immediate transmissions, and repeated transmissions when `repeat_last=True`. |
+| `short_write` | Number of times the UART wrote only part of a frame. |
+| `errors` | Number of times a UART write returned a negative value. Call `last_error()` to query the `errno` of the most recent error. |
+| `skipped` | Number of transmission attempts for which no UART write was performed, such as when the UART is busy, no transmittable frame has yet been published, or there is no new data when `repeat_last=False`. This value counts both skipped timer triggers and immediate transmission attempts that were not performed because the UART was busy. |
+
+The statistics accumulate over the lifetime of the object and are not cleared by `stop()` or a subsequent `start()`.
+
+**Syntax**
 
 ```python
 sent, short_write, errors, skipped = tx.stats()
 ```
 
-Returns a cumulative statistics tuple:
-
-| Return Value | Description |
-| --- | --- |
-| `sent` | Number of times the UART write returned the complete frame length, including timed sends, immediate sends, and repeated sends when `repeat_last=True`. |
-| `short_write` | Number of times the UART wrote a partial frame. |
-| `errors` | Number of times the UART write returned a negative value. Call `last_error()` to query the `errno` of the most recent error. |
-| `skipped` | Number of send attempts that did not perform a UART write, e.g., UART was busy, no sendable frame has been published yet, or when `repeat_last=False` there is no new data. This value also counts skipped timer triggers and immediate send attempts that were not executed due to UART busy. |
-
-Statistics are cumulative over the object's lifetime; `stop()` and subsequent `start()` do not reset them.
-
 ## Resources and Timing Constraints
 
-- `UARTPeriodicTx` holds the native UART driver used for transmission. During operation, do not send data through the same UART using `machine.UART.write()`, nor reconfigure or release the same UART.
-- Multiple `UARTPeriodicTx` instances may share the same UART, but the UART configuration must be exactly identical. When two transmission moments overlap, one of the triggers will be skipped and counted into `skipped`. When predictable timing is required, only one periodic transmitter should be created for a given UART.
-- Timer triggers are driven by a hardware timer, avoiding the send-trigger latency caused by the Python VM, GC, and Python callbacks; the actual time to complete a frame on the wire is still affected by baud rate, frame length, and UART driver state.
-- The serial transmission time of a frame should be significantly shorter than `period`. If the frame is too long, the baud rate is too low, or the UART is busy, `short_write`, `errors`, or `skipped` may occur.
-- When `repeat_last=True`, the logic analyzer will see the most recently and successfully `update()`-ed frame being transmitted continuously. When `repeat_last=False`, each successful `update()` produces at most one complete frame transmission; triggers without new data are counted into `skipped`.
-- `send_now=True` only initiates a single immediate write attempt and does not pause or re-align the hardware timer. When the immediate send time is close to a timer trigger, two frames may appear consecutively on the wire.
+- `UARTPeriodicTx` holds the native UART driver used for transmission. During operation, do not send data through the same UART via `machine.UART.write()`, and do not reconfigure or release the same UART.
+- Multiple `UARTPeriodicTx` instances may use the same UART, but the UART configurations must be exactly identical. If two transmission times overlap, one trigger will be skipped and counted in `skipped`. When predictable timing is required, create only one periodic transmitter for each UART.
+- Timer triggers are driven by a hardware timer, avoiding transmission trigger delays caused by the Python VM, GC, and Python callbacks. Actual completion of a frame on the wire is still affected by the baud rate, frame length, and UART driver state.
+- The serial transmission time of a frame should be significantly less than `period`. If the frame is too long, the baud rate is too low, or the UART is busy, `short_write`, `errors`, or `skipped` may occur.
+- When `repeat_last=True`, a logic analyzer will see the most recently successfully updated frame being transmitted continuously. When `repeat_last=False`, each successful `update()` generates at most one complete frame transmission; a trigger with no new data is counted in `skipped`.
+- `send_now=True` only initiates one immediate write attempt and does not pause or realign the hardware timer. When the immediate transmission time is close to a timer trigger, two frames may appear consecutively on the wire.
 
-A complete loopback verification example is available at [UARTPeriodicTx Hardware Periodic Transmission](../../example/peripheral/uart_periodic_tx.md).
+See [UARTPeriodicTx Hardware Timer Transmission](../../example/peripheral/uart_periodic_tx.md) for a complete loopback validation example.

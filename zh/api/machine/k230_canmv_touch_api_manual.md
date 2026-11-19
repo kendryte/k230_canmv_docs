@@ -1,10 +1,10 @@
-# `TOUCH` 模块 API 手册
+# 触摸输入（machine.TOUCH）API 参考
 
 ## 概述
 
 触摸模块基于 RTT 的触摸框架，支持单点和多点电容触摸屏及电阻触摸屏。
 
-## API 介绍
+## API 参考
 
 TOUCH 类位于 `machine` 模块下。
 
@@ -26,6 +26,8 @@ print(p)
 
 ### 构造函数
 
+**语法**
+
 ```python
 # 系统默认触摸
 touch = TOUCH(dev)
@@ -43,37 +45,47 @@ touch = TOUCH(dev, i2c=my_i2c, range_x=800, range_y=480, rotate=TOUCH.ROTATE_0)
 - `rst`, `int`: 仅自定义设备有效，复位/中断引脚对象，选填。
 - 其余参数（如 type, slave_addr）已废弃。
 
-### `read` 方法
+### read
+
+**描述**
+
+获取触摸数据。
+
+**语法**
 
 ```python
 TOUCH.read([count])
 ```
 
-获取触摸数据。
-
 **参数**
 
-- `count`: 最多读取的触摸点数量，范围[1, 最大支持数]，默认1。
+| 参数名称 | 描述 |
+| --- | --- |
+| `count` | 最多读取的触摸点数量，范围[1, 最大支持数]，默认1 |
 
 **返回值**
 
 返回触摸点数据，类型为元组 `(<TOUCH_INFO 对象>, ...)`，每个元素为 `TOUCH_INFO` 实例。
 
-### `deinit` 方法
+### deinit
+
+**描述**
+
+释放 TOUCH 资源。
+
+**语法**
 
 ```python
 TOUCH.deinit()
 ```
 
-释放 TOUCH 资源。
-
 **参数**
 
-无
+无。
 
 **返回值**
 
-无
+无。
 
 ## TOUCH_INFO 类
 

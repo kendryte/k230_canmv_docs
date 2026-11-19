@@ -1,4 +1,4 @@
-# K230 Touch Screen (TOUCH) Usage Tutorial
+# Touch Input (TOUCH) Example
 
 ## Overview
 
@@ -52,7 +52,7 @@ print(p)
 
 ## Detailed Examples
 
-### 1. Instantiating the Device
+### Instantiating the Device
 
 ```python
 # System default touch
@@ -62,7 +62,7 @@ tp = TOUCH(0)
 # tp = TOUCH(1, i2c=my_i2c, range_x=800, range_y=480)
 ```
 
-### 2. Reading Touch Data
+### Reading Touch Data
 
 ```python
 p = tp.read()
@@ -76,7 +76,7 @@ The returned `p` is a tuple, where each element is a TOUCH_INFO object. Each obj
 - `event`: Touch event (e.g., EVENT_DOWN, EVENT_MOVE, EVENT_UP)
 - `track_id`, `width`, `timestamp`, etc.
 
-### 3. Example Output Reference
+### Example Output Reference
 
 ```text
 (<TOUCH_INFO x=120 y=65 event=0 ...>,)

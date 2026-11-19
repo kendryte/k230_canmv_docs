@@ -1,4 +1,4 @@
-# USB 4G LTE Example Explanation
+# USB 4G LTE Network Example
 
 ## Example Location
 
@@ -18,7 +18,7 @@ For specific driver options, SIM card checks, and AT debugging methods, see [EC2
 
 ## Code Flow
 
-### 1. Open AT Serial Port
+### Open AT Serial Port
 
 ```python
 from usb import Serial
@@ -33,7 +33,7 @@ while True:
 
 The example uses `/dev/ttyUSB1` by default and retries every second when opening fails. Different modules, firmware, or USB enumeration order may produce different nodes; if there is no response, you should first confirm the actual AT command port and modify this path.
 
-### 2. Query Module Firmware Version
+### Query Module Firmware Version
 
 ```python
 ser.write("AT+GMR\r\n")
@@ -44,7 +44,7 @@ print(data)
 
 `AT+GMR` is used to confirm that serial communication is normal and to read the module version. Under normal circumstances, the output should include version information and `OK`; garbled characters usually indicate incorrect serial port parameters or port, and no response indicates that power, USB enumeration, and port should be checked.
 
-### 3. Initiate ECM Dial-up
+### Initiate ECM Dial-up
 
 ```python
 ser.write("AT+QNETDEVCTL=1,1,1\r\n")
@@ -55,7 +55,7 @@ print(data)
 
 This command asks the module to establish a data connection. The AT command returning `OK` only indicates that the command has been accepted; the module may still need some time to complete network registration, dialing, USB network interface registration, and address configuration.
 
-### 4. Close AT Serial Port
+### Close AT Serial Port
 
 ```python
 ser.close()

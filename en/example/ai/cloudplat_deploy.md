@@ -1,4 +1,4 @@
-# Cloud Training Platform Model Deployment
+# Cloud Training Platform Model Deployment Guide
 
 ## Cloud Training Platform Introduction
 
@@ -17,7 +17,7 @@ The cloud training platform supports 7 visual tasks for the K230 series chips. T
 💡 **Task Introduction**:
 
 | Task Name | Task Description |
-| ----- | --------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | Image Classification | Classify images and obtain the category result and score of the image. |
 | Image Detection | Detect target objects in the image and provide position information, category information, and score of the object. |
 | Semantic Segmentation | Segment the target area in the image and cut out different labeled areas in the image, which is a pixel-level task. |
@@ -51,7 +51,7 @@ Among them, `mp_deployment_source.zip` is the code package deployed on the K230 
 
 ## File Copy
 
-✅ **Firmware Selection**: Please download the latest [PreRelease firmware](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) on `github` according to your development board type to ensure that the **latest features** are supported! Or compile the firmware yourself using the latest code. For the tutorial, see: [Firmware Compilation](../../userguide/how_to_build.md).
+✅ **Firmware Selection**: Please download the latest in `github` according to your development board type [PreRelease first](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) Make sure.**Latest Feature** Supported! Or self-compiled with the latest code, see:[Firmware Compilation](../../userguide/how_to_build.md)。
 
 ✅ **Firmware Burning**: Burn the firmware according to the development board type. For firmware burning reference: [Firmware Burning](../../userguide/how_to_burn_firmware.md).
 
@@ -59,27 +59,27 @@ Among them, `mp_deployment_source.zip` is the code package deployed on the K230 
 
 ## Script Running
 
-Open CanMV IDE K230, select `File (F)`->`Open File`->Select different task scripts in `CanMV/sdcard/examples/19-CloudPlatScripts` to run.
+Open CanMV IDE K230, select the upper left corner `& File`->`Open file`->`Select CanMV/sdcard/examples/19-CloudPlatScripts`. The scripts of the different tasks run.
 
 💡 **Script Introduction**:
 
-|Script Name|Script Description|
-|--|--|
-|deploy_cls_image.py|Image classification single image inference script. You need to add test images by yourself and modify the path of the image read in the script.|
-|deploy_cls_video.py|Image classification video stream inference script. For script details, see the comments in the script.|
-|deploy_det_image.py|Target detection single image inference script. You need to add test images by yourself and modify the path of the image read in the script.|
-|deploy_det_video.py|Target detection video stream inference script. For script details, see the comments in the script.|
-|deploy_seg_image.py|Semantic segmentation single image inference script. You need to add test images by yourself and modify the path of the image read in the script.|
-|deploy_seg_video.py|Semantic segmentation video stream inference script. For script details, see the comments in the script.|
-|deploy_ocrdet_image.py|OCR detection single image inference script. You need to add test images by yourself and modify the path of the image read in the script.|
-|deploy_ocrdet_video.py|OCR detection video stream inference script. For script details, see the comments in the script.|
-|deploy_ocrrec_image.py|OCR recognition single image inference script. You need to add test images by yourself and modify the path of the image read in the script. Considering that the data input for a single inference of the platform OCR recognition model is long strip text, **video stream inference is not supported**.|
-|deploy_ocr_image.py|OCR single image inference script. You need to add test images by yourself and modify the path of the image read in the script. Dual model task requires adding deployment packages for OCR detection and OCR recognition at the same time, pay attention to modifying the directory path in the script.|
-|deploy_ocr_video.py|OCR video stream inference script. For script details, see the comments in the script. Dual model task requires adding deployment packages for OCR detection and OCR recognition at the same time, pay attention to modifying the directory path in the script.|
-|deploy_ml_image.py|Metric learning single image inference script. You need to add test images by yourself and modify the path of the image read in the script. The output is the feature of the corresponding dimension, and subsequent operations are modified according to the application scenario.|
-|deploy_ml_video.py|Metric learning video stream inference script. For script details, see the comments in the script. The output is the feature of the corresponding dimension, and subsequent operations are modified according to the application scenario.|
-|deploy_multl_image.py|Multi-label classification single image inference script. You need to add test images by yourself and modify the path of the image read in the script.|
-|deploy_multl_video.py|Multi-label classification video stream inference script. For script details, see the comments in the script.|
+| Script Name | Script Description |
+| --- | --- |
+| deploy_cls_image.py | Image classification single image inference script. You need to add test images by yourself and modify the path of the image read in the script. |
+| deploy_cls_video.py | Image classification video stream inference script. For script details, see the comments in the script. |
+| deploy_det_image.py | Target detection single image inference script. You need to add test images by yourself and modify the path of the image read in the script. |
+| deploy_det_video.py | Target detection video stream inference script. For script details, see the comments in the script. |
+| deploy_seg_image.py | Semantic segmentation single image inference script. You need to add test images by yourself and modify the path of the image read in the script. |
+| deploy_seg_video.py | Semantic segmentation video stream inference script. For script details, see the comments in the script. |
+| deploy_ocrdet_image.py | OCR detection single image inference script. You need to add test images by yourself and modify the path of the image read in the script. |
+| deploy_ocrdet_video.py | OCR detection video stream inference script. For script details, see the comments in the script. |
+| deploy_ocrrec_image.py | OCR recognition single image inference script. You need to add test images by yourself and modify the path of the image read in the script. Considering that the data input for a single inference of the platform OCR recognition model is long strip text, **video stream inference is not supported**. |
+| deploy_ocr_image.py | OCR single image inference script. You need to add test images by yourself and modify the path of the image read in the script. Dual model task requires adding deployment packages for OCR detection and OCR recognition at the same time, pay attention to modifying the directory path in the script. |
+| deploy_ocr_video.py | OCR video stream inference script. For script details, see the comments in the script. Dual model task requires adding deployment packages for OCR detection and OCR recognition at the same time, pay attention to modifying the directory path in the script. |
+| deploy_ml_image.py | Metric learning single image inference script. You need to add test images by yourself and modify the path of the image read in the script. The output is the feature of the corresponding dimension, and subsequent operations are modified according to the application scenario. |
+| deploy_ml_video.py | Metric learning video stream inference script. For script details, see the comments in the script. The output is the feature of the corresponding dimension, and subsequent operations are modified according to the application scenario. |
+| deploy_multl_image.py | Multi-label classification single image inference script. You need to add test images by yourself and modify the path of the image read in the script. |
+| deploy_multl_video.py | Multi-label classification video stream inference script. For script details, see the comments in the script. |
 
 ## Deployment Notes
 

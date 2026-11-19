@@ -1,45 +1,43 @@
-# `neopixel` Module API Manual
+# RGB LED Strip (neopixel.NeoPixel) API Reference
 
 ## Overview
 
 This module is an upgraded version of the original machine.LED.
 
-The `neopixel` module is used to drive RGB LED strips based on the **WS2812 / WS2812B** (also known as NeoPixel) chip. These strips communicate serially through a single data line, offering color control and cascading functionality, and are widely used in decorative lighting, status indication, and other scenarios.
+The `neopixel` module is used to drive RGB LED strips based on **WS2812 / WS2812B** (also known as NeoPixel) chips. These strips communicate serially through a single data line and feature color control and daisy-chaining, making them widely used for decorative lighting, status indication, and other applications.
 
-This module supports RGB or RGBW types, with each pixel occupying 3 or 4 bytes, and provides a buffer-style operation interface for convenient batch updates.
+This module supports RGB or RGBW types, with each pixel occupying 3 or 4 bytes, and provides a buffer-based operation interface for convenient batch updates.
 
----
-
-CanMV K230 currently supports using GPIO to drive WS2812 LEDs.
+CanMV K230 currently supports driving WS2812 LEDs using GPIO.
 
 ```{attention}
-Since GPIO is currently used to generate the timing for driving WS2812, interrupts need to be disabled when sending data. Therefore, controlling a large number of LEDs may affect the operation of other modules. Please choose the number of LEDs accordingly.
+Because GPIO is currently used to generate the timing for driving WS2812, interrupts must be disabled while data is being sent. Therefore, when controlling a large number of LEDs, the operation of other modules may be affected. Please choose the number of LEDs appropriately.
 ```
 
----
+## API Reference
 
-## `NeoPixel` Class
+### NeoPixel Class
 
-### Example Code
+#### Example Code
 
 ```python
 from machine import Pin
 import neopixel
 import time
 
-# Define the LED strip data pin and the number of LEDs
+# Define the strip data pin and number of LEDs
 NEO_PIN = 42
 NUM_PIXELS = 8
 
-# Initialize the LED strip object
+# Initialize the strip object
 np = neopixel.NeoPixel(Pin(NEO_PIN), NUM_PIXELS)
 
-# Set the first LED to red, the second to green, the third to blue
+# Set the first LED to red, the second to green, and the third to blue
 np[0] = (255, 0, 0)
 np[1] = (0, 255, 0)
 np[2] = (0, 0, 255)
 
-# Write data (must call write() to take effect)
+# Write data (write() must be called for it to take effect)
 np.write()
 
 # Turn off all LEDs
@@ -47,9 +45,9 @@ np.fill((0, 0, 0))
 np.write()
 ```
 
----
+#### Constructor
 
-### Constructor
+**Syntax**
 
 ```python
 neopixel.NeoPixel(pin, n, bpp=3, timing=1)
@@ -57,14 +55,14 @@ neopixel.NeoPixel(pin, n, bpp=3, timing=1)
 
 **Parameters**
 
-* `pin`: The data pin controlling the WS2812 LED strip, of type `machine.Pin` object.
-* `n`: The number of LEDs.
-* `bpp`: Bytes per pixel, 3 for RGB, 4 for RGBW, default is 3.
-* `timing`: Send timing configuration, usually 1 (WS2812). If 0, it is used for WS2811/800kHz mode.
+| Parameter Name | Description |
+| --- | --- |
+| `pin` | The data pin used to control the WS2812 LED strip. The type is a `machine.Pin` object. |
+| `n` | The number of LEDs. |
+| `bpp` | The number of bytes per pixel. 3 indicates RGB, 4 indicates RGBW, and the default is 3. |
+| `timing` | The transmission timing configuration. It is usually 1 (WS2812). If it is 0, it is used for WS2811/800kHz mode. |
 
----
-
-### `__getitem__` / `__setitem__` Index Operations
+#### getitem / setitem Subscript Operations
 
 ```python
 np[i] = (r, g, b)
@@ -73,11 +71,9 @@ color = np[i]
 
 **Description**
 
-Access or set the color of the `i`th LED through indexing. The color is a tuple `(r, g, b)` (or `(r, g, b, w)`, depending on `bpp`).
+Access or set the color of the `i`th LED by index. The color is a tuple `(r, g, b)` (or `(r, g, b, w)`, depending on `bpp`).
 
----
-
-### `write()` Method
+#### write() Method
 
 ```python
 np.write()
@@ -85,11 +81,9 @@ np.write()
 
 **Description**
 
-Writes the current color buffer to the LED strip. **This method must be called for the LED colors to update**.
+Writes the current color buffer to the LED strip. **This method must be called for the LED colors to be updated**.
 
----
-
-### `fill()` Method
+#### fill() Method
 
 ```python
 np.fill((r, g, b))
@@ -99,9 +93,7 @@ np.fill((r, g, b))
 
 Sets all LEDs to the same color. The color format is the same as `__setitem__`.
 
----
-
-### `__len__()` Method
+#### len() Method
 
 ```python
 length = len(np)
@@ -111,15 +103,11 @@ length = len(np)
 
 Gets the number of LEDs in the current LED strip object.
 
----
-
 ## Notes
 
-* Before use, please ensure the data pin is correctly connected and configured as output mode.
-* For long LED strips (e.g., >30 LEDs), it is recommended to use an external power supply and add a 330Ω resistor to the data line for protection.
-* Interrupts will be disabled during data transmission to avoid timing errors.
-
----
+- Before use, make sure the data pin is properly connected and configured as an output.
+- For long LED strips (e.g., >30 LEDs), it is recommended to use an external power supply and add a 330Ω resistor to the data line for protection.
+- Interrupts are disabled during data transmission to prevent timing errors.
 
 ## Advanced Example: Rainbow Animation
 
@@ -147,5 +135,3 @@ while True:
         np.write()
         time.sleep_ms(20)
 ```
-
----

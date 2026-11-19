@@ -1,4 +1,4 @@
-# `Sensor` Module API Manual
+# Video Capture (media.sensor) API Reference
 
 ```{attention}
 This module has undergone significant changes since firmware version V0.7. If you are using firmware prior to V0.7, please refer to the older version documentation.
@@ -14,13 +14,13 @@ In the figure, sensor 0, sensor 1, and sensor 2 represent three image input sens
 
 The `sensor` module of CanMV K230 supports up to three image sensors connected simultaneously, each of which can independently perform image data acquisition, capture, and processing. In addition, each video channel can output three streams of image data in parallel for further processing by backend modules. In practical applications, the specific number of supported sensors, input resolution, and number of output channels will be limited by the hardware configuration and memory size of the development board, so a comprehensive evaluation based on project requirements is necessary.
 
-## API Introduction
+## API Reference
 
 ### Constructor
 
 **Description**
 
-Construct a `Sensor` object via `csi id` and image sensor type.
+Through `csi id` and image sensor type construction `Sensor` object.
 
 In image processing applications, users typically need to first create a `Sensor` object. The CanMV K230 software can automatically detect built-in image sensors without requiring users to manually specify a specific model; users only need to set the sensor's maximum output resolution and frame rate. For information on supported image sensors, please refer to the [Image Sensor Support List](#supported-sensor-list). If the set resolution or frame rate does not match the current sensor's default configuration, the system will automatically adjust to the optimal configuration. The final configuration can be viewed in the log, for example, `use sensor 23, output 640x480@90`.
 
@@ -34,14 +34,14 @@ sensor = Sensor(id=None, width=1920, height=1080, fps=60, lane_pref=VICAP_MIPI_2
 
 **Parameters**
 
-| Parameter Name | Description | Input/Output | Notes |
-|----------|------|-----------|------|
-| id | `csi` port, supports `0-2`, refer to the hardware schematic for specific ports | Input | Optional, default value varies by development board model |
-| width | Maximum output image width of the `sensor` (detection hint) | Input | Optional, default `1920` |
-| height | Maximum output image height of the `sensor` (detection hint) | Input | Optional, default `1080` |
-| fps | Maximum output image frame rate of the `sensor` (detection hint) | Input | Optional, default `60` |
-| lane_pref | MIPI lane preference during auto-detection | Input | Optional, default `VICAP_MIPI_2LANE`. See [lane_pref](#lane-pref) for values |
-| type | Fixed sensor type enumeration; skip auto-detection when specified | Input | Optional |
+| Parameter | Description |
+| --- | --- |
+| id | `csi` port, supporting `0-2`, refer to hardware schematics for specific ports; optional, different default values for different development board models |
+| width | `sensor` Maximum output image width (detection hint); optional, default `1920` |
+| height | `sensor` Maximum output image height (detection tip); optional, default `1080` |
+| fps | `sensor` Maximum output image frame ratio (detection tip); optional, default `60` |
+| lane_pref | MIPI plane preferences for autodetection; optional, default `VICAP_MIPI_2LANE`. Take the values from [lane_pref](#lane_pref) |
+| type | Fixed sensor type enumeration; skip automatic detection after designation; optional |
 
 ```{note}
 `lane_pref` only accepts `VICAP_MIPI_ANY` / `VICAP_MIPI_2LANE` / `VICAP_MIPI_4LANE` (0/1/2); invalid values will raise `ValueError`.
@@ -50,8 +50,8 @@ sensor = Sensor(id=None, width=1920, height=1080, fps=60, lane_pref=VICAP_MIPI_2
 **Return Value**
 
 | Return Value | Description |
-|------------|-----------------------|
-| Sensor Object | Sensor object            |
+| --- | --- |
+| Sensor Object | Sensor object |
 
 **Example**
 
@@ -82,20 +82,16 @@ sensor.reset()
 
 **Parameters**
 
-| Parameter Name | Description | Input/Output |
-|----------|------|-----------|
-| None       |      |           |
+None.
 
 **Return Value**
 
-| Return Value | Description |
-|--------|------|
-| None     |      |
+None.
 
 **Example**
 
 ```python
-# Initialize sensor device 0 and sensor OV5647
+# Initialize sensor device 0 and the OV5647 sensor
 sensor.reset()
 ```
 
@@ -113,19 +109,17 @@ sensor.set_framesize(framesize=FRAME_SIZE_INVALID, chn=CAM_CHN_ID_0, alignment=0
 
 **Parameters**
 
-| Parameter Name | Description              | Input/Output |
-|----------|-------------------|-----------|
-| framesize| sensor output image size | Input      |
-| chn      | sensor output channel number   | Input      |
-| width    | output image width, *kw_arg*  | Input      |
-| height   | output image height, *kw_arg*  | Input      |
-| crop     | output image crop region;<br> When input is `crop`=`True`, an appropriate region is automatically cropped from the center of the image;<br>When `crop` is `(crop_x, crop_y, crop_w, crop_h)`, `crop_x` and `crop_y` are the top-left coordinates of the crop region, and `crop_w` and `crop_h` are the width and height of the crop region; | Input      |
+| Parameter | Description |
+| --- | --- |
+| framesize | sensor output image size |
+| chn | sensor output channel number |
+| width | output image width, *kw_arg* |
+| height | output image height, *kw_arg* |
+| crop | output image crop region;<br> When input is `crop`=`True`, an appropriate region is automatically cropped from the center of the image;<br>When `crop` is `(crop_x, crop_y, crop_w, crop_h)`, `crop_x` and `crop_y` are the top-left coordinates of the crop region, and `crop_w` and `crop_h` are the width and height of the crop region; |
 
 **Return Value**
 
-| Return Value | Description |
-|--------|------|
-| None     |      |
+None.
 
 **Notes**
 
@@ -156,24 +150,22 @@ sensor.set_pixformat(pix_format, chn=CAM_CHN_ID_0)
 
 **Parameters**
 
-| Parameter Name   | Description              | Input/Output |
-|------------|-------------------|-----------|
-| pix_format | Output image format       | Input      |
-| chn        | sensor output channel number  | Input      |
+| Parameter | Description |
+| --- | --- |
+| pix_format | Output image format |
+| chn | sensor output channel number |
 
 **Return Value**
 
-| Return Value | Description |
-|--------|------|
-| None     |      |
+None.
 
 **Example**
 
 ```python
-# Configure sensor device 0, output channel 0, output NV12 format
+# Configure sensor device 0, output channel 0, and output in NV12 format
 sensor.set_pixformat(sensor.YUV420SP, chn=CAM_CHN_ID_0)
 
-# Configure sensor device 0, output channel 1, output RGB888 format
+# Configure sensor device 0, output channel 1, and output in RGB888 format
 sensor.set_pixformat(sensor.RGB888, chn=CAM_CHN_ID_1)
 ```
 
@@ -191,15 +183,13 @@ sensor.set_hmirror(enable)
 
 **Parameters**
 
-| Parameter Name | Description                                    | Input/Output |
-|----------|-----------------------------------------|-----------|
-| enable   | `True` enables horizontal mirroring<br>`False` disables horizontal mirroring | Input      |
+| Parameter | Description |
+| --- | --- |
+| enable | `True` enables horizontal mirroring<br>`False` disables horizontal mirroring |
 
 **Return Value**
 
-| Return Value | Description |
-|--------|------|
-| None     |      |
+None
 
 **Example**
 
@@ -221,15 +211,13 @@ sensor.set_vflip(enable)
 
 **Parameters**
 
-| Parameter Name | Description                                    | Input/Output |
-|----------|-----------------------------------------|-----------|
-| enable   | `True` enables vertical flipping<br>`False` disables vertical flipping | Input      |
+| Parameter | Description |
+| --- | --- |
+| enable | `True` enables vertical flipping<br>`False` disables vertical flipping |
 
 **Return Value**
 
-| Return Value | Description |
-|--------|------|
-| None     |      |
+None.
 
 **Example**
 
@@ -251,9 +239,7 @@ sensor.run()
 
 **Return Value**
 
-| Return Value | Description |
-|--------|------|
-| None     |      |
+None.
 
 **Notes**
 
@@ -262,7 +248,7 @@ sensor.run()
 **Example**
 
 ```python
-# Start the data stream output of the sensor device
+# Start output data stream from the sensor device
 sensor.run()
 ```
 
@@ -280,9 +266,7 @@ sensor.stop()
 
 **Return Value**
 
-| Return Value | Description |
-|--------|------|
-| None     |      |
+None.
 
 **Notes**
 
@@ -309,18 +293,18 @@ sensor.snapshot(chn=CAM_CHN_ID_0, timeout = 1000, dump_frame = False)
 
 **Parameters**
 
-| Parameter Name | Description              | Input/Output |
-|----------|-------------------|-----------|
-| chn      | sensor output channel number  | Input      |
-| timeout  | sensor timeout for capturing one frame, default 1000 ms | Input |
-| dump_frame | If True returns py_video_frame_info, otherwise returns Image | Input |
+| Parameter | Description |
+| --- | --- |
+| chn | sensor output channel number |
+| timeout | sensor timeout for capturing one frame, default 1000 ms |
+| dump_frame | If True returns py_video_frame_info, otherwise returns Image |
 
 **Return Value**
 
-| Return Value    | Description            |
-|-----------|-----------------|
-| image object or py_video_frame_info | Captured image data  |
-| Other      | Capture failed        |
+| Return Value | Description |
+| --- | --- |
+| image object or py_video_frame_info | Captured image data |
+| Other | Capture failed |
 
 **Example**
 
@@ -343,58 +327,58 @@ sensor.bind_info(x=0, y=0, chn=CAM_CHN_ID_0)
 
 **Parameters**
 
-| Parameter Name | Description                   | Input/Output |
-|----------|------------------------|-----------|
-| x        | Horizontal start coordinate of the binding area | Input      |
-| y        | Vertical start coordinate of the binding area | Input      |
-| chn      | Sensor output channel number       | Input      |
+| Parameter | Description |
+| --- | --- |
+| x | Horizontal starting coordinates of the bound area |
+| y | Vertical starting coordinates of the bound area |
+| chn | Sensor output channel number |
 
 **Return Value**
 
-| Return Value       | Description                                 |
-|--------------|--------------------------------------|
-| dict object    | Contains the channel's source information, area size, and pixel format |
+| Return Value | Description |
+| --- | --- |
+| dict object | Contains the channel's source information, area size, and pixel format |
 
 **Example**
 
 ```python
 # Get the binding information of sensor channel 0
 info = sensor.bind_info(chn=CAM_CHN_ID_0)
-print(info)  # Output e.g., {'src': (0, 0, 0), 'rect': (0, 0, 640, 480), 'pix_format': 2}
+print(info)  # Output example: {'src': (0, 0, 0), 'rect': (0, 0, 640, 480), 'pix_format': 2}
 ```
 
 ### sensor.get_hmirror
 
-**Description**  
+**Description**
 
 Get the current enable status of the horizontal mirroring function.
 
-**Syntax**  
+**Syntax**
 
 ```python
 sensor.get_hmirror()
 ```
 
-**Return Value**  
+**Return Value**
 
-| Return Value  | Description               |
-|---------|--------------------|
-| bool    | `True` means enabled, `False` means disabled |
+| Return Value | Description |
+| --- | --- |
+| bool | `True` means enabled, `False` means disabled |
 
-**Example**  
+**Example**
 
 ```python
 hmirror_enabled = sensor.get_hmirror()
-print("Horizontal mirroring enabled:", hmirror_enabled)
+print("Horizontal mirroring is enabled:", hmirror_enabled)
 ```
 
 ### sensor.get_vflip
 
-**Description**  
+**Description**
 
 Get the current enable status of the vertical flip function.
 
-**Syntax**  
+**Syntax**
 
 ```python
 sensor.get_vflip()
@@ -402,42 +386,42 @@ sensor.get_vflip()
 
 **Return Value**
 
-| Return Value  | Description               |
-|---------|--------------------|
-| bool    | `True` means enabled, `False` means disabled |
+| Return Value | Description |
+| --- | --- |
+| bool | `True` means enabled, `False` means disabled |
 
 **Example**
 
 ```python
 vflip_enabled = sensor.get_vflip()
-print("Vertical flip enabled:", vflip_enabled)
+print("垂直翻转已启用:", vflip_enabled)
 ```
 
 ### sensor.width
 
-**Description**  
+**Description**
 
 Get the current output image width of the specified channel.
 
-**Syntax**  
+**Syntax**
 
 ```python
 sensor.width(chn=CAM_CHN_ID_0)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description              | Input/Output |
-|----------|-------------------|-----------|
-| chn      | Sensor output channel number  | Input      |
+| Parameter | Description |
+| --- | --- |
+| chn | Sensor output channel number |
 
-**Return Value**  
+**Return Value**
 
-| Return Value  | Description        |
-|---------|-------------|
-| int     | Image width (pixels) |
+| Return Value | Description |
+| --- | --- |
+| int | Image width (pixels) |
 
-**Example**  
+**Example**
 
 ```python
 current_width = sensor.width(chn=CAM_CHN_ID_0)
@@ -446,29 +430,29 @@ print("Current width:", current_width)
 
 ### sensor.height
 
-**Description**  
+**Description**
 
 Get the current output image height of the specified channel.
 
-**Syntax**  
+**Syntax**
 
 ```python
 sensor.height(chn=CAM_CHN_ID_0)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description              | Input/Output |
-|----------|-------------------|-----------|
-| chn      | Sensor output channel number  | Input      |
+| Parameter | Description |
+| --- | --- |
+| chn | Sensor output channel number |
 
-**Return Value**  
+**Return Value**
 
-| Return Value  | Description        |
-|---------|-------------|
-| int     | Image height (pixels) |
+| Return Value | Description |
+| --- | --- |
+| int | Image height (pixels) |
 
-**Example**  
+**Example**
 
 ```python
 current_height = sensor.height(chn=CAM_CHN_ID_0)
@@ -477,29 +461,29 @@ print("Current height:", current_height)
 
 ### sensor.get_pixformat
 
-**Description**  
+**Description**
 
 Get the current pixel format of the specified channel.
 
-**Syntax**  
+**Syntax**
 
 ```python
 sensor.get_pixformat(chn=CAM_CHN_ID_0)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description              | Input/Output |
-|----------|-------------------|-----------|
-| chn      | Sensor output channel number  | Input      |
+| Parameter | Description |
+| --- | --- |
+| chn | Sensor output channel number |
 
-**Return Value**  
+**Return Value**
 
-| Return Value     | Description           |
-|------------|----------------|
-| int        | Pixel format enumeration value (e.g., `sensor.RGB888`) |
+| Return Value | Description |
+| --- | --- |
+| int | Pixel format enumeration value (e.g., `sensor.RGB888`) |
 
-**Example**  
+**Example**
 
 ```python
 current_format = sensor.get_pixformat(chn=CAM_CHN_ID_0)
@@ -508,22 +492,23 @@ print("Current pixel format:", current_format)
 
 ### sensor.get_type
 
-**Description**  
+**Description**
+
 Get the type identifier of the current sensor.
 
-**Syntax**  
+**Syntax**
 
 ```python
 sensor.get_type()
 ```
 
-**Return Value**  
+**Return Value**
 
-| Return Value     | Description           |
-|------------|----------------|
-| int        | Sensor type enumeration value |
+| Return Value | Description |
+| --- | --- |
+| int | Sensor type enumeration value |
 
-**Example**  
+**Example**
 
 ```python
 sensor_type = sensor.get_type()
@@ -532,40 +517,40 @@ print("Sensor type:", sensor_type)
 
 ### sensor.again
 
-**Description**  
+**Description**
 
 Get or set the analog gain value of the sensor.
 
-**Syntax**  
+**Syntax**
 
 ```python
 # Get gain
 gain = sensor.again()
 
-# Set gain (pass a float value directly)
+# Set gain (pass float value directly)
 sensor.again(desired_gain)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name      | Description                 | Input/Output |
-|---------------|----------------------|-----------|
-| desired_gain  | Target gain value (used when setting), passed directly as a float | Input      |
+| Parameter | Description |
+| --- | --- |
+| desired_gain | Target gain value (used when setting), passed directly as a float |
 
-**Return Value**  
+**Return Value**
 
-| Return Value        | Description                     |
-|---------------|--------------------------|
+| Return Value | Description |
+| --- | --- |
 | k_sensor_gain | Current gain object (returned when getting), access gain value via `.gain[0]` |
-| bool          | Returns `True` if setting is successful    |
+| bool | Returns `True` if setting is successful |
 
-**Notes**  
+**Notes**
 
 - Only supported by certain sensors, such as `sc132gs`
 - Ensure the sensor is initialized and running when setting gain
 - It is recommended to call `get_again_range()` first to get the gain range
 
-**Example**  
+**Example**
 
 ```python
 # Get current gain
@@ -578,32 +563,37 @@ sensor.again(4.0)
 
 ### sensor.auto_focus
 
-**Description**  
+**Description**
 
-Get or set the enable status of the auto-focus function.  
+Get or set the enable status of the auto-focus function.
 
-**Syntax**  
+**Syntax**
 
 ```python
 Sensor.auto_focus(enable = None)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description                 | Input/Output |
-|----------|----------|-----------|
-| enable   | Enable status of the auto-focus function (used when setting) | Input     |
+| Parameter | Description |
+| --- | --- |
+| enable | Enable status of the auto-focus function (used when setting) |
 
-**Return Value**  
+**Return Value**
 
-| Return Value  | Description               |
-|---------|----------|
-| bool    | When getting: returns the current status: `True` means enabled, `False` means disabled;<br>When setting: returns the operation result: `True` means success, `False` means failure. |
+| Return Value | Description |
+| --- | --- |
+| bool | When getting: returns the current status: `True` means enabled, `False` means disabled;<br>When setting: returns the operation result: `True` means success, `False` means failure. |
 
-**Example**  
+**Notes**
+
+- Only supported by certain sensors.
+- The auto-focus function must be set before running.
+
+**Example**
 
 ```python
-# Get auto-focus status
+# Get the auto-focus status
 auto_focus_get = sensor.auto_focus()
 print("sensor.auto_focus():", auto_focus_get)
 
@@ -611,73 +601,68 @@ print("sensor.auto_focus():", auto_focus_get)
 sensor.auto_focus(True)
 ```
 
-**Notes**  
-
-- Only supported by certain sensors.
-- The auto-focus function must be set before running.
-
 ### sensor.focus_caps
 
-**Description**  
+**Description**
 
 Get the auto-focus function and its range of the sensor.
 
-**Syntax**  
+**Syntax**
 
 ```python
 focus_caps_tuple = Sensor.focus_caps()
 ```
 
-**Parameters**  
+**Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value  | Description               |
-|---------|----------|
-| focus_caps_tuple   | A tuple containing the auto-focus function and its range: `(isSupport, minPos, maxPos)`;<br> `isSupport` indicates whether auto-focus is supported, `minPos` indicates the minimum focus position, `maxPos` indicates the maximum focus position. |
+| Return Value | Description |
+| --- | --- |
+| focus_caps_tuple | A tuple containing the auto-focus function and its range: `(isSupport, minPos, maxPos)`;<br> `isSupport` indicates whether auto-focus is supported, `minPos` indicates the minimum focus position, `maxPos` indicates the maximum focus position. |
 
-**Example**  
+**Example**
 
 ```python
-# Get auto-focus function and its range
+# Get the auto-focus function and its range
 focus_caps_tuple = sensor.focus_caps()
 print("focus_caps_tuple:", focus_caps_tuple)
 ```
 
 ### sensor.focus_pos
 
-**Description**  
+**Description**
 
 Get or set the current focus position of the sensor.
 
-**Syntax**  
+**Syntax**
 
 ```python
 focus_pos = sensor.focus_pos(pos = None)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description                 | Input/Output |
-|----------|----------|-----------|
-| pos      | Focus position (used when setting) | Input     |
+| Parameter | Description |
+| --- | --- |
+| pos | Focus position (used when setting) |
 
-**Return Value**  
+**Return Value**
 
-| Return Value  | Description               |
-|----------|----------|
+| Return Value | Description |
+| --- | --- |
 | focus_pos | When getting: returns the current focus position;<br>When setting: returns the operation result: `True` means success, `False` means failure. |
 
-**Example**  
+**Example**
 
 ```python
-# Get current focus position
+# Get the current focus position
 current_focus_pos = sensor.focus_pos()
 print("Current focus position:", current_focus_pos)
 
-# Set focus position
+# Set the focus position
 sensor.focus_pos(300)
 ```
 
@@ -695,14 +680,21 @@ sensor.get_exposure_time_range()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | `tuple` | `(max_exposure_time_us, min_exposure_time_us)` in microseconds (us) |
 | `None` | If retrieval fails |
+
+**Notes**
+
+- The return value unit is microseconds (us)
+- Different sensors support different exposure ranges
+- It is recommended to get the range before setting exposure
+- **Must be called after `sensor.run()`**
 
 **Example**
 
@@ -717,17 +709,8 @@ range = sensor.get_exposure_time_range()
 if range:
     max_exp, min_exp = range
     print(f"Exposure range: {min_exp:.2f} us - {max_exp:.2f} us")
-    print(f"               ({min_exp/1000:.2f} ms - {max_exp/1000:.2f} ms)")
+    print(f"         ({min_exp/1000:.2f} ms - {max_exp/1000:.2f} ms)")
 ```
-
-**Notes**
-
-- The return value unit is microseconds (us)
-- Different sensors support different exposure ranges
-- It is recommended to get the range before setting exposure
-- **Must be called after `sensor.run()`**
-
----
 
 ### sensor.auto_exposure
 
@@ -738,28 +721,34 @@ Turn on/off auto exposure or get the current auto exposure status.
 **Syntax**
 
 ```python
-# Get current status
+# Get the current status
 status = sensor.auto_exposure()
 
-# Set status
+# Set the status
 sensor.auto_exposure(enable)
 ```
 
 **Parameters**
 
-| Parameter Name | Description | Input/Output |
-|----------|------|-----------|
-| enable | `True`: enable auto exposure<br>`False`: disable auto exposure (manual mode)<br>`None` or omitted: get current status | Input |
+| Parameter | Description |
+| --- | --- |
+| enable | `True`: enable auto exposure<br>`False`: disable auto exposure (manual mode)<br>`None` or omitted: get current status |
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | `bool` | Current auto exposure status (returns `True` when enabled, `False` when disabled) |
 
 **Exception**
 
 - `RuntimeError`: If the sensor is not initialized
+
+**Notes**
+
+- **Must be called before `sensor.run()`**
+- Auto exposure must be disabled before manually setting the exposure time
+- Currently, dynamic enabling/disabling of auto exposure after `sensor.run()` is not supported
 
 **Example**
 
@@ -769,27 +758,19 @@ from media.sensor import Sensor
 sensor = Sensor()
 sensor.reset()
 
-# Get current auto exposure status
+# Get the current auto exposure status
 status = sensor.auto_exposure()
-print(f"Auto exposure: {'Enabled' if status else 'Disabled'}")
+print(f"Auto exposure: {'On' if status else 'Off'}")
 
-# Disable auto exposure (manual mode) - must be before run()!
+# Disable auto exposure (manual mode) - must be called before run()!
 sensor.auto_exposure(False)
 
-# Set manual exposure time
+# Set the manual exposure time
 sensor.exposure(10000)  # 10ms
 
-# Start sensor
+# Start the sensor
 sensor.run()
 ```
-
-**Notes**
-
-- **Must be called before `sensor.run()`**
-- Auto exposure must be disabled before manually setting the exposure time
-- Currently, dynamic enabling/disabling of auto exposure after `sensor.run()` is not supported
-
----
 
 ### sensor.exposure
 
@@ -800,60 +781,29 @@ Get or set the sensor exposure time.
 **Syntax**
 
 ```python
-# Get current exposure time
+# Get the current exposure time
 current = sensor.exposure()
 
-# Set exposure time
+# Set the exposure time
 sensor.exposure(exposure_us)
 ```
 
 **Parameters**
 
-| Parameter Name | Description | Input/Output |
-|----------|------|-----------|
-| exposure_us | Exposure time, in microseconds (us)<br>Omitted or `None`: get current exposure time<br>`float`: set to the specified exposure time | Input |
+| Parameter | Description |
+| --- | --- |
+| exposure_us | Exposure time, in microseconds (us)<br>Omitted or `None`: get current exposure time<br>`float`: set to the specified exposure time |
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
-| `float` | Current exposure time (microseconds)|
+| --- | --- |
+| `float` | Current exposure time (microseconds) |
 | `None` | If failed |
 
 **Exception**
 
 - `RuntimeError`: If sensor fd is invalid
-
-**Example**
-
-```python
-from media.sensor import Sensor
-
-sensor = Sensor()
-sensor.reset()
-
-# Disable auto exposure (must be before run)
-sensor.auto_exposure(False)
-
-# Start sensor
-sensor.run()
-
-# Get current exposure time
-current = sensor.exposure()
-print(f"Current exposure: {current:.2f} us")
-
-# Set exposure time to 10ms
-sensor.exposure(10000)
-
-# Combine with exposure range
-range = sensor.get_exposure_time_range()
-if range:
-    max_exp, min_exp = range
-    # Set to middle value
-    mid_exp = (max_exp + min_exp) / 2
-    sensor.exposure(mid_exp)
-    print(f"Set exposure: {mid_exp:.2f} us")
-```
 
 **Notes**
 
@@ -863,7 +813,36 @@ if range:
 - It is recommended to disable auto exposure first before manual setting
 - The set value should be within the range returned by `get_exposure_time_range()`
 
----
+**Example**
+
+```python
+from media.sensor import Sensor
+
+sensor = Sensor()
+sensor.reset()
+
+# Disable auto exposure (must be done before run)
+sensor.auto_exposure(False)
+
+# Start the sensor
+sensor.run()
+
+# Get the current exposure time
+current = sensor.exposure()
+print(f"Current exposure: {current:.2f} us")
+
+# Set the exposure time to 10ms
+sensor.exposure(10000)
+
+# Use together with the exposure range
+range = sensor.get_exposure_time_range()
+if range:
+    max_exp, min_exp = range
+    # Set to the midpoint
+    mid_exp = (max_exp + min_exp) / 2
+    sensor.exposure(mid_exp)
+    print(f"Exposure set: {mid_exp:.2f} us")
+```
 
 ### Complete Example
 
@@ -885,77 +864,77 @@ sensor.auto_exposure(False)
 # Start sensor
 sensor.run()
 
-# Now you can call get_exposure_time_range and exposure
+# Now get_exposure_time_range and exposure can be called
 range = sensor.get_exposure_time_range()
 if range:
     max_exp, min_exp = range
     print(f"Exposure range: {min_exp:.2f} us - {max_exp:.2f} us")
-    
-    # Set to middle exposure value
+
+    # Set to midpoint exposure value
     mid_exp = (max_exp + min_exp) / 2
     sensor.exposure(mid_exp)
-    print(f"Set exposure: {mid_exp:.2f} us")
+    print(f"Exposure set: {mid_exp:.2f} us")
 
-# Adjust exposure during runtime
+# Adjust exposure while running
 frame_count = 0
 while True:
     img = sensor.snapshot()
-    
+
     # Adjust exposure every 100 frames
     if frame_count % 100 == 0:
         current = sensor.exposure()
         print(f"Current exposure: {current:.2f} us")
-    
+
     frame_count += 1
 ```
 
-## Data Structure Description
+## Data Types and Constants
 
 ### frame_size
 
-| Image Frame Size | Resolution    |
-|------------|--------------|
-| QQCIF      | 88x72        |
-| QCIF       | 176x144      |
-| CIF        | 352x288      |
-| QSIF       | 176x120      |
-| SIF        | 352x240      |
-| QQVGA      | 160x120      |
-| QVGA       | 320x240      |
-| VGA        | 640x480      |
-| HQQVGA     | 120x80       |
-| HQVGA      | 240x160      |
-| HVGA       | 480x320      |
-| B64X64     | 64x64        |
-| B128X64    | 128x64       |
-| B128X128   | 128x128      |
-| B160X160   | 160x160      |
-| B320X320   | 320x320      |
-| QQVGA2     | 128x160      |
-| WVGA       | 720x480      |
-| WVGA2      | 752x480      |
-| SVGA       | 800x600      |
-| XGA        | 1024x768     |
-| WXGA       | 1280x768     |
-| SXGA       | 1280x1024    |
-| SXGAM      | 1280x960     |
-| UXGA       | 1600x1200    |
-| HD         | 1280x720     |
-| FHD        | 1920x1080    |
-| QHD        | 2560x1440    |
-| QXGA       | 2048x1536    |
-| WQXGA      | 2560x1600    |
-| WQXGA2     | 2592x1944    |
+| Image Frame Size | Resolution |
+| --- | --- |
+| QQCIF | 88x72 |
+| QCIF | 176x144 |
+| CIF | 352x288 |
+| QSIF | 176x120 |
+| SIF | 352x240 |
+| QQVGA | 160x120 |
+| QVGA | 320x240 |
+| VGA | 640x480 |
+| HQQVGA | 120x80 |
+| HQVGA | 240x160 |
+| HVGA | 480x320 |
+| B64X64 | 64x64 |
+| B128X64 | 128x64 |
+| B128X128 | 128x128 |
+| B160X160 | 160x160 |
+| B320X320 | 320x320 |
+| QQVGA2 | 128x160 |
+| WVGA | 720x480 |
+| WVGA2 | 752x480 |
+| SVGA | 800x600 |
+| XGA | 1024x768 |
+| WXGA | 1280x768 |
+| SXGA | 1280x1024 |
+| SXGAM | 1280x960 |
+| UXGA | 1600x1200 |
+| HD | 1280x720 |
+| FHD | 1920x1080 |
+| QHD | 2560x1440 |
+| QXGA | 2048x1536 |
+| WQXGA | 2560x1600 |
+| WQXGA2 | 2592x1944 |
 
 ### pixel_format
 
-| Pixel Format  | Description         |
-|-----------|--------------|
-| RGB565    | 16-bit RGB format |
-| RGB888    | 24-bit RGB format |
-| RGBP888   | Separated 24-bit RGB |
-| YUV420SP  | Semi-planar YUV  |
-| GRAYSCALE | Grayscale       |
+| Pixel Format | Description |
+| --- | --- |
+| RGB565 | 16-bit RGB format |
+| RGB888 | 24-bit RGB format |
+| RGBP888 | Separated 24-bit RGB |
+| YUV420SP | Semi-planar YUV |
+| GRAYSCALE | Grayscale |
 
 <a id="lane-pref"></a>
 
@@ -964,7 +943,7 @@ while True:
 MIPI lane preference during auto-detection, defined in `mpp.vicap`. The underlying C API passes it explicitly through `kd_mpi_sensor_adapt_get_ex(config, info, lane_pref)`; `k_vicap_probe_config` no longer contains the `lane_pref` field:
 
 | Constant | Value | Description |
-|------|----|------|
+| --- | --- | --- |
 | `VICAP_MIPI_ANY` | 0 | Do not filter by lane; when same resolution, determined by firmware ordering |
 | `VICAP_MIPI_2LANE` | 1 | Match non-4LANE mode (default) |
 | `VICAP_MIPI_4LANE` | 2 | Match only 4LANE mode |
@@ -975,27 +954,27 @@ MIPI lane preference during auto-detection, defined in `mpp.vicap`. The underlyi
 
 ### channel
 
-| Channel Number      | Description     |
-|-------------|----------|
-| CAM_CHN_ID_0 | Channel 0  |
-| CAM_CHN_ID_1 | Channel 1  |
-| CAM_CHN_ID_2 | Channel 2  |
+| Channel Number | Description |
+| --- | --- |
+| CAM_CHN_ID_0 | Channel 0 |
+| CAM_CHN_ID_1 | Channel 1 |
+| CAM_CHN_ID_2 | Channel 2 |
 | CAM_CHN_ID_MAX | Invalid channel |
 
 <a id="supported-sensor-list"></a>
 
 ## Image Sensor Support List
 
-The following table is extracted from `sensor_info_list` in the application-layer `mpi_sensor.c` (from the same source as MicroPython `Sensor.list_mode()`) and cross-checked against each Sensor’s `sensor_csi*_mode_list.c`. The model order is consistent with the `#if CONFIG_MPP_ENABLE_SENSOR_*` sections in the code.
+The table below is based on the application layer. `mpi_sensor.c` Medium `sensor_info_list` Extract (with MicroPython) `Sensor.list_mode()`, and use each Sensor `sensor_csi*_mode_list.c` Cross-checking. Model order and code `#if CONFIG_MPP_ENABLE_SENSOR_*` The blocks are identical.
 
 | Model | Supported Timing List |
-| :--- | :--- |
+| :-- | :-- |
 | IMX335 | 1920x1080@30（2LANE）、2592x1944@30（2LANE）；CSI0 also supports 2592x1944@30（4LANE, requires `CONFIG_MPP_SENSOR_IMX335_ENABLE_4LANE_CONFIGURE`, and uses `lane_pref=VICAP_MIPI_4LANE`） |
 | OV5647 | 2592x1944@15、1920x1080@30、1280x960@45、1280x720@60、640x480@90、640x480@60（all are 2LANE） |
 | GC2093 | 1920x1080@30、1920x1080@60、1280x960@90、1280x720@90（all are 2LANE） |
 | SC132GS | 1080x1280@120、640x480@240（all are 2LANE） |
-| SC130GS | 1280x1024@90（2LANE, `color_type=SENSOR_MONO`） |
-| XS9950 | 1280x720@25（2LANE, `data_type=YUV422_8`） |
+| SC130GS | 1280x1024@90（2LANE，`color_type=SENSOR_MONO`） |
+| XS9950 | 1280x720@25（2LANE，`data_type=YUV422_8`） |
 | BF3238 | 1920x1080@30、1280x960@30（all are 1LANE） |
 | OV13850 | 3840x2160@7（2LANE）；CSI0 4LANE（requires `CONFIG_MPP_SENSOR_OV13850_ENABLE_4LANE_CONFIGURE`, and uses `lane_pref=VICAP_MIPI_4LANE`）：3840x2160@27、1920x1080@30、1920x1080@60、2112x1568@30、2112x1568@60 |
 | IMX415 | 3840x2160@30（CSI0 4LANE only; requires `CONFIG_MPP_ENABLE_SENSOR_IMX415` and `CONFIG_MPP_SENSOR_IMX415_ENABLE_4LANE_CONFIGURE`, and uses `lane_pref=VICAP_MIPI_4LANE`） |
@@ -1003,13 +982,11 @@ The following table is extracted from `sensor_info_list` in the application-laye
 | IMX290 | 1920x1080@30（2LANE） |
 
 ```{note}
-- The support list is based on the code and will be updated with each iteration; on the board, use [`Sensor.list_mode()`](#sensor-list-mode) to view the modes actually included in the current firmware.
+- Support lists are code-based, updated over time; on-device [`Sensor.list_mode()`](#sensorlist_mode) View the current mode of practical compilation of Fireware.
 - The defconfigs of the development boards may not enable all `CONFIG_MPP_ENABLE_SENSOR_*`; models that are not enabled will not appear in `list_mode`.
 - Unless otherwise specified, corresponding entries for the modes above are available on CSI0/CSI1/CSI2; **4LANE is CSI0 only**.
-- When both 2LANE / 4LANE are available at the same resolution, use the constructor or the `lane_pref` of `list_mode` to select one. See [lane_pref](#lane-pref) for details.
+- If 2LANE/ 4LANE exists at the same time as the resolution, use a tectonic function or `list_mode` It's... `lane_pref` Select, for details [lane_pref](#lane_pref)。
 ```
-
----
 
 ### sensor.get_again_range
 
@@ -1025,12 +1002,12 @@ sensor.get_again_range()
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | `dict` | A dictionary containing gain range information:<br>- `min`: Minimum gain<br>- `max`: Maximum gain<br>- `step`: Gain step value |
 | `None` | If retrieval fails |
 
@@ -1049,7 +1026,7 @@ sensor = Sensor()
 sensor.reset()
 sensor.run()
 
-# Get gain range
+# Get the gain range
 gain_range = sensor.get_again_range()
 if gain_range:
     min_gain = gain_range['min']
@@ -1057,8 +1034,8 @@ if gain_range:
     step = gain_range['step']
     print(f"Gain range: {min_gain:.2f} - {max_gain:.2f}")
     print(f"Step value: {step:.6f}")
-    
-    # Set gain to the middle value
+
+    # Set the gain to the midpoint
     mid_gain = (min_gain + max_gain) / 2
     sensor.again(mid_gain)
 ```
@@ -1081,15 +1058,15 @@ Sensor.list_mode(id=None, lane_pref=VICAP_MIPI_2LANE)
 
 **Parameters**
 
-| Parameter Name | Description | Input/Output |
-|----------|------|-----------|
-| id | CSI bus number (0-2), defaults to the board's default sensor | Input |
-| lane_pref | MIPI lane detection preference, same as the constructor, defaults to `VICAP_MIPI_2LANE`. See [lane_pref](#lane-pref) | Input |
+| Parameter | Description |
+| --- | --- |
+| id | CSI bus number (0-2), defaults to the board's default sensor |
+| lane_pref | The MIPI plane detection preference is the same as the construction function, defaulting `VICAP_MIPI_2LANE`. See [lane_pref](#lane_pref) |
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | `tuple` | `(sensor_name, modes)`:<br>- `sensor_name` (str): Sensor name<br>- `modes` (list): A list containing dictionaries, each dictionary includes:<br>&nbsp;&nbsp;- `width`: Width<br>&nbsp;&nbsp;- `height`: Height<br>&nbsp;&nbsp;- `fps`: Frame rate |
 
 **Notes**
@@ -1097,7 +1074,7 @@ Sensor.list_mode(id=None, lane_pref=VICAP_MIPI_2LANE)
 - **Static method, use `Sensor.list_mode()` to call, not `sensor.list_mode()`**
 - **No need to initialize the sensor, can be called before `Sensor()`**
 - Different sensors support different modes
-- When there is ambiguity with the same resolution in 2LANE/4LANE, the `lane_pref` passed in should be consistent with the subsequent `Sensor(...)`
+- If there is a 2LANE/4LANE, which is ambiguous as to resolution, it should be passed on and followed up `Sensor(...)` Unanimously. `lane_pref`
 
 **Example**
 
@@ -1105,27 +1082,27 @@ Sensor.list_mode(id=None, lane_pref=VICAP_MIPI_2LANE)
 from media.sensor import Sensor
 from mpp.vicap import VICAP_MIPI_2LANE, VICAP_MIPI_4LANE
 
-# Call before sensor initialization (default 2LANE preference for detection)
+# Call before sensor initialization (probe with the default 2LANE preference)
 sensor_name, modes = Sensor.list_mode(id=2)
 print(f"Sensor: {sensor_name}")
 
-# Detect with 4LANE preference before initialization
+# Probe with the 4LANE preference, then initialize
 sensor_name, modes = Sensor.list_mode(id=0, lane_pref=VICAP_MIPI_4LANE)
 
 if modes:
-    print(f"A total of {len(modes)} modes are supported:")
+    print(f"{len(modes)} modes supported in total:")
     for i, mode in enumerate(modes):
         print(f"{i}: {mode['width']}x{mode['height']}@{mode['fps']}fps")
 
-# Select a suitable resolution based on the mode list
+# Select an appropriate resolution based on the mode list
 if modes:
-    # Select 1080P30 mode
+    # Select the 1080P30 mode
     for mode in modes:
         if mode['width'] == 1920 and mode['height'] == 1080 and mode['fps'] == 30:
             print("Found 1080P30 mode")
             break
 
-# Then initialize the sensor (lane_pref consistent with list_mode)
+# Then initialize the sensor (keep lane_pref consistent with list_mode)
 sensor = Sensor(id=2, lane_pref=VICAP_MIPI_2LANE)
 sensor.reset()
 sensor.set_framesize(width=1920, height=1080)
@@ -1136,20 +1113,18 @@ sensor.set_framesize(width=1920, height=1080)
 ```shell
 Sensor Mode List (CSI 2, gc2093_csi2):
 ---------------------------------------------
-Index  Resolution      FPS   
+Index  Resolution      FPS
 ---------------------------------------------
-0      1920x1080       30    
+0      1920x1080       30
 1      1920x1080       60
 2      1280x960        90
 3      1280x720        90
 ---------------------------------------------
 Total: 4 modes
 Sensor: gc2093_csi2
-A total of 4 modes are supported:
+4 modes supported in total:
 0: 1920x1080@30fps
 1: 1920x1080@60fps
 2: 1280x960@90fps
 3: 1280x720@90fps
 ```
-
----

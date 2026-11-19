@@ -1,4 +1,4 @@
-# Peripheral Routine Examples
+# Peripheral Usage Examples
 
 ```{toctree}
 :maxdepth: 1
@@ -9,17 +9,17 @@ uart.md
 uart_periodic_tx.md
 i2c.md
 spi.md
-pwm.md
-adc.md
-rtc.md
-otp.md
-wdt.md
 timer.md
-fft.md
+pwm.md
+rtc.md
+wdt.md
+adc.md
 touch.md
+rotary_encoder.md
+led.md
+usb_hid.md
+fft.md
+otp.md
 aes.md
 sha256.md
-led.md
-rotary_encoder.md
-usb_hid.md
 ```

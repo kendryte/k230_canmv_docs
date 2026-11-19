@@ -1,4 +1,4 @@
-# Video Example Tutorial
+# Video Encoding and Decoding Examples
 
 ## Overview
 

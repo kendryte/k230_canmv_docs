@@ -1,4 +1,4 @@
-# AprilTags Recognition Example Explanation
+# AprilTag Detection Example
 
 ## Overview
 
@@ -39,7 +39,7 @@ tag_families |= image.TAG25H7   # 5x7 方形标签
 tag_families |= image.TAG25H9   # 5x9 方形标签
 tag_families |= image.TAG36H10  # 6x10 方形标签
 tag_families |= image.TAG36H11  # 6x11 方形标签（默认）
-tag_families |= image.ARTOOLKIT # ARTOOLKit 标签
+tag_families |= image.ARTOOLKIT # ARToolKit 标签
 
 # 函数: 获取标签族的名称
 def family_name(tag):
@@ -125,6 +125,6 @@ finally:
   - Print detailed information about the tags, including tag family, tag ID, and rotation angle.
 - **Exception Handling**: Catch user interruptions or other exceptions to ensure the sensor stops normally and resources are released.
 
-```{admonition} Tip
+```{admonition} Message
 For specific interface definitions, please refer to [find_apriltags](../../api/openmv/image.md#find-apriltags).
 ```

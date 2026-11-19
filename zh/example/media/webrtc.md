@@ -1,4 +1,4 @@
-# WebRTC Camera 示例
+# WebRTC 摄像头示例
 
 ## 简介
 

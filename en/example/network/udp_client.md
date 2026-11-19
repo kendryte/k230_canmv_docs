@@ -1,4 +1,4 @@
-# UDP Client Example Explanation
+# UDP Client Example
 
 ## Example Location
 
@@ -27,7 +27,7 @@ Change `192.168.1.110` to the IP that allows communication between the computer 
 
 ## Code Flow
 
-### 1. Connect to the Network
+### Connect to the Network
 
 ```python
 netif, _ = connect_network(...)
@@ -35,7 +35,7 @@ netif, _ = connect_network(...)
 
 The common network library waits for the interface to obtain an IP and selects the default uplink interface.
 
-### 2. Resolve the Target Address and Create a UDP Socket
+### Resolve the Target Address and Create a UDP Socket
 
 ```python
 addr = socket.getaddrinfo("192.168.1.110", 8080)[0][-1]
@@ -44,7 +44,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 `SOCK_DGRAM` indicates UDP. Unlike TCP, it does not need to establish a connection beforehand; each send specifies the target address directly.
 
-### 3. Send 10 Datagrams
+### Send 10 Datagrams
 
 ```python
 for i in range(10):
@@ -55,9 +55,10 @@ for i in range(10):
 
 Each `sendto()` corresponds to an independent UDP datagram, and the receiving end can preserve the datagram boundaries. UDP does not guarantee delivery, ordering, or deduplication; application-layer acknowledgment and retransmission are required when reliability is needed.
 
-### 4. Close the Socket
+### Close the Socket
 
-After the script finishes sending, it waits for 1 second, closes the Socket, and prints `end`. This example only sends data and does not call `recvfrom()`, so it will not read the server's reply.
+After the script finishes sending, it waits for 1 second, closes the Socket, and prints `end`. This example only sends data and does not call
+`recvfrom()`, so it will not read the server's reply.
 
 ## Running and Verification
 

@@ -1,4 +1,4 @@
-# MJPEG Encoding and Web Video Stream Example Explanation
+# MJPEG Encoding and Web Video Streaming Example
 
 ## Overview
 
@@ -30,7 +30,7 @@ USE_VIDEO_FRAME = True
 ```
 
 | Configuration | Description |
-|---|---|
+| --- | --- |
 | `NETWORK_TYPE` | Select default interface, LAN, Wi-Fi STA, or Wi-Fi AP |
 | `WLAN_DEVICE` | Select auto, USB, SDIO, or SPI Wi-Fi |
 | `NETWORK_TIMEOUT` | Timeout for waiting for a network address, in seconds |
@@ -81,7 +81,7 @@ Open http://192.168.2.60:8080/ in a browser
 ```
 
 | Path | Content |
-|---|---|
+| --- | --- |
 | `/` | Live video page |
 | `/stream` | `multipart/x-mixed-replace` MJPEG data stream |
 | `/snapshot.jpg` | Current single-frame JPEG image |

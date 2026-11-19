@@ -1,4 +1,4 @@
-# `uctypes` 模块 API 手册
+# 二进制数据映射（uctypes）API 参考
 
 ## 概述
 
@@ -75,7 +75,7 @@ print(" 当前计数器 :", WWDG.WWDG_CR.T)
 
 `uctypes` 使用 Python 字典来定义结构布局。字典中的键为字段名称，值为字段属性（例如偏移量、数据类型等）。字段的偏移量从结构的起始位置按字节计算。
 
-示例：
+**示例**
 
 - **标量类型**：
 
@@ -140,9 +140,9 @@ print(" 当前计数器 :", WWDG.WWDG_CR.T)
 
 请注意，位域操作与目标字节序无关，特别是上述示例将访问 `UINT16` 的最小有效字节，无论结构是小端还是大端。但这取决于最小有效位编号为 `0`。某些目标可能在其原生 ABI 中使用不同的编号方式，但 `uctypes` 始终使用上述描述的标准化编号。
 
-## API 介绍
+## API 参考
 
-### `struct` 类
+### struct 类
 
 ```python
 class uctypes.struct(addr, descriptor, layout_type=NATIVE)
@@ -150,78 +150,110 @@ class uctypes.struct(addr, descriptor, layout_type=NATIVE)
 
 根据内存地址、描述符和布局类型来实例化一个结构对象。
 
-**参数**：
+**参数**
 
-- `addr`: 内存地址
-- `descriptor`: 结构描述符（字典）
-- `layout_type`: 可选，默认为 `NATIVE`（本机字节序）（见下文）
+| 参数名称 | 描述 |
+| --- | --- |
+| `addr` | 内存地址 |
+| `descriptor` | 结构描述符（字典） |
+| `layout_type` | 可选，默认为 `NATIVE`（本机字节序）（见下文） |
 
-**返回值**：返回结构对象
+**返回值**
 
-### `sizeof`
+返回结构对象
+
+### sizeof
+
+**描述**
+
+返回数据结构的大小（以字节为单位）。struct 参数可以是结构类或特定的实例化结构对象（或其聚合字段）。
+
+**语法**
 
 ```python
 uctypes.sizeof(struct, layout_type=NATIVE)
 ```
 
-返回数据结构的大小（以字节为单位）。struct 参数可以是结构类或特定的实例化结构对象（或其聚合字段）。
+**参数**
 
-**参数**：
+| 参数名称 | 描述 |
+| --- | --- |
+| `struct` | 结构类或实例 |
+| `layout_type` | 可选，默认为 `NATIVE`（见下文） |
 
-- `struct`: 结构类或实例
-- `layout_type`: 可选，默认为 `NATIVE`（见下文）。
+**返回值**
 
-**返回值**：结构的大小
+结构的大小
 
-### `addressof`
+### addressof
+
+**描述**
+
+返回对象的内存地址。
+
+**语法**
 
 ```python
 uctypes.addressof(obj)
 ```
 
-返回对象的内存地址。
+**参数**
 
-**参数**：
+| 参数名称 | 描述 |
+| --- | --- |
+| `obj` | 支持缓冲区协议的对象 |
 
-- `obj`: 支持缓冲区协议的对象
+**返回值**
 
-**返回值**：对象的内存地址
+对象的内存地址
 
-### `bytes_at`
+### bytes_at
+
+**描述**
+
+捕获给定地址和大小的内存，返回不可变的 `bytes` 对象。
+
+**语法**
 
 ```python
 uctypes.bytes_at(addr, size)
 ```
 
-捕获给定地址和大小的内存，返回不可变的 `bytes` 对象。
+### bytearray_at
 
-### `bytearray_at`
+**描述**
+
+捕获给定地址和大小的内存，返回可变的 `bytearray` 对象。
+
+**语法**
 
 ```python
 uctypes.bytearray_at(addr, size)
 ```
 
-捕获给定地址和大小的内存，返回可变的 `bytearray` 对象。
+### string_at
 
-### `string_at`
+**描述**
+
+从给定地址获取字符串，最大长度为指定的 `size`。
+
+**语法**
 
 ```python
 uctypes.string_at(addr, size=1048576)
 ```
 
-从给定地址获取字符串，最大长度为指定的 `size`。
-
 ## 常量定义
 
-### `uctypes.LITTLE_ENDIAN`
+### uctypes.LITTLE_ENDIAN
 
 表示小端字节序布局类型。
 
-### `uctypes.BIG_ENDIAN`
+### uctypes.BIG_ENDIAN
 
 表示大端字节序布局类型。
 
-### `uctypes.NATIVE`
+### uctypes.NATIVE
 
 表示本机字节序和对齐方式的布局类型。
 
@@ -238,11 +270,11 @@ uctypes.string_at(addr, size=1048576)
 
 - `uctypes.FLOAT32`, `uctypes.FLOAT64`
 
-### `uctypes.VOID`
+### uctypes.VOID
 
 用于表示空类型，常用于指针。
 
-### `uctypes.PTR` `uctypes.ARRAY`
+### uctypes.PTR uctypes.ARRAY
 
 指针和数组的类型常量。注意结构体没有显式的常量，它是隐式的：一个没有 `PTR` 或 `ARRAY` 标志的聚合类型是结构体。
 

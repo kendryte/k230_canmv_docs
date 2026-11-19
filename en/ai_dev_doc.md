@@ -1,4 +1,4 @@
-# AI Development Documentation
+# AI Application Development Guide
 
 ## Introduction to KPU Hardware Fundamentals
 
@@ -178,7 +178,7 @@ In some specific AI deployment scenarios, you can directly **use the K230 device
 - **Use appropriate tools:** Use the K230 development board with a camera module, and you can write scripts for automatic collection.
 - **Synchronize annotation information:** Try to record label information synchronously during the collection process for later annotation.
 - **Preliminary quality check:** Eliminate invalid samples such as blurriness, overexposure, and serious occlusion.
-  
+
 ### Data Annotation
 
 ```{note}
@@ -193,7 +193,7 @@ Data annotation is one of the key steps in training a model. It involves annotat
 - **Annotation strategy:** Select appropriate annotation strategies based on task requirements and data characteristics, such as bounding box annotation, keypoint annotation, etc.
 
 For common vision tasks, it is recommended to use X-AnyLabeling for annotation. Download link: [X-AnyLabeling-release](https://github.com/CVHub520/X-AnyLabeling/releases).
-  
+
 ### Model Training
 
 ```{note}
@@ -214,9 +214,9 @@ The trained model needs to be converted into an onnx model or tflite model, prep
 
 After training is complete, we get an ONNX model file. However, this model cannot be run directly on the K230 using the KPU, because the KPU only supports the Kmodel format.
 
-Therefore, next we need to use a compiler called `nncase` to "translate" the ONNX model into Kmodel, so that the KPU can understand and run it.
+So we're going to use a compiler called ncase to "transform" the ONNX model to Kmodel so KPU can understand and run it.
 
-Let's take a brief look at this key tool — `nncase`!
+Let's briefly get to know this key tool — nncase!
 
 ### What is nncase
 
@@ -237,8 +237,8 @@ Let's take a brief look at this key tool — `nncase`!
 
 nncase supports the following model formats exported from mainstream deep learning frameworks:
 
-- **TFLite (TensorFlow Lite)**
-- **ONNX (Open Neural Network Exchange)**
+- **TFLite（TensorFlow Lite）**
+- **ONNX（Open Neural Network Exchange）**
 
 You can use training frameworks such as PyTorch and TensorFlow to export models to the above formats, and then convert them to KModel via nncase for deployment on devices such as K230.
 
@@ -288,11 +288,11 @@ pip install nncase nncase-kpu
 - **Setting up nncase in a Windows environment**
 
 First, install [.NET SDK 7.0](https://learn.microsoft.com/zh-cn/dotnet/core/install/windows), please follow the official Microsoft documentation to complete the installation process.
-Install the `nncase` library. You can install the main program `nncase` online via pip, and download the corresponding version of `nncase_kpu` from the [GitHub Releases page](https://github.com/kendryte/nncase/releases), then install it offline using pip.
+Install the `nncase` library. Main program `nncase` can be installed via pip online and from [GitHub Releases Page](https://github.com/kendryte/nncase/releases) Download the corresponding version of `nncase_kpu` and install it using pip offline.
 
 ```bash
 pip install nncase
-# Please replace `2.x.x` with the actual downloaded version number.
+# 请将 `2.x.x` 替换为实际下载版本号。
 pip install nncase_kpu-2.x.x-py2.py3-none-win_amd64.whl
 ```
 
@@ -339,62 +339,62 @@ The process of compiling kmodel mainly includes the following key steps, each of
 Let's take the **four-class printed digit recognition** scenario as an example and convert the ONNX model obtained above into a Kmodel. Here is the compilation example script:
 
 ```python
-# Import required libraries
+# 导入所需库
 import os
 import argparse
 import numpy as np
-from PIL import Image  # Used for image reading and processing
-import onnxsim         # ONNX model simplification tool
-import onnx            # ONNX model processing tool
-import nncase          # nncase compiler SDK
+from PIL import Image  # 用于图像读取和处理
+import onnxsim         # ONNX 模型简化工具
+import onnx            # ONNX 模型处理工具
+import nncase          # nncase 编译器 SDK
 import shutil
 import math
 
 def parse_model_input_output(model_file, input_shape):
-    # Load the ONNX model
+    # 加载ONNX模型
     onnx_model = onnx.load(model_file)
     
-    # Get the names of all input nodes in the model
+    # 获取模型中所有输入节点名称
     input_all = [node.name for node in onnx_model.graph.input]
     
-    # Get the parameters in the model that have been initialized (such as weights, etc.), which do not belong to input data
+    # 获取模型中已经被初始化的参数（如权重等），这些不属于输入数据
     input_initializer = [node.name for node in onnx_model.graph.initializer]
     
-    # Real input = all inputs - initializers
+    # 真实输入 = 所有输入 - 初始化器
     input_names = list(set(input_all) - set(input_initializer))
     
-    # Extract real input tensors from the graph
+    # 从图中提取真实输入张量
     input_tensors = [node for node in onnx_model.graph.input if node.name in input_names]
 
-    # Extract the name, data type, shape and other information of the input tensor
+    # 提取输入张量的名称、数据类型、形状等信息
     inputs = []
     for _, e in enumerate(input_tensors):
         onnx_type = e.type.tensor_type
         input_dict = {}
         input_dict['name'] = e.name
-        # Convert to NumPy data type
+        # 转换为NumPy数据类型
         input_dict['dtype'] = onnx.mapping.TENSOR_TYPE_TO_NP_TYPE[onnx_type.elem_type]
-        # If a certain dimension is 0, it means the ONNX model has not fixed the shape, use the passed-in input_shape instead
+        # 如果某维为0，说明ONNX模型未固定shape，使用传入的input_shape代替
         input_dict['shape'] = [(i.dim_value if i.dim_value != 0 else d) for i, d in zip(onnx_type.shape.dim, input_shape)]
         inputs.append(input_dict)
 
     return onnx_model, inputs
 
 def onnx_simplify(model_file, dump_dir, input_shape):
-    # Get the model and input shape information
+    # 获取模型和输入形状信息
     onnx_model, inputs = parse_model_input_output(model_file, input_shape)
 
-    # Automatically infer missing shape information
+    # 自动推断缺失的shape信息
     onnx_model = onnx.shape_inference.infer_shapes(onnx_model)
 
-    # Construct the input shape mapping for onnxsim
+    # 构造用于onnxsim的输入shape映射
     input_shapes = {input['name']: input['shape'] for input in inputs}
 
-    # Simplify the model
+    # 简化模型
     onnx_model, check = onnxsim.simplify(onnx_model, input_shapes=input_shapes)
-    assert check, "Model simplification verification failed"
+    assert check, "模型简化校验失败"
 
-    # Save the simplified model
+    # 保存简化后的模型
     model_file = os.path.join(dump_dir, 'simplified.onnx')
     onnx.save_model(onnx_model, model_file)
     return model_file
@@ -405,80 +405,80 @@ def read_model_file(model_file):
     return model_content
 
 def generate_data(shape, batch, calib_dir):
-    # Get the paths of all images in the dataset
+    # 获取数据集中的所有图片路径
     img_paths = [os.path.join(calib_dir, p) for p in os.listdir(calib_dir)]
     data = []
 
     for i in range(batch):
-        assert i < len(img_paths), "Insufficient calibration images"
+        assert i < len(img_paths), "校准图片数量不足"
 
-        # Load the image and convert to RGB format
+        # 加载图片，转换为RGB格式
         img_data = Image.open(img_paths[i]).convert('RGB')
 
-        # Resize according to the model input size
+        # 按模型输入尺寸进行缩放
         img_data = img_data.resize((shape[3], shape[2]), Image.BILINEAR)
 
-        # Convert to NumPy array
+        # 转换为NumPy数组
         img_data = np.asarray(img_data, dtype=np.uint8)
 
-        # Convert to NCHW format
+        # 转换为 NCHW 格式
         img_data = np.transpose(img_data, (2, 0, 1))
 
-        # Add batch dimension
+        # 增加batch维度
         data.append([img_data[np.newaxis, ...]])
 
     return np.array(data)
 
 def main():
-    # Command line argument definition
+    # 命令行参数定义
     parser = argparse.ArgumentParser(prog="nncase")
-    parser.add_argument("--target", default="k230", type=str, help='Compilation target, e.g., k230 or cpu')
-    parser.add_argument("--model", type=str, help='Input ONNX model path')
-    parser.add_argument("--dataset_path", type=str, help='PTQ calibration dataset path')
-    parser.add_argument("--input_width", type=int, default=320, help='Model input width')
-    parser.add_argument("--input_height", type=int, default=320, help='Model input height')
-    parser.add_argument("--ptq_option", type=int, default=0, help='PTQ option: 0-5')
+    parser.add_argument("--target", default="k230", type=str, help='编译目标，例如k230或cpu')
+    parser.add_argument("--model", type=str, help='输入ONNX模型路径')
+    parser.add_argument("--dataset_path", type=str, help='PTQ校准数据集路径')
+    parser.add_argument("--input_width", type=int, default=320, help='模型输入宽度')
+    parser.add_argument("--input_height", type=int, default=320, help='模型输入高度')
+    parser.add_argument("--ptq_option", type=int, default=0, help='PTQ选项：0-5')
 
     args = parser.parse_args()
 
-    # Input size aligned up to a multiple of 32 to meet hardware requirements
+    # 输入尺寸向上对齐到32的整数倍，符合硬件要求
     input_width = int(math.ceil(args.input_width / 32.0)) * 32
     input_height = int(math.ceil(args.input_height / 32.0)) * 32
-    input_shape = [1, 3, input_height, input_width]  # NCHW format
+    input_shape = [1, 3, input_height, input_width]  # NCHW格式
 
-    # Create a temporary directory to save intermediate models
+    # 创建临时目录保存中间模型
     dump_dir = 'tmp'
     if not os.path.exists(dump_dir):
         os.makedirs(dump_dir)
 
-    # Simplify the model
+    # 简化模型
     model_file = onnx_simplify(args.model, dump_dir, input_shape)
 
-    # Compilation option settings
+    # 编译选项设置
     compile_options = nncase.CompileOptions()
-    compile_options.target = args.target                  # Specify target platform
-    compile_options.preprocess = True                     # Enable preprocessing
-    compile_options.swapRB = False                        # Do not swap RB channels
-    compile_options.input_shape = input_shape             # Set input shape
-    compile_options.input_type = 'uint8'                  # Input image data type
-    compile_options.input_range = [0, 1]                  # Input image dequantization range
-    compile_options.mean = [0, 0, 0]                      # Preprocessing mean
-    compile_options.std = [1, 1, 1]                       # Set standard deviation to 1, no normalization
-    compile_options.input_layout = "NCHW"                 # Input data format
+    compile_options.target = args.target                  # 指定目标平台
+    compile_options.preprocess = True                     # 启用预处理
+    compile_options.swapRB = False                        # 不交换RB通道
+    compile_options.input_shape = input_shape             # 设置输入形状
+    compile_options.input_type = 'uint8'                  # 输入图像数据类型
+    compile_options.input_range = [0, 1]                  # 输入图像反量化范围
+    compile_options.mean = [0, 0, 0]                      # 预处理均值
+    compile_options.std = [1, 1, 1]                       # 标准差设为1，不进行归一化
+    compile_options.input_layout = "NCHW"                 # 输入数据格式
 
-    # Initialize the compiler
+    # 初始化编译器
     compiler = nncase.Compiler(compile_options)
 
-    # Import the ONNX model as IR
+    # 导入ONNX模型为IR
     model_content = read_model_file(model_file)
     import_options = nncase.ImportOptions()
     compiler.import_onnx(model_content, import_options)
 
-    # PTQ option settings (post-training quantization)
+    # PTQ选项设置（后训练量化）
     ptq_options = nncase.PTQTensorOptions()
-    ptq_options.samples_count = 10  # Number of calibration samples
+    ptq_options.samples_count = 10  # 校准样本数量
 
-    # Support 6 quantization schemes (choose based on accuracy and performance trade-off)
+    # 支持6种量化方案（根据精度与性能权衡选择）
     if args.ptq_option == 0:
         ptq_options.calibrate_method = 'NoClip'
         ptq_options.quant_type = 'uint8'
@@ -504,22 +504,22 @@ def main():
         ptq_options.quant_type = 'int16'
         ptq_options.w_quant_type = 'uint8'
 
-    # Set PTQ calibration data
+    # 设置PTQ校准数据
     ptq_options.set_tensor_data(generate_data(input_shape, ptq_options.samples_count, args.dataset_path))
 
-    # Apply PTQ
+    # 应用PTQ
     compiler.use_ptq(ptq_options)
 
-    # Compile the model
+    # 编译模型
     compiler.compile()
 
-    # Export the KModel file
+    # 导出KModel文件
     base, ext = os.path.splitext(args.model)
     kmodel_name = base + ".kmodel"
     with open(kmodel_name, 'wb') as f:
         f.write(compiler.gencode_tobytes())
 
-# Python program main entry
+# Python程序主入口
 if __name__ == '__main__':
     main()
 ```
@@ -527,7 +527,7 @@ if __name__ == '__main__':
 Save the above code as the `to_kmodel.py` script, and use the following conversion command to complete the compilation:
 
 ```shell
-# You need to replace the onnx model with your trained model
+# 你需要将onnx模型换成你训练好的模型
 python to_kmodel.py --target k230 --model best.onnx --dataset_path test --input_width 320 --input_height 320 --ptq_option 0
 ```
 
@@ -545,27 +545,27 @@ The `nncase` user guide document can be found at: [github: user_guide](https://g
 
 The `CompileOptions` class is used to configure `nncase` compilation options. The description of each property is as follows:
 
-| Property Name                    |         Type          | Required | Description                                                                                                                   |
-| :------------------------------- | :-------------------: | :------: | ----------------------------------------------------------------------------------------------------------------------------- |
-| target                           |        string         |    Yes   | Specify the compilation target, e.g., 'cpu', 'k230'                                                                          |
-| dump_ir                          |         bool          |    No    | Specify whether to dump IR, default is False                                                                                 |
-| dump_asm                         |         bool          |    No    | Specify whether to dump asm assembly file, default is False                                                                  |
-| dump_dir                         |        string         |    No    | After specifying the switches such as dump_ir above, specify the dump directory here, default is ""                          |
-| input_file                       |        string         |    No    | When the ONNX model exceeds 2GB, used to specify the parameter file path, default is ""                                      |
-| preprocess                       |         bool          |    No    | Whether to enable preprocessing, default is False. The following parameters only take effect when `preprocess=True`          |
-| input_type                       |        string         |    No    | Specify the input data type when preprocessing is enabled, default is "float". When `preprocess` is `True`, it must be specified as "uint8" or "float32"                |
-| input_shape                      |       list[int]       |    No    | Specify the input data shape when preprocessing is enabled, default is []. It must be specified when `preprocess` is `True`    |
-| input_range                      |      list[float]      |    No    | Specify the floating-point range of the input data after dequantization when preprocessing is enabled, default is [ ]. It must be specified when `preprocess` is `True` and `input_type` is `uint8` |
-| input_layout                     |        string         |    No    | Specify the layout of the input data, default is ""                                                                          |
-| swapRB                           |         bool          |    No    | Whether to reverse the data in the `channel` dimension, default is False                                                     |
-| mean                             |      list[float]      |    No    | Preprocessing normalization parameter mean, default is [0,0,0]                                                                |
-| std                              |      list[float]      |    No    | Preprocessing normalization parameter variance, default is [1,1,1]                                                            |
-| letterbox_value                  |         float         |    No    | Specify the padding value of the preprocessing letterbox, default is 0                                                       |
-| output_layout                    |        string         |    No    | Specify the layout of the output data, default is ""                                                                         |
-| shape_bucket_enable              |         bool          |    Yes   | Whether to enable the ShapeBucket function, default is False. Takes effect when `dump_ir=True`                               |
-| shape_bucket_range_info          | Dict[str, [int, int]] |    Yes   | The range of variables in each input shape dimension information, the minimum value must be greater than or equal to 1      |
-| shape_bucket_segments_count      |          int          |    Yes   | The range of input variables is divided into several segments                                                                |
-| shape_bucket_fix_var_map         |    Dict[str, int]     |    No    | Fix the variable in the shape dimension information to a specific value                                                       |
+| Property Name | Type | Required | Description |
+| :-- | :-: | :-: | --- |
+| target | string | Yes | Specify the compilation target, e.g., 'cpu', 'k230' |
+| dump_ir | bool | No | Specify whether to dump IR, default is False |
+| dump_asm | bool | No | Specify whether to dump asm assembly file, default is False |
+| dump_dir | string | No | After specifying the switches such as dump_ir above, specify the dump directory here, default is "" |
+| input_file | string | No | When the ONNX model exceeds 2GB, used to specify the parameter file path, default is "" |
+| preprocess | bool | No | Whether to enable preprocessing, default is False. The following parameters only take effect when `preprocess=True` |
+| input_type | string | No | Specify the input data type when preprocessing is enabled, default is "float". When `preprocess` is `True`, it must be specified as "uint8" or "float32" |
+| input_shape | list[int] | No | Specify the input data shape when preprocessing is enabled, default is []. It must be specified when `preprocess` is `True` |
+| input_range | list[float] | No | Specify the floating-point range of the input data after dequantization when preprocessing is enabled, default is [ ]. It must be specified when `preprocess` is `True` and `input_type` is `uint8` |
+| input_layout | string | No | Specify the layout of the input data, default is "" |
+| swapRB | bool | No | Whether to reverse the data in the `channel` dimension, default is False |
+| mean | list[float] | No | Preprocessing normalization parameter mean, default is [0,0,0] |
+| std | list[float] | No | Preprocessing normalization parameter variance, default is [1,1,1] |
+| letterbox_value | float | No | Specify the padding value of the preprocessing letterbox, default is 0 |
+| output_layout | string | No | Specify the layout of the output data, default is "" |
+| shape_bucket_enable | bool | Yes | Whether to enable the ShapeBucket function, default is False. Takes effect when `dump_ir=True` |
+| shape_bucket_range_info | Dict[str, [int, int]] | Yes | The range of variables in each input shape dimension information, the minimum value must be greater than or equal to 1 |
+| shape_bucket_segments_count | int | Yes | The range of input variables is divided into several segments |
+| shape_bucket_fix_var_map | Dict[str, int] | No | Fix the variable in the shape dimension information to a specific value |
 
 For the configuration description of preprocessing, please refer to the API documentation: [nncase Model Compilation API Manual Preprocessing Flow](https://www.kendryte.com/k230_rtos/zh/main/api_reference/nncase/nncase_compile.html#id2). Encapsulating part of the preprocessing operations inside the model can improve the preprocessing efficiency during inference on the development board. The supported preprocessing includes: `swapRB`(RGB->BGR or BGR->RGB), `Transpose`(NHWC->NCHW or NCHW->NHWC), `Normalization` (subtract mean and divide by variance), `Dequantize`, etc. For example: the onnx model requires the input to be `RGB`, but the image we read using `opencv` is `BGR`. Normally, the preprocessing for onnx model inference requires us to first convert `BGR` to `RGB` for use by the onnx model. When converting to kmodel, we can set `swapRB` to `True`, so that the kmodel itself contains the preprocessing step of swapping the `RB` channel. When performing the preprocessing of kmodel inference, we can ignore the step of swapping the `RB` channel and put this step inside the kmodel.
 
@@ -587,17 +587,17 @@ compiler.import_onnx(model_content, import_options)
 
 The `PTQTensorOptions` class is used to configure `nncase PTQ` options:
 
-| Name                            | Type   | Required | Description |
-| ------------------------------- | ------ | -------- | ----------- |
-| samples_count                   | int    |    No    |  Specify the number of calibration sets used for quantization    |
-| calibrate_method                | string |    No    |  Specify the quantization method, optional 'NoClip' or 'Kld', default is 'Kld'   |
-| finetune_weights_method         | string |    No    |  Specify whether to fine-tune the weights, optional 'NoFineTuneWeights' or 'UseSquant', default is 'NoFineTuneWeights'  |
-| quant_type                      | string |    No    |  Specify the data quantization type, optional 'uint8', 'int8', 'int16', `quant_type` and `w_quant_type` cannot both be 'int16' at the same time  |
-| w_quant_type                    | string |    No    |  Specify the weight quantization type, optional 'uint8', 'int8', 'int16', `quant_type` and `w_quant_type` cannot both be 'int16' at the same time |
-| quant_scheme                    | string |    No    |  Path to the imported quantization parameter configuration file |
-| quant_scheme_strict_mode        | bool   |    No    |  Whether to strictly perform quantization according to quant_scheme  |
-| export_quant_scheme             | bool   |    No    |  Whether to export the quantization parameter configuration file  |
-| export_weight_range_by_channel  | bool   |    No    |  Whether to export weights quantization parameters in `bychannel` form, this parameter is recommended to be set to `True`  |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| samples_count | int | No | Specify the number of calibration sets used for quantization |
+| calibrate_method | string | No | Specify the quantization method, optional 'NoClip' or 'Kld', default is 'Kld' |
+| finetune_weights_method | string | No | Specify whether to fine-tune the weights, optional 'NoFineTuneWeights' or 'UseSquant', default is 'NoFineTuneWeights' |
+| quant_type | string | No | Specify the data quantization type, optional 'uint8', 'int8', 'int16', `quant_type` and `w_quant_type` cannot both be 'int16' at the same time |
+| w_quant_type | string | No | Specify the weight quantization type, optional 'uint8', 'int8', 'int16', `quant_type` and `w_quant_type` cannot both be 'int16' at the same time |
+| quant_scheme | string | No | Path to the imported quantization parameter configuration file |
+| quant_scheme_strict_mode | bool | No | Whether to strictly perform quantization according to quant_scheme |
+| export_quant_scheme | bool | No | Whether to export the quantization parameter configuration file |
+| export_weight_range_by_channel | bool | No | Whether to export weights quantization parameters in `bychannel` form, this parameter is recommended to be set to `True` |
 
 For the specific usage flow of mixed quantization, see [MixQuant Description](https://github.com/kendryte/nncase/blob/release/2.0/docs/MixQuant.md).
 
@@ -605,9 +605,9 @@ For the configuration description of quantization, please refer to the table abo
 
 - **Quantization Calibration Set Settings**
 
-| Name | Type                    | Description           |
-| ---- | ----------------------- | --------------------- |
-| data | List[List[np.ndarray]]  | Read calibration data |
+| Name | Type | Description |
+| --- | --- | --- |
+| data | List[List[np.ndarray]] | Read calibration data |
 
 The calibration data used in the quantization process is set through the `set_tensor_data` method. The interface parameter type is `List[List[np.ndarray]]`. For example: if the model has one input and the calibration data amount is set to 10, the dimension of the passed-in calibration data is `[10,1,3,320,320]`; if the model has two inputs and the calibration data amount is set to 10, the dimension of the passed-in calibration data is `[[10,1,3,224,224],[10,1,3,320,320]]`.
 
@@ -631,18 +631,18 @@ pip install onnxsim==0.4.36
 
 To execute the simulator inference script, you need to add the nncase plugin environment variable:
 
-- **linux**:
+- **linux**：
 
 ```shell
-# The paths in the commands below refer to the Python environment path where nncase is installed. Please adapt them to your environment.
+# 下述命令中的路径为安装 nncase 的 Python 环境的路径，请按照您的环境适配修改
 export NNCASE_PLUGIN_PATH=$NNCASE_PLUGIN_PATH:/usr/local/lib/python3.9/site-packages/
 export PATH=$PATH:/usr/local/lib/python3.9/site-packages/
 source /etc/profile
 ```
 
-- **windows**:
+- **windows**：
 
-Add the `Lib/site-packages` path under the `Python` environment where `nncase` is installed to the system environment variable `Path`.
+Adds the `Lib/site-packages` path to the system variable `Path` in the `Python` environment for the installation of `nncase`.
 
 For the **4-class printed digit recognition** scenario, here is example code for verifying output similarity:
 
@@ -655,85 +655,85 @@ import nncase
 import math
 
 def get_onnx_input(img_path,mean,std,model_input_size):
-    # Read the image; image data is generally RGB three-channel, with color range [0, 255.0]
+    # 读取图片，图片数据一般是RGB三通道，颜色范围为[0, 255.0]
     image_fp32=cv2.imread(img_path)
-    # If the model input requires RGB, convert to RGB; if it requires BGR, no conversion is needed
+    # 如果模型输入要求是RGB的，则转换为RGB格式，如果要求是BGR的，则不需要转换
     image_fp32=cv2.cvtColor(image_fp32, cv2.COLOR_BGR2RGB)
-    # Resize to the model input size
+    # 缩放成模型输入大小
     image_fp32 = cv2.resize(image_fp32, (model_input_size[0], model_input_size[1]))
-    # Data type is float32
+    # 数据类型为float32,
     image_fp32 = np.asarray(image_fp32, dtype=np.float32)
-    # Data normalization: first normalize to [0,1], then subtract the mean and divide by the standard deviation
+    # 数据标准化,先归一化到[0,1]范围内，然后减均值除方差
     image_fp32/=255.0
     for i in range(3):
         image_fp32[:, :, i] -= mean[i]
         image_fp32[:, :, i] /= std[i]
-    # Arrange as NCHW or NHWC according to the model input requirements
+    # 按照模型输入要求处理成NCHW排布或者NHWC排布
     image_fp32 = np.transpose(image_fp32, (2, 0, 1))
     return image_fp32.copy()
 
 def get_kmodel_input(img_path,mean,std,model_input_size):
-    # Read the image; image data is generally RGB three-channel, with color range [0, 255.0]
+    # 读取图片，图片数据一般是RGB三通道，颜色范围为[0, 255.0]
     image_uint8=cv2.imread(img_path)
-    # If the model input requires RGB, convert to RGB; if it requires BGR, no conversion is needed
+    # 如果模型输入要求是RGB的，则转换为RGB格式，如果要求是BGR的，则不需要转换
     image_uint8=cv2.cvtColor(image_uint8, cv2.COLOR_BGR2RGB)
-    # Resize to the model input size
+    # 缩放成模型输入大小
     image_uint8 = cv2.resize(image_uint8, (model_input_size[0], model_input_size[1]))
-    # Data type is uint8; since preprocessing was enabled during the Kmodel conversion and standardization parameters were set, standardization is not needed here for the input
+    # 数据类型为uint8,因为转换kmodel的时候开启了预处理，并且设定了标准化参数，因此这里的输入就不需要实现标准化了
     image_uint8 = np.asarray(image_uint8, dtype=np.uint8)
-    # Arrange as NCHW or NHWC according to the model input requirements
+    # 按照模型输入要求处理成NCHW排布或者NHWC排布
     image_uint8 = np.transpose(image_uint8, (2, 0, 1))
     return image_uint8.copy()
 
 def onnx_inference(onnx_path,onnx_input_data):
-    # Create ONNX inference session (load the model)
+    # 创建 ONNX 推理会话（加载模型）
     ort_session = ort.InferenceSession(onnx_path)
-    # Get the list of output names for subsequent inference calls
+    # 获取模型输出名称列表，用于后续调用推理
     output_names = []
     model_outputs = ort_session.get_outputs()
     for i in range(len(model_outputs)):
         output_names.append(model_outputs[i].name)
 
-    # Get the model's input information
-    model_input = ort_session.get_inputs()[0]             # The first input (usually there is only one)
-    model_input_name = model_input.name                   # Input name (key)
-    model_input_type = np.float32                         # Input data type; assumed to be float32 here
-    model_input_shape = model_input.shape                 # Input tensor shape (dimensions)
+    # 获取模型的输入信息
+    model_input = ort_session.get_inputs()[0]             # 第一个输入（通常只有一个）
+    model_input_name = model_input.name                   # 输入的名称（键）
+    model_input_type = np.float32                         # 输入数据类型，这里假设是 float32
+    model_input_shape = model_input.shape                 # 输入张量的形状（维度）
 
-    # Process input data; ensure it matches the model's input shape
+    # 处理输入数据,需确保和模型输入形状一致
     model_input_data = onnx_input_data.astype(model_input_type).reshape(model_input_shape)
 
-    # Run inference, passing in the input name and data, returning all output results
+    # 执行推理，传入输入名称和数据，返回所有输出结果
     onnx_results = ort_session.run(output_names, { model_input_name : model_input_data })
     return onnx_results
 
 def kmodel_inference(kmodel_path,kmodel_input_data,model_input_size):
-    # Initialize the nncase simulator
+    # 初始化nncase 模拟器
     sim = nncase.Simulator()
-    # Read the Kmodel
+    # 读取kmodel
     with open(kmodel_path, 'rb') as f:
         kmodel = f.read()
-    # Load the Kmodel
+    # 加载kmodel
     sim.load_model(kmodel)
-    # Read input data
+    # 读取输入数据
     input_shape = [1, 3, model_input_size[1], model_input_size[0]]
     dtype = sim.get_input_desc(0).dtype
-    # Process input data; ensure it matches the model's input shape
+    # 处理输入数据,需确保和模型输入形状一致
     kmodel_input = kmodel_input_data.astype(dtype).reshape(input_shape)
-    # Set the simulator's input tensor; this is a single input
+    # 设置模拟器输入tensor,此处为单输入
     sim.set_input_tensor(0, nncase.RuntimeTensor.from_numpy(kmodel_input))
-    # Simulator runs inference on the Kmodel
+    # 模拟器推理kmodel模型
     sim.run()
-    # Get inference outputs
+    # 获取推理输出
     kmodel_results = []
     for i in range(sim.outputs_size):
-        kmodel_result = sim.get_output_tensor(i).to_numpy()  # Convert to a numpy array
-        kmodel_results.append(kmodel_result)  # Save to the list
+        kmodel_result = sim.get_output_tensor(i).to_numpy()  # 转换为numpy数组
+        kmodel_results.append(kmodel_result)  # 保存到列表中
     return kmodel_results
 
 def cosine_similarity(onnx_results,kmodel_results):
     output_size=len(kmodel_results)
-    # Flatten each output to one dimension, then compute cosine similarity
+    # 将每个输出展成一维，然后计算余弦相似度
     for i in range(output_size):
         onnx_i=np.reshape(onnx_results[i], (-1))
         kmodel_i=np.reshape(kmodel_results[i], (-1))
@@ -746,19 +746,19 @@ if __name__ == '__main__':
     mean=[0,0,0]
     std=[1,1,1]
     model_input_size=[320,320]
-    # ONNX model file
+    # ONNX 模型文件
     onnx_model = "best.onnx"
-    # Kmodel file
+    # kmodel 模型文件
     kmodel_path="best.kmodel"
-    # Generate ONNX model input data
+    # 生成onnx模型输入数据
     onnx_input_data = get_onnx_input(img_path,mean,std,model_input_size)
-    # Generate Kmodel input data
+    # 生成kmodel模型输入数据
     kmodel_input_data = get_kmodel_input(img_path,mean,std,model_input_size)
-    # ONNX model inference
+    # onnx模型推理
     onnx_results = onnx_inference(onnx_model,onnx_input_data)
-    # Kmodel inference
+    # kmodel模型推理
     nncase_results = kmodel_inference(kmodel_path,kmodel_input_data,model_input_size)
-    # Compute output similarity
+    # 计算输出相似度
     cosine_similarity(onnx_results,nncase_results)
 ```
 
@@ -768,7 +768,7 @@ Save the above code into a file, replace the model in the code with your own con
 output 0 cosine similarity : 0.9995334148406982
 ```
 
-Generally, we consider the model conversion successful and deployable in real-world scenarios when the similarity is greater than 0.99.
+Generally, we consider the model conversion successful when the similarity is greater than 0.99, and it is usable in real deployment scenarios.
 
 #### Generating Input Data
 
@@ -796,33 +796,33 @@ The following is example code for data preprocessing:
 
 ```python
 def get_onnx_input(img_path,mean,std,model_input_size):
-    # Read the image; image data is generally RGB three-channel, with color range [0, 255.0]
+    # 读取图片，图片数据一般是RGB三通道，颜色范围为[0, 255.0]
     image_fp32=cv2.imread(img_path)
-    # If the model input requires RGB, convert to RGB; if it requires BGR, no conversion is needed
+    # 如果模型输入要求是RGB的，则转换为RGB格式，如果要求是BGR的，则不需要转换
     image_fp32=cv2.cvtColor(image_fp32, cv2.COLOR_BGR2RGB)
-    # Resize to the model input size
+    # 缩放成模型输入大小
     image_fp32 = cv2.resize(image_fp32, (model_input_size[0], model_input_size[1]))
-    # Data type is float32
+    # 数据类型为float32,
     image_fp32 = np.asarray(image_fp32, dtype=np.float32)
-    # Data normalization: first normalize to [0,1], then subtract the mean and divide by the standard deviation
+    # 数据标准化,先归一化到[0,1]范围内，然后减均值除方差
     image_fp32/=255.0
     for i in range(3):
         image_fp32[:, :, i] -= mean[i]
         image_fp32[:, :, i] /= std[i]
-    # Arrange as NCHW or NHWC according to the model input requirements
+    # 按照模型输入要求处理成NCHW排布或者NHWC排布
     image_fp32 = np.transpose(image_fp32, (2, 0, 1))
     return image_fp32.copy()
 
 def get_kmodel_input(img_path,mean,std,model_input_size):
-    # Read the image; image data is generally RGB three-channel, with color range [0, 255.0]
+    # 读取图片，图片数据一般是RGB三通道，颜色范围为[0, 255.0]
     image_uint8=cv2.imread(img_path)
-    # If the model input requires RGB, convert to RGB; if it requires BGR, no conversion is needed
+    # 如果模型输入要求是RGB的，则转换为RGB格式，如果要求是BGR的，则不需要转换
     image_uint8=cv2.cvtColor(image_uint8, cv2.COLOR_BGR2RGB)
-    # Resize to the model input size
+    # 缩放成模型输入大小
     image_uint8 = cv2.resize(image_uint8, (model_input_size[0], model_input_size[1]))
-    # Data type is uint8; since preprocessing was enabled during the Kmodel conversion and standardization parameters were set, standardization is not needed here for the input
+    # 数据类型为uint8,因为转换kmodel的时候开启了预处理，并且设定了标准化参数，因此这里的输入就不需要实现标准化了
     image_uint8 = np.asarray(image_uint8, dtype=np.uint8)
-    # Arrange as NCHW or NHWC according to the model input requirements
+    # 按照模型输入要求处理成NCHW排布或者NHWC排布
     image_uint8 = np.transpose(image_uint8, (2, 0, 1))
     return image_uint8.copy()
 ```
@@ -838,7 +838,7 @@ When running inference with the ONNX model and the KModel, there are several key
 In summary, the external preprocessing required by the ONNX model equals the KModel's external preprocessing **plus** its internal preprocessing. The relationship between the two can be expressed as follows:
 
 ```shell
-ONNX model external preprocessing = KModel external preprocessing + KModel internal preprocessing
+ONNX 模型外部预处理 = KModel 外部预处理 + KModel 内部预处理
 ```
 
 #### Loading the ONNX Model and Running Inference
@@ -847,24 +847,24 @@ First, use the ONNX model to complete inference and obtain the ONNX model's infe
 
 ```python
 def onnx_inference(onnx_path,onnx_input_data):
-    # Create ONNX inference session (load the model)
+    # 创建 ONNX 推理会话（加载模型）
     ort_session = ort.InferenceSession(onnx_path)
-    # Get the list of output names for subsequent inference calls
+    # 获取模型输出名称列表，用于后续调用推理
     output_names = []
     model_outputs = ort_session.get_outputs()
     for i in range(len(model_outputs)):
         output_names.append(model_outputs[i].name)
 
-    # Get the model's input information
-    model_input = ort_session.get_inputs()[0]             # The first input (usually there is only one)
-    model_input_name = model_input.name                   # Input name (key)
-    model_input_type = np.float32                         # Input data type; assumed to be float32 here
-    model_input_shape = model_input.shape                 # Input tensor shape (dimensions)
+    # 获取模型的输入信息
+    model_input = ort_session.get_inputs()[0]             # 第一个输入（通常只有一个）
+    model_input_name = model_input.name                   # 输入的名称（键）
+    model_input_type = np.float32                         # 输入数据类型，这里假设是 float32
+    model_input_shape = model_input.shape                 # 输入张量的形状（维度）
 
-    # Process input data; ensure it matches the model's input shape
+    # 处理输入数据,需确保和模型输入形状一致
     model_input_data = onnx_input_data.astype(model_input_type).reshape(model_input_shape)
 
-    # Run inference, passing in the input name and data, returning all output results
+    # 执行推理，传入输入名称和数据，返回所有输出结果
     onnx_results = ort_session.run(output_names, { model_input_name : model_input_data })
     return onnx_results
 ```
@@ -875,27 +875,27 @@ Then, use the successfully converted Kmodel for inference to obtain the Kmodel's
 
 ```python
 def kmodel_inference(kmodel_path,kmodel_input_data,model_input_size):
-    # Initialize the nncase simulator
+    # 初始化nncase 模拟器
     sim = nncase.Simulator()
-    # Read the Kmodel
+    # 读取kmodel
     with open(kmodel_path, 'rb') as f:
         kmodel = f.read()
-    # Load the Kmodel
+    # 加载kmodel
     sim.load_model(kmodel)
-    # Read input data
+    # 读取输入数据
     input_shape = [1, 3, model_input_size[1], model_input_size[0]]
     dtype = sim.get_input_desc(0).dtype
-    # Process input data; ensure it matches the model's input shape
+    # 处理输入数据,需确保和模型输入形状一致
     kmodel_input = kmodel_input_data.astype(dtype).reshape(input_shape)
-    # Set the simulator's input tensor; this is a single input
+    # 设置模拟器输入tensor,此处为单输入
     sim.set_input_tensor(0, nncase.RuntimeTensor.from_numpy(kmodel_input))
-    # Simulator runs inference on the Kmodel
+    # 模拟器推理kmodel模型
     sim.run()
-    # Get inference outputs
+    # 获取推理输出
     kmodel_results = []
     for i in range(sim.outputs_size):
-        kmodel_result = sim.get_output_tensor(i).to_numpy()  # Convert to a numpy array
-        kmodel_results.append(kmodel_result)  # Save to the list
+        kmodel_result = sim.get_output_tensor(i).to_numpy()  # 转换为numpy数组
+        kmodel_results.append(kmodel_result)  # 保存到列表中
     return kmodel_results
 ```
 
@@ -906,7 +906,7 @@ After obtaining the inference results from both the ONNX model and the Kmodel, c
 ```python
 def cosine_similarity(onnx_results,kmodel_results):
     output_size=len(kmodel_results)
-    # Flatten each output to one dimension, then compute cosine similarity
+    # 将每个输出展成一维，然后计算余弦相似度
     for i in range(output_size):
         onnx_i=np.reshape(onnx_results[i], (-1))
         kmodel_i=np.reshape(kmodel_results[i], (-1))
@@ -937,7 +937,7 @@ For a practical AI program, it includes not only model inference, but also image
 We first need to get an image, usually captured in real-time from a camera, or we can load a test image locally. After getting the image, we will get an Image object. On the K230 development board, you usually get the image through sensor.snapshot().
 
 **2️⃣ Construct Input Tensor (Prepare Data to Feed the Model)**
-Once we have the image, we need to "package" it into a format the model can process — `nncase_runtime.runtime_tensor`. This step is to feed the model a standard structured data.
+With the image, we're going to pack it into a format that models can handle. nncase_runtime. runtime_tensor. This step is to feed the model to a standard structure.
 
 **3️⃣ Preprocessing (ai2d Module)**
 The model has specific requirements for the input image, such as size, format, channel order, etc. In this step, we use the ai2d module to process the image tensor into the "look" the model requires.
@@ -953,7 +953,7 @@ The last step is to "draw" out the recognized content! We can draw detection box
 
 Summary: The core process of deployment is: get image → process into input → feed to model → get result → interpret result → display it! Once this process runs through, your model is truly "online and working"! 🎉
 
-💡 **Firmware Introduction**: Please download the latest [PreRelease firmware](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) from `github` according to your development board type to ensure that **the latest features** are supported! Or compile the firmware yourself using the latest code, see the tutorial: [Firmware Compilation](./userguide/how_to_build.md).
+💡 **Introduction to Fireware**: Please download the latest in `github` according to your development board type [PreRelease first](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) Make sure.**Latest Feature** Supported! Or self-compiled with the latest code, see:[Firmware Compilation](./userguide/how_to_build.md)。
 
 ### Get Input and Create Tensor
 
@@ -976,7 +976,7 @@ The figure above illustrates the process of acquiring the input image and creati
 - UVC camera
 
 This section provides a detailed introduction to these three input data sources.
-  
+
 #### Image File Input
 
 Read an image from the development board, create an `Image` instance, and convert the `Image` instance to the `nncase_runtime tensor` type. The example code is as follows:
@@ -987,26 +987,26 @@ import nncase_runtime as nn
 import ulab.numpy as np
 import time,image,random,gc
 
-# Please copy the test image to the data directory of the development board yourself
+# Please copy the test image to the data directory on the development board yourself
 img_path="/data/test.jpg"
 
-# Create an Image instance using the image, type is jpeg
+# Use the image to create an Image instance of the jpeg type
 img_data = image.Image(img_path)
 print(img_data)
-# Convert the image data into an Image instance of rgb888 format, this type of data has three RGB channels, with color range [0,255]
+# Convert the image data into an Image instance in rgb888 format, where the data is in the RGB three-channel format with a color range of [0,255]
 img_rgb888=img_data.to_rgb888()
 print(img_rgb888)
-# Convert the Image instance to ulab.numpy.ndarray type, this data is of HWC type
+# Convert the Image instance into a ulab.numpy.ndarray type, where the data is in HWC format
 img_hwc=img_rgb888.to_numpy_ref()
 print(img_hwc.shape)
-# Get the shape of HWC layout, use the transpose method of ulab.numpy to convert HWC to CHW layout
+# Obtain the shape in HWC layout, and use the transpose method of ulab.numpy to convert HWC to CHW layout
 shape=img_hwc.shape
 img_tmp = img_hwc.reshape((shape[0] * shape[1], shape[2]))
 img_trans = img_tmp.transpose()
 img_tmp=img_trans.copy()
 img_chw=img_tmp.reshape((shape[2],shape[0],shape[1]))
 print(img_chw.shape)
-# Use chw data to create nncase_runtime runtime_tensor, which can be used for kmodel inference
+# Use CHW data to create an nncase_runtime runtime_tensor, which can be used for kmodel model inference
 input_tensor=nn.from_numpy(img_chw)
 print(type(input_tensor))
 ```
@@ -1020,7 +1020,7 @@ The IDE print information of the above code is as follows:
 (3, 1024, 1024)
 <class 'runtime_tensor'>
 ```
-  
+
 #### MIPI Video Stream Input
 
 The k230 Sensor module is responsible for image acquisition and data processing, and supports MIPI interface cameras. The MIPI camera can collect image data through the Sensor module. The Sensor module supports multi-channel image capture, and can convert the collected image data into `nncase_runtime runtime_tensor` type for kmodel inference. For the configuration and use of the Sensor module, please refer to the [Sensor API Documentation](./api/mpp/k230_canmv_sensor_module_api_manual.md).
@@ -1042,31 +1042,31 @@ import nncase_runtime as nn
 import ulab.numpy as np
 import time,image,random,gc
 
-#-----------------------------Sensor initialization part-------------------------------
+#-----------------------------Sensor initialization-------------------------------
 # Define AI inference frame resolution
 AI_RGB888P_WIDTH = ALIGN_UP(1280, 16)
 AI_RGB888P_HEIGHT = 720
 
 sensor = Sensor()
 sensor.reset()
-# Set horizontal mirror and vertical flip. The orientation differs across boards; configure these two parameters to make the image upright
+# Set horizontal mirroring and vertical flipping; the orientation differs by development board; configure these two parameters to orient the image correctly
 #sensor.set_hmirror(False)
 #sensor.set_vflip(False)
 
-# Configure the multi-channel image output of sensor. The output format and resolution of each channel can be different, and up to three channels can be output. Refer to the sensor API documentation
-# Channel 1 is given to AI for algorithm processing, the format is RGB888P
+# Configure multi-channel image output for the sensor; each channel can have a different output image format and resolution; up to three channels can be output; refer to the Sensor API documentation
+# Channel 1 is provided to the AI for algorithm processing, in RGB888P format
 sensor.set_framesize(width = AI_RGB888P_WIDTH , height = AI_RGB888P_HEIGHT, chn=CAM_CHN_ID_1)
-# Set the output format of channel 1
+# Set the output image format for channel 1
 sensor.set_pixformat(Sensor.RGBP888, chn=CAM_CHN_ID_1)
 
 # MediaManager initialization
 MediaManager.init()
-# Start sensor
+# Start the sensor
 sensor.run()
 while True:
     #------------------------Dump a frame of image from the camera and process it----------------------------------
     print("-----------------------------------")
-    # Dump a frame of RGB888P format Image from camera channel 1
+    # Dump one RGB888P-format Image frame from camera channel 1
     img=sensor.snapshot(chn=CAM_CHN_ID_1)
     print(img)
     # Convert to ulab.numpy.ndarray format data, CHW
@@ -1103,7 +1103,7 @@ The serial output of CanMV IDE is:
 When performing AI model inference on edge devices, the **inference process usually takes a relatively long time** due to the large amount of model computation, ranging from a few milliseconds to hundreds of milliseconds. If a single-channel processing flow is used:
 
 ```text
-Image acquisition → Format conversion → Data preprocessing → Model inference → Result postprocessing → Original image drawing → Image display
+图像采集 → 格式转换 → 数据预处理 → 模型推理 → 结果后处理 → 原图绘制 → 图像显示
 ```
 
 This serial execution method will cause high image display latency. Especially when the model is large or system resources are limited, the frame update becomes noticeably slower, affecting the user experience.
@@ -1129,7 +1129,7 @@ import nncase_runtime as nn
 import ulab.numpy as np
 import time,image,random,gc
 
-#-----------------------------Sensor/Display initialization part-------------------------------
+#-----------------------------Sensor/Display initialization-------------------------------
 
 # Define screen display resolution
 DISPLAY_WIDTH = ALIGN_UP(800, 16)
@@ -1141,42 +1141,42 @@ AI_RGB888P_HEIGHT = 720
 
 sensor = Sensor()
 sensor.reset()
-# Set horizontal mirror and vertical flip. The orientation differs across boards; configure these two parameters to make the image upright
+# Set horizontal mirroring and vertical flipping; the orientation differs by board; configure these two parameters to orient the image correctly
 #sensor.set_hmirror(False)
 #sensor.set_vflip(False)
 
-# Configure the multi-channel image output of sensor. The output format and resolution of each channel can be different, and up to three channels can be output. Refer to the sensor API documentation
-# Channel 0 is directly given to display VO, the format is YUV420
+# Configure multi-channel image output for the sensor; each channel can have a different output image format and resolution; up to three channels can be output; refer to the Sensor API documentation
+# Channel 0 is provided directly to display VO, in YUV420 format
 sensor.set_framesize(width = DISPLAY_WIDTH, height = DISPLAY_HEIGHT,chn=CAM_CHN_ID_0)
 sensor.set_pixformat(Sensor.YUV420SP,chn=CAM_CHN_ID_0)
-# Channel 1 is given to AI for algorithm processing, the format is RGB888P
+# Channel 1 is provided to the AI for algorithm processing, in RGB888P format
 sensor.set_framesize(width = AI_RGB888P_WIDTH , height = AI_RGB888P_HEIGHT, chn=CAM_CHN_ID_1)
-# Set the output format of channel 1
+# Set the output image format for channel 1
 sensor.set_pixformat(Sensor.RGBP888, chn=CAM_CHN_ID_1)
 
-# Bind the camera image of channel 0 to the screen to prevent the AI inference process of the other channel from being too slow and affecting the display process, causing stuttering
+# Bind the camera image from channel 0 to the screen to prevent the AI inference process on the other channel from being too slow and affecting the display process, resulting in stuttering
 sensor_bind_info = sensor.bind_info(x = 0, y = 0, chn = CAM_CHN_ID_0)
 Display.bind_layer(**sensor_bind_info, layer = Display.LAYER_VIDEO1)
 
-# OSD image initialization, create a transparent image with the same size as the screen resolution for drawing AI inference results
+# Initialize the OSD image and create a transparent image with the same resolution as the screen for drawing AI inference results
 osd_img = image.Image(DISPLAY_WIDTH, DISPLAY_HEIGHT, image.ARGB8888)
 
-# Set to LT9611 display, default 1920x1080
+# Set the display to LT9611; the default is 1920x1080
 #Display.init(Display.LT9611,width=DISPLAY_WIDTH,height=DISPLAY_HEIGHT,osd_num=1, to_ide = True)
-## If using ST7701 LCD screen for display, default 800*480, also supports 640*480, etc. Refer to the Display module API documentation for details
+## If using an ST7701 LCD screen, the default is 800*480; 640*480 and others are also supported; refer to the Display module API documentation for details
 Display.init(Display.ST7701, width=DISPLAY_WIDTH,height=DISPLAY_HEIGHT,osd_num=1, to_ide=True)
 
-# Limit the frame rate of the bind channel to prevent the producer from being too fast
+# Limit the frame rate of the bound channel to prevent the producer from running too fast
 sensor._set_chn_fps(chn = CAM_CHN_ID_0, fps = Display.fps())
 
-# Media initialization
+# media initialization
 MediaManager.init()
-# Start sensor
+# Start the sensor
 sensor.run()
 while True:
     #------------------------Dump a frame of image from the camera and process it----------------------------------
     print("---------------------------------")
-    # Dump a frame of RGB888P format Image from camera channel 1
+    # Dump one RGB888P-format Image frame from camera channel 1
     img=sensor.snapshot(chn=CAM_CHN_ID_1)
     print(img)
     # Convert to ulab.numpy.ndarray format data, CHW
@@ -1186,9 +1186,9 @@ while True:
     runtime_tensor=nn.from_numpy(img_np)
     print(type(runtime_tensor))
     osd_img.clear()
-    osd_img.draw_string_advanced( 20 , 20, 32, "This simulates drawing results", color=(0,255,0))
+    osd_img.draw_string_advanced( 20 , 20, 32, "Simulate drawing result here", color=(0,255,0))
     print("---------------------------------")
-    #------------------------Display detection box results on the screen----------------------------------------
+    #------------------------Display the detection box results on the screen----------------------------------------
     Display.show_image(osd_img)
     gc.collect()
 
@@ -1213,10 +1213,10 @@ The serial output of CanMV IDE is:
 <class 'runtime_tensor'>
 ---------------------------------
 ```
-  
+
 #### UVC Video Stream Input
 
-k230 MicroPython supports USB cameras after version 1.3. The UVC module provides camera detection, configuration, and image acquisition functions, supporting single-camera operation. The acquired video stream image can also be used as input to the kmodel for inference. The UVC inference process is shown in the figure below:
+k230 MicroPython supports the USB camera after version 1.3. The UVC module provides camera detection, configuration and image collection functions to support the single camera operation. The captured video stream image can also be reasoned as an input to the KModel model. The UVC reasoning process is as follows:
 
 ![uvc_process](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/99bf4c229c83.png)
 
@@ -1237,14 +1237,14 @@ from nonai2d import CSC
 DISPLAY_WIDTH = ALIGN_UP(800, 16)
 DISPLAY_HEIGHT = 480
 
-# Define AI inference frame resolution, only supports resolutions supported by the USB camera
+# Define the AI inference frame resolution; only resolutions supported by USB cameras are supported
 AI_RGB888P_WIDTH = 640
 AI_RGB888P_HEIGHT = 480
 
-# CSC module implements format conversion
+# The CSC module performs format conversion
 csc = CSC(0, CSC.PIXEL_FORMAT_RGB_888)
 
-# Use ST7701 LCD screen for display, default 800*480, also supports 640*480, etc. Refer to the Display module API documentation for details
+# Display on the ST7701 LCD screen. The default is 800*480; 640*480 and others are also supported. For details, refer to the Display module API documentation
 Display.init(Display.ST7701, width=DISPLAY_WIDTH, height=DISPLAY_HEIGHT, to_ide=True)
 
 # MediaManager initialization
@@ -1268,7 +1268,7 @@ UVC.start(cvt=True)
 
 while True:
     print("-------------------------------------------")
-    # Get a frame of image from UVC
+    # Get one frame from UVC
     img = UVC.snapshot()
     print(type(img))
     if img is not None:
@@ -1285,11 +1285,11 @@ while True:
         runtime_tensor=nn.from_numpy(img_np_chw)
         print(type(runtime_tensor))
         ############################################
-        # Here you can implement model preprocessing->inference->postprocessing->drawing results
+        # Model preprocessing -> inference -> postprocessing -> result rendering can be implemented here
         ############################################
-        # Display image on screen
+        # Display the image on the screen
         Display.show_image(img)
-        # Release img cache
+        # Release the img cache
         img.__del__()
         gc.collect()
     print("-------------------------------------------")
@@ -1318,7 +1318,7 @@ The serial output of CanMV IDE is:
 <class 'runtime_tensor'>
 -------------------------------------------
 ```
-  
+
 ### Image Tensor Preprocessing
 
 We have previously successfully converted image data into a tensor, but here's the issue—this tensor may not match the model's "appetite." For example, the size might be wrong, or the color channels might be incorrect. At this point, it's our turn to process the tensor and transform it into a format acceptable by the model. This entire processing procedure is called "preprocessing," and the one that does this work is today's protagonist — the **ai2d module**!
@@ -1364,7 +1364,7 @@ In the MicroPython solution, common image preprocessing operations are typically
 - **Affine**
 - **Shift**
 
-Using the `ai2d` module can effectively reduce the CPU computation burden and improve preprocessing efficiency, making it suitable for image adaptation operations before model inference. For detailed API usage, see the official documentation: [ai2d API Documentation](./api/nncase/k230_canmv_nncase_runtime_api_manual.md#nncase-runtime-ai2d).
+Use the `ai2d` module to effectively reduce the CPU operating burden and improve the efficiency of pre-processing and apply to image fit-out operations before model reasoning. The relevant API method is described in official documents:[ai2d API document](./api/nncase/k230_canmv_nncase_runtime_api_manual.md#nncase_runtimeai2d)。
 
 ```{attention}
 (1) **Affine and Resize are mutually exclusive**: They cannot be enabled simultaneously; only one geometric transformation can be selected.  
@@ -1383,8 +1383,7 @@ import nncase_runtime as nn
 import ulab.numpy as np
 import time,image,random,gc
 
-# Calculate the padding scaling ratio and the padding sizes in the four directions (top, bottom, left, right).
-# This is one-sided padding where top and left padding sizes are 0, and padding is applied to the bottom and right.
+# Calculate the padding scaling ratio and the padding sizes in the four directions: top, bottom, left, and right. This is one-sided padding, with the top and left padding sizes both set to 0, and padding applied at the bottom and right.
 def letterbox_pad_param(input_size,output_size):
     ratio_w = output_size[0] / input_size[0]  # Width scaling ratio
     ratio_h = output_size[1] / input_size[1]   # Height scaling ratio
@@ -1407,38 +1406,34 @@ AI_RGB888P_HEIGHT = 720
 # Model input resolution
 model_input_size=[320,320]
 
-# Assume here we have an image tensor of size [AI_RGB888P_WIDTH, AI_RGB888P_HEIGHT],
-# which can be obtained from the data source in the previous section
+# Assume that there is an image tensor of size [AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT], which can be obtained from the data source in the previous section
 ai2d_input_tensor
 # Initialize an empty tensor for ai2d output
 input_init_data = np.ones((1,3,model_input_size[1],model_input_size[0]),dtype=np.uint8)
 ai2d_output_tensor = nn.from_numpy(input_init_data)
 
-#------------------------Configure ai2d preprocessing method----------------------------------------
-# Initialize ai2d preprocessing and configure the ai2d pad+resize preprocessing.
-# The input resolution of the preprocessing process is the image resolution,
-# and the output resolution meets the model's input requirements.
-# This implements the process: tensor -> ai2d preprocess -> tensor -> kmodel.
+#------------------------Configure the ai2d preprocessing method----------------------------------------
+# Initialize ai2d preprocessing and configure ai2d pad+resize preprocessing. The input resolution of the preprocessing process is the image resolution, and the output resolution is the required model input resolution, implementing tensor->ai2d preprocess->tensor->kmodel
 ai2d=nn.ai2d()
-# Configure the input/output data types and formats of the ai2d module
+# Configure the input and output data types and formats of the ai2d module
 ai2d.set_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)
-# Calculate the padding sizes in the four directions based on the long-side ratio
+# Calculate the padding sizes required in the four directions according to the long-side ratio
 top,bottom,left,right,ratio=letterbox_pad_param([AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT],model_input_size)
-# Set the pad parameters: top/bottom/left/right padding sizes and the specific pixel values for the three channels
+# Set the pad parameters, including the padding sizes in the top, bottom, left, and right directions and the specific pixel values for padding the three channels
 ai2d.set_pad_param(True,[0,0,0,0,top,bottom,left,right], 0, [128,128,128])
 # Set the resize parameters and configure the interpolation method
 ai2d.set_resize_param(True,nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)
-# Set the input/output dimensions of the ai2d module and build the builder instance
+# Set the input and output dimensions of the ai2d module and build the builder instance
 ai2d_builder = ai2d.build([1,3,AI_RGB888P_HEIGHT,AI_RGB888P_WIDTH], [1,3,model_input_size[1],model_input_size[0]])
 
-#------------------------Execute ai2d preprocessing step----------------------------------------
+#------------------------Execute the ai2d preprocessing steps----------------------------------------
 # Execute the preprocessing process
 ai2d_builder.run(ai2d_input_tensor, ai2d_output_tensor)
-# Convert the preprocessed runtime_tensor to ulab.numpy.ndarray format
+# Convert the preprocessed runtime_tensor into the ulab.numpy.ndarray format
 ai2d_output_np=ai2d_output_tensor.to_numpy()
 print("ai2d output shape:",ai2d_output_np.shape)
 
-#Exit the loop and release resources
+# Exit the loop and release resources
 del ai2d
 nn.shrink_memory_pool()
 ```
@@ -1456,7 +1451,7 @@ Based on the interfaces provided by the `nncase_runtime` module, the application
 The encapsulation module is located at `/sdcard/libs/AI2D.py` after flashing the firmware. For the provided interfaces, see: [ai2d_module_api_manual](./api/aidemo/ai2d_module_api_manual.md).
 
 To help users better implement the preprocessing process, the Ai2d documentation provides examples for the five preprocessing methods and visualizes the processing results. For example documentation, see the link: [Ai2d Example Documentation](./example/ai/ai2d_examples.md).
-  
+
 ### KPU Inference
 
 We have already preprocessed the image and the input tensor is ready—now it's finally time for the **main character to appear**, that is, our "Neural Network Acceleration Unit"—**KPU**!
@@ -1581,23 +1576,23 @@ def nms(boxes,scores,thresh):
         for ovr_i,ind in enumerate(ovr):
             if ind < thresh:
                 new_order.append(order[ovr_i])
-        # The box indices are stored here. uint16 is used to prevent overflow when the number of boxes exceeds 255 (ulab supports uint8/int8/uint16/int16/float)
+        # Store box indices here; use uint16 to prevent overflow when the number of boxes exceeds 255 (ulab supports uint8/int8/uint16/int16/float)
         order = np.array(new_order,dtype=np.uint16)
     return keep
 
-# Assume that results contains the model inference output data
+# Assume results contains the model inference output data
 results=[]
 
 #------------------------Post-processing steps for inference output----------------------------------------
-# The model has only one output, that is, the shape of results[0] is [1, 8，2100]; convert it to [2100,8] to conveniently process each box in sequence
+# The model output contains only one item, i.e., the shape of results[0] is [1, 8，2100], converted to [2100,8] to conveniently process each box sequentially
 output_data=results[0][0].transpose()
-# The first four values of each box are the center-point coordinates, width, and height
+# The first four values of each box are the center point coordinates and width and height
 boxes_ori = output_data[:,0:4]
-# The remaining data are the scores for each class; use argmax to find the class index with the highest score and the score value
+# The remaining values are the scores for each class; use argmax to find the class index and score with the highest score
 class_ori = output_data[:,4:]
 class_res=np.argmax(class_ori,axis=-1)
 scores_ = np.max(class_ori,axis=-1)
-# Filter boxes by confidence threshold (discard those below the threshold), and process the coordinates as x1,y1,x2,y2, the top-left and bottom-right coordinates of the box. Note the proportional transformation, converting the input-resolution coordinates (model_input_size) to original-image coordinates (AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT)
+# Filter boxes by confidence threshold (discard those below the threshold), and process the coordinates as x1,y1,x2,y2, which are the top-left and bottom-right coordinates of the box; note the scale transformation, converting the input-resolution coordinates (model_input_size) to the original-image coordinates (AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT)
 boxes,inds,scores=[],[],[]
 for i in range(len(boxes_ori)):
     if scores_[i]>confidence_threshold:
@@ -1609,16 +1604,16 @@ for i in range(len(boxes_ori)):
         boxes.append([x1,y1,x2,y2])
         inds.append(class_res[i])
         scores.append(scores_[i])
-#If there are still boxes after the first round of filtering, continue processing the next frame
+# If boxes remain after the first filtering pass, continue processing the next frame
 if len(boxes)!=0:
     # Convert the list to ulab.numpy.ndarray for convenient processing
     boxes = np.array(boxes)
     scores = np.array(scores)
     inds = np.array(inds)
-    # NMS process to remove redundant overlapping boxes; keep is the list of indices of the boxes remaining after NMS processing
+    # NMS process, removing redundant overlapping boxes; keep is the list of indices of the remaining boxes after NMS
     keep = nms(boxes,scores,nms_threshold)
     dets = np.concatenate((boxes, scores.reshape((len(boxes),1)), inds.reshape((len(boxes),1))), axis=1)
-    # Obtain the final detection box results
+    # Get the final detection box results
     det_res = []
     for keep_i in keep:
         det_res.append(dets[keep_i])
@@ -1629,7 +1624,7 @@ if len(boxes)!=0:
 The above code provides the post-processing steps for the YOLOv8 four-class printed digit recognition model. The post-processing here is entirely implemented using MicroPython modules, and the efficiency is not high.
 
 In response to this characteristic, we use C++ to encapsulate the YOLO-related post-processing. YOLO-related models can use this method, refer to: [yolo_battle](./example/ai/yolo_battle.md).
-  
+
 ### Result Drawing
 
 Now we have the recognition results! We know the "identity" and "position" of each digit, and the next step is to make these results **"visible"**—that is, draw detection boxes on the image, label the digits, and tell everyone: "Look! There's a 1 here!" "That's a 3 over there!"
@@ -1644,7 +1639,7 @@ The following figure shows the process of drawing results:
 
 ![draw_result](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/388cdce4fc79.png)
 
-Taking the detection boxes of **four-class printed digit recognition** as an example, the coordinates of the detection boxes we calculated are based on the input original image resolution. If we want to display them on the screen, we need to convert the coordinates proportionally to the coordinates under the screen resolution, and then draw the effect on the `osd_img` of the initialized transparent image, and then call the `show_image` method of the `Display` module to display. Here is the core code (this code is for illustration only and cannot be run directly):
+By **Print numeric recognition in four categories**, the coordinates of the detection frames that we calculate are based on input resolution, and if we want to display them on the screen, we need to convert the scales, for example, to the coordinates below the resolution of the screen, and then draw the effects into an initial transparent image. `osd_img` Go on, then call. `Display` Modules `show_image` method to achieve the display. The core code is given here (this code is only illustrative and cannot be run directly) as follows:
 
 ```python
 import os,sys
@@ -1653,31 +1648,31 @@ import ulab.numpy as np
 import time,image,random,gc
 from libs.Utils import *
 
-#-----------------------------Display初始化部分-------------------------------
+#-----------------------------Display initialization section-------------------------------
 
-# 定义屏幕显示分辨率
+# Define the screen display resolution
 DISPLAY_WIDTH = ALIGN_UP(800, 16)
 DISPLAY_HEIGHT = 480
 
-# 定义AI推理帧分辨率
+# Define the AI inference frame resolution
 AI_RGB888P_WIDTH = ALIGN_UP(1280, 16)
 AI_RGB888P_HEIGHT = 720
 labels=["0","1","2","3"]
 max_boxes_num = 30
-# 获取颜色值
+# Get the color values
 colors=get_colors(len(labels))
 
-# OSD图像初始化,创建一帧和屏幕分辨率同样大的透明图像，用于绘制AI推理结果
+# OSD image initialization, create a transparent image of the same size as the screen resolution for drawing AI inference results
 osd_img = image.Image(DISPLAY_WIDTH, DISPLAY_HEIGHT, image.ARGB8888)
 
-# 设置为st7701,默认800*480
+# Set to st7701, default 800*480
 Display.init(Display.ST7701,width=DISPLAY_WIDTH,height=DISPLAY_HEIGHT,osd_num=1, to_ide = True)
 
-# 这里取了前max_boxes_num的框，防止框数量过多
+# Here, take the first max_boxes_num boxes to prevent the number of boxes from being too large
 det_res = det_res[:max_boxes_num, :]
-#------------------------绘制检测框结果----------------------------------------
+#------------------------Drawing detection box results----------------------------------------
 osd_img.clear()
-# 分别处理每一个框，将原图坐标(AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT)转换成显示屏幕坐标(DISPLAY_WIDTH,DISPLAY_HEIGHT)
+# Process each box separately, converting the original image coordinates (AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT) into display screen coordinates (DISPLAY_WIDTH,DISPLAY_HEIGHT)
 for det in det_res:
     x_1, y_1, x_2, y_2 = map(lambda pos: int(round(pos, 0)), det[:4])
     draw_x= int(x_1 * DISPLAY_WIDTH // AI_RGB888P_WIDTH)
@@ -1686,15 +1681,15 @@ for det in det_res:
     draw_h = int((y_2 - y_1) * DISPLAY_HEIGHT // AI_RGB888P_HEIGHT)
     osd_img.draw_rectangle(draw_x,draw_y, draw_w, draw_h, color=colors[int(det[5])],thickness=4)
     osd_img.draw_string_advanced( draw_x , max(0,draw_y-50), 24, labels[int(det[5])] + " {0:.3f}".format(det[4]), color=colors[int(det[5])])
-#------------------------在屏幕显示检测框结果----------------------------------------
+#------------------------Displaying detection box results on the screen----------------------------------------
 Display.show_image(osd_img)
 ```
 
 Through the above steps, we have basically completed the complete steps of developing an application using MicroPython. Users need to have a good understanding of the entire process of model inference starting from model conversion.
-  
+
 ### Display Device Introduction
 
-For display output, k230 provides three display devices, and you can choose to use one of the three methods: `HDMI/LCD screen/IDE`. The API documentation for the corresponding module can be found at the link: [Display Module API Documentation](./api/mpp/k230_canmv_display_module_api_manual.md). The following describes these three methods:
+For display output, K230 provides three display devices that you can choose to use `HDMI/LCD Screen/IDE` one of the three ways. The API document for the corresponding module is linked to:[Display Module API Document](./api/mpp/k230_canmv_display_module_api_manual.md). The three approaches are described below:
 
 🏷️ **HDMI**: The device type is `LT9611`, and you can refer to the API documentation to check the supported resolution, frame rate, number of osd, and whether to display synchronously with the IDE during initialization. In dual-channel AI inference, an OSD transparent image of the same size as the screen display resolution is generally created for drawing inference results. When calling the `Display.show_image` interface, you need to pay attention to the layer number of the OSD display. OSD only supports display in the four layers `LAYER_OSD0`/`LAYER_OSD1`/`LAYER_OSD2`/`LAYER_OSD3`. The example code is as follows:
 
@@ -1736,7 +1731,7 @@ Display.init(Display.ST7701, width=DISPLAY_WIDTH,height=DISPLAY_HEIGHT,osd_num=1
 MediaManager.init()
 ```
 
-🏷️ **CanMV IDE Preview Window**: The device type is `VIRT`, and you can refer to the API documentation to check the supported resolution, frame rate, and number of osd during initialization. In this mode, the image effect is only viewed in the preview window in the upper right corner of the IDE, and is not displayed on an external screen. Users can configure between [64,64] to [4096,4096] and frame rate 1~200. The example code is as follows:
+🏷️ **CanMV IDE preview window**: The device type `VIRT` allows you to view the resolution, frame rate, number of osd supported at initialization by reference to the API document. This mode only allows you to view image effects in the IDE top right preview window and not display content on the external screen. Users can be configured between [64,64] and [4096,4096] and frame rate 1 to 200. The following is an example code:
 
 ```python
 import os,sys
@@ -1797,7 +1792,7 @@ import time,image,random,gc
 from libs.Utils import *
 
 #-----------------------------Other necessary methods---------------------------------------------
-# Implementation of non-maximum suppression for multi-object detection
+# Multi-object detection: implementation of the non-maximum suppression method
 def nms(boxes,scores,thresh):
     """Pure Python NMS baseline."""
     x1,y1,x2,y2 = boxes[:, 0],boxes[:, 1],boxes[:, 2],boxes[:, 3]
@@ -1831,7 +1826,7 @@ def nms(boxes,scores,thresh):
         for ovr_i,ind in enumerate(ovr):
             if ind < thresh:
                 new_order.append(order[ovr_i])
-        # Box indices are stored here; using uint16 avoids overflow when the number of boxes exceeds 255 (ulab supports uint8/int8/uint16/int16/float)
+        # Store the box indices here; use uint16 to avoid overflow when the number of boxes exceeds 255 (ulab supports uint8/int8/uint16/int16/float)
         order = np.array(new_order,dtype=np.uint16)
     return keep
 
@@ -1839,7 +1834,7 @@ def nms(boxes,scores,thresh):
 def letterbox_pad_param(input_size,output_size):
     ratio_w = output_size[0] / input_size[0]  # Width scaling ratio
     ratio_h = output_size[1] / input_size[1]   # Height scaling ratio
-    ratio = min(ratio_w, ratio_h)  # Select the smaller scaling ratio
+    ratio = min(ratio_w, ratio_h)  # Use the smaller scaling ratio
     new_w = int(ratio * input_size[0])  # New width
     new_h = int(ratio * input_size[1])  # New height
     dw = (output_size[0] - new_w) / 2  # Width difference
@@ -1852,46 +1847,46 @@ def letterbox_pad_param(input_size,output_size):
 
 
 if __name__=="__main__":
-    # Please copy the test image to the development board's sdcard directory by yourself
+    # Please copy the test image to the development board's sdcard directory yourself
     img_path="/sdcard/test.jpg"
-    
-    # Use the image to create an Image instance of the jpeg type
+
+    # Create an Image instance from the image; the type is jpeg
     img_data = image.Image(img_path)
     img_width=img_data.width()
     img_height=img_data.height()
-    # Convert the image data into an rgb888-format Image instance. This data type has three RGB channels, with a color range of [0,255]
+    # Convert the image data into an rgb888 Image instance; this data type has three RGB channels, with the color range at [0,255]
     img_rgb888=img_data.to_rgb888()
-    # Convert the Image instance into an ulab.numpy.ndarray type. This data is in HWC layout
+    # Convert the Image instance into the ulab.numpy.ndarray type; this data is in HWC layout
     img_hwc=img_rgb888.to_numpy_ref()
-    # Obtain the shape of the HWC layout and use ulab.numpy's transpose method to convert HWC to CHW layout
+    # Obtain the shape in HWC layout and use ulab.numpy's transpose method to convert HWC to CHW layout
     shape=img_hwc.shape
     img_tmp = img_hwc.reshape((shape[0] * shape[1], shape[2]))
     img_trans = img_tmp.transpose()
     img_tmp=img_trans.copy()
     img_chw=img_tmp.reshape((shape[2],shape[0],shape[1]))
-    # Use the CHW data to create an nncase_runtime runtime_tensor, which can be used for kmodel inference
+    # Use CHW data to create an nncase_runtime runtime_tensor for kmodel inference
     ai2d_input_tensor=nn.from_numpy(img_chw)
-    
-    
+
+
     #-----------------------------AI model initialization-------------------------------
-    # Kmodel model path
+    # Kmodel path
     kmodel_path="/sdcard/best.kmodel"
     # Class labels
     labels = ["0","1","2","3"]
     # Model input resolution
     model_input_size=[320,320]
-    # Other parameter settings, including the threshold, maximum number of detection boxes, etc.
+    # Other parameter settings, including the threshold and maximum number of detection boxes
     confidence_threshold = 0.5
     nms_threshold = 0.4
     max_boxes_num = 30
     # Colors for boxes of different classes
     colors=get_colors(len(labels))
-    
-    # Initialize ai2d preprocessing and configure ai2d padding+resize preprocessing. The preprocessing input resolution is the image resolution, and the output resolution is the resolution required by the model input, implementing the image->preprocess->model process
+
+    # Initialize ai2d preprocessing and configure ai2d padding+resize preprocessing; the preprocessing input resolution is the image resolution, and the output resolution is the resolution required by the model input, implementing the image->preprocess->model process
     ai2d=nn.ai2d()
     # Configure the input and output data types and formats of the ai2d module
     ai2d.set_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)
-    # Set the padding parameters, including the top, bottom, left, and right padding sizes and the specific padding values for the three channels
+    # Set the padding parameters: the top, bottom, left, and right padding sizes and the specific padding values for the three channels
     top,bottom,left,right,ratio=letterbox_pad_param([img_width,img_height],model_input_size)
     ai2d.set_pad_param(True,[0,0,0,0,top,bottom,left,right], 0, [128,128,128])
     # Set the resize parameters and configure the interpolation method
@@ -1901,38 +1896,38 @@ if __name__=="__main__":
     # Initialize an empty tensor for the ai2d output
     input_init_data = np.ones((1,3,model_input_size[1],model_input_size[0]),dtype=np.uint8)
     kpu_input_tensor = nn.from_numpy(input_init_data)
-    
+
     # Create a kpu instance
     kpu=nn.kpu()
-    # Load the kmodel model
+    # Load the kmodel
     kpu.load_kmodel(kmodel_path)
-    
-    #------------------------Preprocessing steps before inference----------------------------------------
+
+    #------------------------Preprocessing before inference----------------------------------------
     # Execute the preprocessing process
     ai2d_builder.run(ai2d_input_tensor, kpu_input_tensor)
     #------------------------Use kpu to complete model inference--------------------------------------
-    # Set the 0th input of kpu to the tensor processed by ai2d. If there are multiple inputs, they can be set in sequence
+    # Set the 0th input of kpu to the tensor after ai2d preprocessing; if there are multiple inputs, they can be set sequentially
     kpu.set_input_tensor(0,kpu_input_tensor)
-    # Perform model inference on kpu
+    # Perform model inference on the kpu
     kpu.run()
-    #------------------------Obtain the output after model inference----------------------------------------
-    # Obtain the output tensor of model inference and convert it to ulab.numpy.ndarray data for post-processing
+    #------------------------Get the output after model inference----------------------------------------
+    # Get the output tensor of the model inference and convert it into ulab.numpy.ndarray data for post-processing
     results=[]
     for i in range(kpu.outputs_size()):
         output_i_tensor = kpu.get_output_tensor(i)
         result_i = output_i_tensor.to_numpy()
         results.append(result_i)
         del output_i_tensor
-    #------------------------Post-processing steps for inference output----------------------------------------
-    # The model has only one output, that is, the shape of results[0] is [1, 8，2100]. Convert it to [2100,8] to conveniently process each box in sequence
+    #------------------------Post-processing of the inference output----------------------------------------
+    # The model has only one output, that is, the shape of results[0] is [1, 8，2100]; convert it to [2100,8] to conveniently process each box in sequence
     output_data=results[0][0].transpose()
-    # The first four values of each box are the center-point coordinates and width and height
+    # The first four data items of each box are the center-point coordinates and width and height
     boxes_ori = output_data[:,0:4]
-    # The remaining values are the score for each class. Use argmax to find the class number and score with the highest value
+    # The remaining data are the scores for each class; use argmax to find the class number and score with the highest score
     class_ori = output_data[:,4:]
     class_res=np.argmax(class_ori,axis=-1)
     scores_ = np.max(class_ori,axis=-1)
-    # Filter boxes using the confidence threshold (discard boxes below the confidence threshold), and process the coordinates as x1,y1,x2,y2, representing the upper-left and lower-right coordinates of the box. Pay attention to proportional transformation, converting the input-resolution coordinates (model_input_size) to the original-image coordinates (img_width,img_height)
+    # Filter boxes using the confidence threshold (discard those below the confidence threshold), and process the coordinates as x1,y1,x2,y2, representing the upper-left and lower-right coordinates of the box; note the proportional transformation from the input resolution coordinates (model_input_size) to the original image coordinates (img_width,img_height)
     boxes,inds,scores=[],[],[]
     for i in range(len(boxes_ori)):
         if scores_[i]>confidence_threshold:
@@ -1944,13 +1939,13 @@ if __name__=="__main__":
             boxes.append([x1,y1,x2,y2])
             inds.append(class_res[i])
             scores.append(scores_[i])
-    # If boxes remain after the first filtering round, continue processing the next frame
+    #If there are boxes after the first filtering round, continue processing the next frame
     if len(boxes)!=0:
         # Convert the list to ulab.numpy.ndarray for convenient processing
         boxes = np.array(boxes)
         scores = np.array(scores)
         inds = np.array(inds)
-        # The NMS process removes redundant overlapping boxes, and keep is the list of indices after removing overlapping boxes through NMS
+        # NMS process; remove redundant overlapping boxes, and keep is the index list after NMS removes overlapping boxes
         keep = nms(boxes,scores,nms_threshold)
         dets = np.concatenate((boxes, scores.reshape((len(boxes),1)), inds.reshape((len(boxes),1))), axis=1)
         # Obtain the final detection box results
@@ -1961,7 +1956,7 @@ if __name__=="__main__":
         # Keep the first max_box_num entries to prevent too many detection boxes
         det_res = det_res[:max_boxes_num, :]
         #------------------------Draw the detection box results----------------------------------------
-        # Process and draw each box individually
+        # Process and draw each box separately
         for det in det_res:
             x_1, y_1, x_2, y_2 = map(lambda pos: int(round(pos, 0)), det[:4])
             draw_x= int(x_1)
@@ -1995,8 +1990,8 @@ import ulab.numpy as np
 import time,image,random,gc
 from libs.Utils import *
 
-#-----------------------------Other necessary methods---------------------------------------------
-# Multi-object detection: implementation of non-maximum suppression
+#-----------------------------其他必要方法---------------------------------------------
+# 多目标检测 非最大值抑制方法实现
 def nms(boxes,scores,thresh):
     """Pure Python NMS baseline."""
     x1,y1,x2,y2 = boxes[:, 0],boxes[:, 1],boxes[:, 2],boxes[:, 3]
@@ -2030,19 +2025,19 @@ def nms(boxes,scores,thresh):
         for ovr_i,ind in enumerate(ovr):
             if ind < thresh:
                 new_order.append(order[ovr_i])
-        # Box indices are stored here. uint16 is used to prevent overflow when the number of boxes exceeds 255 (ulab supports uint8/int8/uint16/int16/float)
+        # 这里存的是框索引，用uint16避免框数超过255时溢出（ulab支持uint8/int8/uint16/int16/float）
         order = np.array(new_order,dtype=np.uint16)
     return keep
 
-# Calculate the padding scaling ratio and the top, bottom, left, and right padding sizes
+# 计算padding缩放比例和上下左右padding大小
 def letterbox_pad_param(input_size,output_size):
-    ratio_w = output_size[0] / input_size[0]  # Width scaling ratio
-    ratio_h = output_size[1] / input_size[1]   # Height scaling ratio
-    ratio = min(ratio_w, ratio_h)  # Use the smaller scaling ratio
-    new_w = int(ratio * input_size[0])  # New width
-    new_h = int(ratio * input_size[1])  # New height
-    dw = (output_size[0] - new_w) / 2  # Width difference
-    dh = (output_size[1] - new_h) / 2  # Height difference
+    ratio_w = output_size[0] / input_size[0]  # 宽度缩放比例
+    ratio_h = output_size[1] / input_size[1]   # 高度缩放比例
+    ratio = min(ratio_w, ratio_h)  # 取较小的缩放比例
+    new_w = int(ratio * input_size[0])  # 新宽度
+    new_h = int(ratio * input_size[1])  # 新高度
+    dw = (output_size[0] - new_w) / 2  # 宽度差
+    dh = (output_size[1] - new_h) / 2  # 高度差
     top = int(round(0))
     bottom = int(round(dh * 2 + 0.1))
     left = int(round(0))
@@ -2050,122 +2045,122 @@ def letterbox_pad_param(input_size,output_size):
     return top, bottom, left, right,ratio
 
 
-#-----------------------------Sensor/Display initialization section-------------------------------
+#-----------------------------Sensor/Display初始化部分-------------------------------
 
-# Define the screen display resolution
+# 定义屏幕显示分辨率
 DISPLAY_WIDTH = ALIGN_UP(800, 16)
 DISPLAY_HEIGHT = 480
 
-# Define the AI inference frame resolution
+# 定义AI推理帧分辨率
 AI_RGB888P_WIDTH = ALIGN_UP(1280, 16)
 AI_RGB888P_HEIGHT = 720
 
 sensor = Sensor()
 sensor.reset()
-# Set horizontal mirroring and vertical flipping. The orientation differs between boards, so configure these two parameters to orient the image correctly
+# 设置水平镜像和垂直翻转，不同板子的方向不同，通过配置这两个参数使画面转正
 #sensor.set_hmirror(False)
 #sensor.set_vflip(False)
 
-# Configure multi-channel image output from the sensor. The image format and resolution of each channel may differ, and up to three channels can be output. Refer to the sensor API documentation
-# Channel 0 is sent directly to the display VO in YUV420 format
+# 配置sensor的多通道出图，每个通道的出图格式和分辨率可以不同，最多可以出三路图，参考sensor API文档
+# 通道0直接给到显示VO，格式为YUV420
 sensor.set_framesize(width = DISPLAY_WIDTH, height = DISPLAY_HEIGHT,chn=CAM_CHN_ID_0)
 sensor.set_pixformat(Sensor.YUV420SP,chn=CAM_CHN_ID_0)
-# Channel 1 is sent to the AI for algorithm processing in RGB888P format
+# 通道1给到AI做算法处理，格式为RGB888P
 sensor.set_framesize(width = AI_RGB888P_WIDTH , height = AI_RGB888P_HEIGHT, chn=CAM_CHN_ID_1)
 sensor.set_pixformat(Sensor.RGBP888, chn=CAM_CHN_ID_1)
 
-# Bind the camera image from channel 0 to the screen to prevent slow AI inference on another channel from affecting the display process and causing stuttering
+# 绑定通道0的摄像头图像到屏幕，防止另一个通道的AI推理过程太慢影响显示过程，导致出现卡顿效果
 sensor_bind_info = sensor.bind_info(x = 0, y = 0, chn = CAM_CHN_ID_0)
 Display.bind_layer(**sensor_bind_info, layer = Display.LAYER_VIDEO1)
 
-# Initialize the OSD image and create a transparent image with the same resolution as the screen for drawing AI inference results
+# OSD图像初始化,创建一帧和屏幕分辨率同样大的透明图像，用于绘制AI推理结果
 osd_img = image.Image(DISPLAY_WIDTH, DISPLAY_HEIGHT, image.ARGB8888)
 
-## Set to LT9611 display. The default is 1920x1080
+## 设置为LT9611显示，默认1920x1080
 #Display.init(Display.LT9611,width=DISPLAY_WIDTH,height=DISPLAY_HEIGHT,osd_num=1, to_ide = True)
-# If using an ST7701 LCD screen, the default is 800*480; 640*480 and other resolutions are also supported. Refer to the Display module API documentation for details
+# 如果使用ST7701的LCD屏幕显示，默认800*480,还支持640*480等，具体参考Display模块API文档
 Display.init(Display.ST7701, width=DISPLAY_WIDTH,height=DISPLAY_HEIGHT,osd_num=1, to_ide=True)
 
-# Limit the frame rate of the bound channel to prevent the producer from running too fast
+# 限制bind通道的帧率，防止生产者太快
 sensor._set_chn_fps(chn = CAM_CHN_ID_0, fps = Display.fps())
 
 
-#-----------------------------AI model initialization section-------------------------------
-# Kmodel model path
+#-----------------------------AI模型初始化部分-------------------------------
+# Kmodel模型路径
 kmodel_path="/sdcard/best.kmodel"
-# Class labels
+# 类别标签
 labels = ["0","1","2","3"]
-# Model input resolution
+# 模型输入分辨率
 model_input_size=[320,320]
-# Other parameter settings, including thresholds, the maximum number of detection boxes, etc.
+# 其它参数设置，包括阈值、最大检测框数量等
 confidence_threshold = 0.3
 nms_threshold = 0.4
 max_boxes_num = 50
-# Colors for boxes of different classes
+# 不同类别框的颜色
 colors=get_colors(len(labels))
 
-# Initialize ai2d preprocessing and configure ai2d padding+resize preprocessing. The preprocessing input resolution is the image resolution, and the output resolution is the required model input resolution, implementing the image->preprocess->model process
+# 初始化ai2d预处理，并配置ai2d padding+resize预处理，预处理过程输入分辨率为图片分辨率，输出分辨率模型输入的需求分辨率，实现image->preprocess->model的过程
 ai2d=nn.ai2d()
-# Configure the input and output data types and formats of the ai2d module
+# 配置ai2d模块的输入输出数据类型和格式
 ai2d.set_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)
-# Set the padding parameters, including the top, bottom, left, and right padding sizes and the specific values for padding the three channels
+# 设置padding的参数，上下左右padding的大小和三个通道padding的具体值
 top,bottom,left,right,ratio=letterbox_pad_param([AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT],model_input_size)
 ai2d.set_pad_param(True,[0,0,0,0,top,bottom,left,right], 0, [128,128,128])
-# Set the resize parameters and configure the interpolation method
+# 设置resize参数，配置插值方法
 ai2d.set_resize_param(True,nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)
-# Set the input and output dimensions of the ai2d module and build the builder instance
+# 设置ai2d模块的输入输出维度，并构建builder实例
 ai2d_builder = ai2d.build([1,3,AI_RGB888P_HEIGHT,AI_RGB888P_WIDTH], [1,3,model_input_size[1],model_input_size[0]])
-# Initialize an empty tensor for the ai2d output and kpu input. Since the ai2d output is generally sent directly to the kpu, a shared variable is used here
+# 初始化一个空的tensor，用于ai2d输出和kpu输入，因为一般ai2d的输出会直接送给kpu，因此这里使用一个变量共用
 input_init_data = np.ones((1,3,model_input_size[1],model_input_size[0]),dtype=np.uint8)
 kpu_input_tensor = nn.from_numpy(input_init_data)
 
 
-# Create a kpu instance
+# 创建kpu实例
 kpu=nn.kpu()
-# Load the kmodel model
+# 加载kmodel模型
 kpu.load_kmodel(kmodel_path)
 
-# Initialize media
+# media初始化
 MediaManager.init()
-# Start the sensor
+# 启动sensor
 sensor.run()
-# Test the frame rate
+# 测试帧率
 fps = time.clock()
 while True:
     fps.tick()
-    #------------------------Dump and process one frame of camera imagery----------------------------------
-    # Dump one RGB888P Image frame from camera channel 1
+    #------------------------从摄像头dump一帧图像并处理----------------------------------
+    # 从摄像头1通道dump一帧RGB888P格式的Image图像
     img=sensor.snapshot(chn=CAM_CHN_ID_1)
-    # Convert the data to ulab.numpy.ndarray format in CHW
+    # 转换成ulab.numpy.ndarray格式的数据，CHW
     img_np=img.to_numpy_ref()
-    # Create an nncase_runtime.tensor for preprocessing by ai2d
+    # 创建nncase_runtime.tensor用于给到ai2d进行预处理
     ai2d_input_tensor=nn.from_numpy(img_np)
-    #------------------------Preprocessing steps before inference----------------------------------------
-    # Execute the preprocessing process
+    #------------------------推理前的预处理步骤----------------------------------------
+    # 执行预处理过程
     ai2d_builder.run(ai2d_input_tensor, kpu_input_tensor)
-    #------------------------Use the kpu for model inference--------------------------------------
-    # Set the kpu's first input to the tensor output by ai2d preprocessing. If there are multiple inputs, set them in sequence
+    #------------------------使用kpu完成模型推理--------------------------------------
+    # 设置kpu的第0个输入为ai2d预处理后的tensor，如果有多个，可以依次设置
     kpu.set_input_tensor(0,kpu_input_tensor)
-    # Run model inference on the kpu
+    # 在kpu上执行模型推理
     kpu.run()
-    #------------------------Retrieve the model inference output----------------------------------------
-    # Retrieve the output tensor from model inference and convert it to ulab.numpy.ndarray data for post-processing
+    #------------------------获取模型推理结束的输出----------------------------------------
+    # 获取模型推理的输出tensor，并将其转换成ulab.numpy.ndarray数据进行后处理
     results=[]
     for i in range(kpu.outputs_size()):
         output_i_tensor = kpu.get_output_tensor(i)
         result_i = output_i_tensor.to_numpy()
         results.append(result_i)
         del output_i_tensor
-    #------------------------Post-processing steps for inference output----------------------------------------
-    # The YOLOv8 detection model has only one output, that is, the shape of results[0] is [1,box_dim，box_num], and results[0][0] represents [box_dim,box_num]. Converting it to [box_num,box_dim] makes it convenient to process each box in sequence
+    #------------------------推理输出的后处理步骤----------------------------------------
+    # YOLOv8检测模型输出只有1个，也就是results[0]的shape为[1,box_dim，box_num]，results[0][0]表示[box_dim,box_num]，转换成[box_num,box_dim]方便依次处理每个框
     output_data=results[0][0].transpose()
-    # The first four data points of each box are the center coordinates and width and height
+    # 每个框前四个数据为中心点坐标和宽高
     boxes_ori = output_data[:,0:4]
-    # The remaining data are the scores for each class. Use argmax to find the class index with the highest score and its score value
+    # 剩余数据为每个类别的分数，通过argmax找到分数最大的类别编号和分数值
     class_ori = output_data[:,4:]
     class_res=np.argmax(class_ori,axis=-1)
     scores_ = np.max(class_ori,axis=-1)
-    # Filter boxes using the confidence threshold (discard those below the threshold), and process the coordinates as x1,y1,x2,y2, which are the upper-left and lower-right coordinates of the box. Note the scaling transformation from the input resolution coordinates (model_input_size) to the original image coordinates (AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT)
+    # 通过置信度阈值筛选框（小于置信度阈值的丢弃），同时处理坐标为x1,y1,x2,y2，为框的左上和右下的坐标,注意比例变换，将输入分辨率坐标(model_input_size)转换成原图坐标(AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT)
     boxes,inds,scores=[],[],[]
     for i in range(len(boxes_ori)):
         if scores_[i]>confidence_threshold:
@@ -2178,25 +2173,25 @@ while True:
             inds.append(class_res[i])
             scores.append(scores_[i])
     osd_img.clear()
-    #If there are boxes after the first filtering round, continue processing the next frame
+    #如果第一轮筛选后有框，继续下一帧处理
     if len(boxes)!=0:
-        # Convert the list to ulab.numpy.ndarray for processing
+        # 将list转换成ulab.numpy.ndarray方便处理
         boxes = np.array(boxes)
         scores = np.array(scores)
         inds = np.array(inds)
-        # NMS process to remove redundant overlapping boxes. keep is the list of indices remaining after NMS removes overlapping boxes
+        # NMS过程,去除重叠的冗余框，keep为NMS去除重叠框后的索引列表
         keep = nms(boxes,scores,nms_threshold)
         dets = np.concatenate((boxes, scores.reshape((len(boxes),1)), inds.reshape((len(boxes),1))), axis=1)
-        # Obtain the final detection box results
+        # 得到最后的检测框的结果
         det_res = []
         for keep_i in keep:
             det_res.append(dets[keep_i])
         det_res = np.array(det_res)
-        # Keep the first max_box_num entries to prevent too many detection boxes
+        # 去前max_box_num个，防止检测框过多
         det_res = det_res[:max_boxes_num, :]
-        #------------------------Draw the detection box results----------------------------------------
+        #------------------------绘制检测框结果----------------------------------------
         osd_img.clear()
-        # Process each box separately, converting the original image coordinates (AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT) to display screen coordinates (DISPLAY_WIDTH,DISPLAY_HEIGHT)
+        # 分别处理每一个框，将原图坐标(AI_RGB888P_WIDTH,AI_RGB888P_HEIGHT)转换成显示屏幕坐标(DISPLAY_WIDTH,DISPLAY_HEIGHT)
         for det in det_res:
             x_1, y_1, x_2, y_2 = map(lambda pos: int(round(pos, 0)), det[:4])
             draw_x= int(x_1 * DISPLAY_WIDTH // AI_RGB888P_WIDTH)
@@ -2204,13 +2199,13 @@ while True:
             draw_w = int((x_2 - x_1) * DISPLAY_WIDTH // AI_RGB888P_WIDTH)
             draw_h = int((y_2 - y_1) * DISPLAY_HEIGHT // AI_RGB888P_HEIGHT)
             osd_img.draw_rectangle(draw_x,draw_y, draw_w, draw_h, color=colors[int(det[5])],thickness=4)
-            osd_img.draw_string_advanced( draw_x , max(0,draw_y-50), 24, "Class:"+labels[int(det[5])] + " Score:{0:.3f}".format(det[4]), color=colors[int(det[5])])
-    #------------------------Display the detection box results on the screen----------------------------------------
+            osd_img.draw_string_advanced( draw_x , max(0,draw_y-50), 24, "类别:"+labels[int(det[5])] + " 分数:{0:.3f}".format(det[4]), color=colors[int(det[5])])
+    #------------------------在屏幕显示检测框结果----------------------------------------
     Display.show_image(osd_img)
     print("det fps:",fps.fps())
     gc.collect()
 
-#Exit the loop and release resources
+#退出循环，释放资源
 del ai2d
 del kpu
 sensor.stop()
@@ -2266,18 +2261,18 @@ python classify/train.py --model yolov5n-cls.pt --data cat_dog --epochs 100 --ba
 
 Model conversion requires installing the following libraries in the training environment:
 
-```Shell
-# linux platform: nncase and nncase-kpu can be installed online, nncase-2.x requires dotnet-7
+```shell
+# Linux platform: nncase and nncase-kpu can be installed online; nncase-2.x requires installing dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
 pip install nncase==2.11.0
 pip install nncase-kpu==2.11.0
 
-# windows platform: please install dotnet-7 by yourself and add environment variables. nncase can be installed online via pip, but the nncase-kpu library requires offline installation. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl from https://github.com/kendryte/nncase/releases
-# Enter the corresponding python environment and use pip to install in the directory where nncase_kpu-2.*-py2.py3-none-win_amd64.whl is downloaded
+# Windows platform: Please install dotnet-7 and add environment variables yourself. Installing nncase online with pip is supported, but the nncase-kpu library requires offline installation. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl from https://github.com/kendryte/nncase/releases
+# Enter the corresponding python environment and use pip to install it in the download directory of nncase_kpu-2.*-py2.py3-none-win_amd64.whl
 pip install nncase_kpu-2.*-py2.py3-none-win_amd64.whl
 
-# In addition to nncase and nncase-kpu, the script also uses the following libraries:
+# Other libraries used by the script besides nncase and nncase-kpu include:
 pip install onnx==1.15.0
 pip install onnxruntime==1.19.0
 pip install onnxsim==0.4.36
@@ -2290,27 +2285,27 @@ wget https://download.kendryte.com/developer/k230/yolo_files/test_yolov5.zip
 unzip test_yolov5.zip
 ```
 
-According to the following commands, first export the `pt` model under `runs/train-cls/exp/weights` to an `onnx` model, then convert it to a `kmodel` model:
+As ordered, yes. `runs/train-cls/exp/weights` Down `pt` Model Export First As `onnx` Model, convert to `kmodel` Models:
 
 ```shell
-# Export onnx, please choose the pt model path yourself
+# Export onnx; please choose the pt model path yourself
 python export.py --weight runs/train-cls/exp/weights/best.pt --imgsz 224 --batch 1 --include onnx
 cd test_yolov5/classify
-# Replace the images in the test directory with a portion of your own training data, convert kmodel, please choose the onnx model path yourself, the generated kmodel is in the same directory level as the onnx model
+# Replace the images in the test directory with part of your own training data. Please choose the kmodel and onnx model paths yourself. The generated kmodel is in the same directory as the onnx model
 python to_kmodel.py --target k230 --model ../../runs/train-cls/exp/weights/best.onnx --dataset ../test --input_width 224 --input_height 224 --ptq_option 0
 cd ../../
 ```
 
 💡 **Model Conversion Script (to_kmodel.py) Parameter Description**:
 
-| Parameter Name | Description     | Notes                                                         | Type  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | Target Platform | Options are k230/cpu, corresponding to k230 kpu and cpu;                         | str   |
-| model        | Model Path | The path of the ONNX model to be converted;                                        | str   |
-| dataset      | Calibration Image Set  | Image data used for model conversion, used in the quantization stage, can be taken from a portion of the training data                    | str   |
-| input_width  | Input Width | Width of the model input                                             | int   |
-| input_height | Input Height | Height of the model input                                             | int   |
-| ptq_option   | Quantization Method | Quantization strategies are `Kld` and `NoClip`, combining data and weights quantization precision, 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| Parameter Name | Description | Notes | Type |
+| --- | --- | --- | --- |
+| target | Target Platform | Options are k230/cpu, corresponding to k230 kpu and cpu; | str |
+| model | Model Path | The path of the ONNX model to be converted; | str |
+| dataset | Calibration Image Set | Image data used for model conversion, used in the quantization stage, can be taken from a portion of the training data | str |
+| input_width | Input Width | Width of the model input | int |
+| input_height | Input Height | Height of the model input | int |
+| ptq_option | Quantization Method | Quantization strategies are `Kld` and `NoClip`, combining data and weights quantization precision, 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### Deploying Models on k230 Using MicroPython
 
@@ -2336,20 +2331,20 @@ from libs.YOLO import YOLOv5
 
 - **Parameter Description**
 
-| Parameter Name         | Description           | Notes                                                         | Type         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | Task Type       | Supports three types of tasks, options are 'classify'/'detect'/'segment';        | str          |
-| mode             | Inference Mode       | Supports two inference modes, options are 'image'/'video', 'image' means inference image, 'video' means inference on real-time video stream captured by camera; | str          |
-| kmodel_path      | kmodel Path     | Path of the kmodel copied to the development board;                                   | str          |
-| labels           | Category Label List   | Label names for different categories;                                         | list[str]    |
-| rgb888p_size     | Inference Frame Resolution   | Resolution of the current frame for inference, such as [1920,1080], [1280,720], [640,640];      | list[int]    |
-| model_input_size | Model Input Resolution | Input resolution when training the YOLOv5 model, such as [224,224], [320,320], [640,640]; | list[int]    |
-| display_size     | Display Resolution     | Set when the inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]); | list[int]    |
-| conf_thresh      | Confidence Threshold     | Category confidence threshold for classification tasks, object confidence threshold for detection and segmentation tasks, such as 0.5; | float【0~1】 |
-| nms_thresh       | nms Threshold        | Non-maximum suppression threshold, required for detection and segmentation tasks;                       | float【0~1】 |
-| mask_thresh      | mask Threshold       | Binarization threshold for segmenting objects in detection boxes in segmentation tasks;             | float【0~1】 |
-| max_boxes_num    | Maximum Number of Detection Boxes   | Maximum number of detection boxes allowed to be returned in one frame;                         | int          |
-| debug_mode       | Debug Mode       | Whether the timing function takes effect, options 0/1, 0 means no timing, 1 means timing;            | int【0/1】   |
+| Parameter Name | Description | Notes | Type |
+| --- | --- | --- | --- |
+| task_type | Task Type | Supports three types of tasks, options are 'classify'/'detect'/'segment'; | str |
+| mode | Inference Mode | Supports two inference modes, options are 'image'/'video', 'image' means inference image, 'video' means inference on real-time video stream captured by camera; | str |
+| kmodel_path | kmodel Path | Path of the kmodel copied to the development board; | str |
+| labels | Category Label List | Label names for different categories; | list[str] |
+| rgb888p_size | Inference Frame Resolution | Resolution of the current frame for inference, such as [1920,1080], [1280,720], [640,640]; | list[int] |
+| model_input_size | Model Input Resolution | Input resolution when training the YOLOv5 model, such as [224,224], [320,320], [640,640]; | list[int] |
+| display_size | Display Resolution | Set when the inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]); | list[int] |
+| conf_thresh | Confidence Threshold | Category confidence threshold for classification tasks, object confidence threshold for detection and segmentation tasks, such as 0.5; | float【0~1】 |
+| nms_thresh | nms Threshold | Non-maximum suppression threshold, required for detection and segmentation tasks; | float【0~1】 |
+| mask_thresh | mask Threshold | Binarization threshold for segmenting objects in detection boxes in segmentation tasks; | float【0~1】 |
+| max_boxes_num | Maximum Number of Detection Boxes | Maximum number of detection boxes allowed to be returned in one frame; | int |
+| debug_mode | Debug Mode | Whether the timing function takes effect, options 0/1, 0 means no timing, 1 means timing; | int【0/1】 |
 
 ##### Deploy Model for Image Inference
 
@@ -2363,7 +2358,7 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is only an example, please modify it to your own test image, model path, label name, model input size for custom scenarios
+    # 这里仅为示例，自定义场景请修改为您自己的测试图片、模型路径、标签名称、模型输入大小
     img_path="/data/test.jpg"
     kmodel_path="/data/best.kmodel"
     labels = ["cat","dog"]
@@ -2372,7 +2367,7 @@ if __name__=="__main__":
     confidence_threshold = 0.5
     img,img_ori=read_image(img_path)
     rgb888p_size=[img.shape[2],img.shape[1]]
-    # Initialize YOLOv5 instance
+    # 初始化YOLOv5实例
     yolo=YOLOv5(task_type="classify",mode="image",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,conf_thresh=confidence_threshold,debug_mode=0)
     yolo.config_preprocess()
     res=yolo.run(img)
@@ -2394,22 +2389,22 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is only an example, please modify it to your own model path, label name, model input size for custom scenarios
+    # 这里仅为示例，自定义场景请修改为您自己的模型路径、标签名称、模型输入大小
     kmodel_path="/data/best.kmodel"
     labels = ["cat","dog"]
     model_input_size=[224,224]
 
-    # Display mode, "auto" automatically selects the screen driver according to the development board model; you can also explicitly specify hdmi/lcd/st7701, etc. For values, see the PipeLine manual
+    # 显示模式，"auto"按开发板型号自动选择屏驱动；也可显式指定hdmi/lcd/st7701等，取值见PipeLine手册
     display_mode="auto"
-    # None indicates the default resolution of the display driver; enter [width, height] when specifying one
+    # None表示使用屏驱动的默认分辨率；需要指定时填[宽, 高]
     display_size=None
     rgb888p_size=[640,360]
     confidence_threshold = 0.5
     pl=PipeLine(rgb888p_size=rgb888p_size,display_mode=display_mode,display_size=display_size)
     pl.create()
-    # Obtain the actual display resolution after create
+    # create之后再取实际显示分辨率
     display_size=pl.get_display_size()
-    # Initialize YOLOv5 instance
+    # 初始化YOLOv5实例
     yolo=YOLOv5(task_type="classify",mode="video",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,display_size=display_size,conf_thresh=confidence_threshold,debug_mode=0)
     yolo.config_preprocess()
     while True:
@@ -2472,18 +2467,18 @@ yolo detect train data=fall_det.yaml model=yolov8n.pt epochs=300 imgsz=320
 
 Model conversion requires installing the following libraries in the training environment:
 
-```Shell
-# Linux platform: nncase and nncase-kpu can be installed online, nncase-2.x requires installing dotnet-7
+```shell
+# On Linux, nncase and nncase-kpu can be installed online, while nncase-2.x requires dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
 pip install nncase==2.11.0
 pip install nncase-kpu==2.11.0
 
-# Windows platform: Please install dotnet-7 yourself and add environment variables. pip can be used for online installation of nncase, but the nncase-kpu library needs to be installed offline. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl at https://github.com/kendryte/nncase/releases
-# Enter the corresponding python environment, and use pip to install in the download directory of nncase_kpu-2.*-py2.py3-none-win_amd64.whl
+# On Windows, install dotnet-7 yourself and add the environment variable. pip can be used to install nncase online, but the nncase-kpu library must be installed offline. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl from https://github.com/kendryte/nncase/releases
+# Enter the corresponding python environment and use pip to install it in the download directory of nncase_kpu-2.*-py2.py3-none-win_amd64.whl
 pip install nncase_kpu-2.*-py2.py3-none-win_amd64.whl
 
-# In addition to nncase and nncase-kpu, other libraries used by the script include:
+# Besides nncase and nncase-kpu, other libraries used by the script include:
 pip install onnx==1.15.0
 pip install onnxruntime==1.19.0
 pip install onnxsim==0.4.36
@@ -2496,27 +2491,27 @@ wget https://download.kendryte.com/developer/k230/yolo_files/test_yolov8.zip
 unzip test_yolov8.zip
 ```
 
-Follow the commands below to first export the `pt` model under `runs/detect/train/weights` to an `onnx` model, and then convert it to a `kmodel` model:
+As ordered, yes. `runs/detect/train/weights` Down `pt` Model Export First As `onnx` Model, convert to `kmodel` Models:
 
 ```shell
-# Export onnx, please select the pt model path yourself
+# Export onnx; choose the pt model path yourself
 yolo export model=runs/detect/train/weights/best.pt format=onnx imgsz=320
 cd test_yolov8/detect
-# Replace the images in the test directory with part of your own training data, convert kmodel, please select the onnx model path yourself, the generated kmodel is in the same directory level as the onnx model
+# Replace the images in the test directory with some of your own training data, convert to kmodel, choose the onnx model path yourself, and the generated kmodel will be in the same directory as the onnx model
 python to_kmodel.py --target k230 --model ../../runs/detect/train/weights/best.onnx --dataset ../test --input_width 320 --input_height 320 --ptq_option 1
 cd ../../
 ```
 
 💡 **Description of Model Conversion Script (to_kmodel.py) Parameters**:
 
-| Parameter Name | Description | Details                                                                                                                                                                                                                                                                                                                                                                                          | Type       |
-| -------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| target         | Target platform | Options are k230/cpu, corresponding to k230 kpu and cpu;                                                                                                                                                                                                                                                                                                                                  | str        |
-| model          | Model path | Path to the ONNX model to be converted;                                                                                                                                                                                                                                                                                                                                                  | str        |
-| dataset        | Calibration image set | Image data used during model conversion, used in the quantization stage, you can take some images from the training set to replace                                                                                                                                                                                                                                                  | str        |
-| input_width    | Input width | Width of the model input                                                                                                                                                                                                                                                                                                                                                                | int        |
-| input_height   | Input height | Height of the model input                                                                                                                                                                                                                                                                                                                                                               | int        |
-| ptq_option     | Quantization method | Quantization strategies are `Kld` and `NoClip`, combined with the quantization precision of data and weights, 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| Parameter Name | Description | Details | Type |
+| --- | --- | --- | --- |
+| target | Target platform | Options are k230/cpu, corresponding to k230 kpu and cpu; | str |
+| model | Model path | Path to the ONNX model to be converted; | str |
+| dataset | Calibration image set | Image data used during model conversion, used in the quantization stage, you can take some images from the training set to replace | str |
+| input_width | Input width | Width of the model input | int |
+| input_height | Input height | Height of the model input | int |
+| ptq_option | Quantization method | Quantization strategies are `Kld` and `NoClip`, combined with the quantization precision of data and weights, 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### Deploying the Model on k230 Using MicroPython
 
@@ -2542,22 +2537,22 @@ from libs.YOLO import YOLOv8
 
 - **Parameter Description**
 
-| Parameter Name   | Description                  | Details                                                                                                                                                                                                            | Type          |
-| ---------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| task_type        | Task type                    | Supports four tasks, options are 'classify'/'detect'/'segment'/'obb';                                                                                                                                                  | str           |
-| mode             | Inference mode               | Supports two inference modes, options are 'image'/'video', 'image' means inferring image, 'video' means inferring real-time video stream captured by camera;                                                  | str           |
-| kmodel_path      | kmodel path                  | Path to kmodel copied to the development board;                                                                                                                                                                  | str           |
-| labels           | Category label list          | Label names for different categories;                                                                                                                                                                           | list[str]     |
-| rgb888p_size     | Inference frame resolution   | Resolution of the current inference frame, such as [1920,1080], [1280,720], [640,640];                                                                                                                          | list[int]     |
-| model_input_size | Model input resolution       | Input resolution when training the YOLOv8 model, such as [224,224], [320,320], [640,640];                                                                                                                       | list[int]     |
-| display_size     | Display resolution           | Set when inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]);                                                                                                                                | list[int]     |
-| conf_thresh      | Confidence threshold         | Category confidence threshold for classification tasks, object confidence threshold for detection and segmentation tasks, such as 0.5;                                                                          | float【0~1】 |
-| nms_thresh       | nms threshold                | Non-maximum suppression threshold, required for detection and segmentation tasks;                                                                                                                                | float【0~1】 |
-| mask_thresh      | mask threshold               | Binarization threshold for segmenting objects in the detection box in segmentation tasks;                                                                                                                       | float【0~1】 |
-| max_boxes_num    | Maximum number of detection boxes | Maximum number of detection boxes allowed to be returned in one frame of image;                                                                                                                                  | int           |
-| kp_num           | Number of keypoints          | Number of keypoints in the keypoint detection task;                                                                                                                                                             | int           |
-| kp_dim           | Keypoint dimension           | Dimension of keypoints in the keypoint detection task, only 2 and 3 are supported, determined by the training model;                                                                                          | int【2/3】   |
-| debug_mode       | Debug mode                   | Whether the timing function takes effect, options are 0/1, 0 is no timing, 1 is timing;                                                                                                                          | int【0/1】   |
+| Parameter Name | Description | Details | Type |
+| --- | --- | --- | --- |
+| task_type | Task type | Supports four tasks, options are 'classify'/'detect'/'segment'/'obb'; | str |
+| mode | Inference mode | Supports two inference modes, options are 'image'/'video', 'image' means inferring image, 'video' means inferring real-time video stream captured by camera; | str |
+| kmodel_path | kmodel path | Path to kmodel copied to the development board; | str |
+| labels | Category label list | Label names for different categories; | list[str] |
+| rgb888p_size | Inference frame resolution | Resolution of the current inference frame, such as [1920,1080], [1280,720], [640,640]; | list[int] |
+| model_input_size | Model input resolution | Input resolution when training the YOLOv8 model, such as [224,224], [320,320], [640,640]; | list[int] |
+| display_size | Display resolution | Set when inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]); | list[int] |
+| conf_thresh | Confidence threshold | Category confidence threshold for classification tasks, object confidence threshold for detection and segmentation tasks, such as 0.5; | float【0~1】 |
+| nms_thresh | nms threshold | Non-maximum suppression threshold, required for detection and segmentation tasks; | float【0~1】 |
+| mask_thresh | mask threshold | Binarization threshold for segmenting objects in the detection box in segmentation tasks; | float【0~1】 |
+| max_boxes_num | Maximum number of detection boxes | Maximum number of detection boxes allowed to be returned in one frame of image; | int |
+| kp_num | Number of keypoints | Number of keypoints in the keypoint detection task; | int |
+| kp_dim | Keypoint dimension | Dimension of keypoints in the keypoint detection task, only 2 and 3 are supported, determined by the training model; | int【2/3】 |
+| debug_mode | Debug mode | Whether the timing function takes effect, options are 0/1, 0 is no timing, 1 is timing; | int【0/1】 |
 
 ##### Deploying Model for Image Inference
 
@@ -2571,7 +2566,7 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is just an example, please modify to your own test image, model path, label name, model input size for custom scenarios
+    # 这里仅为示例，自定义场景请修改为您自己的测试图片、模型路径、标签名称、模型输入大小
     img_path="/data/test.jpg"
     kmodel_path="/data/best.kmodel"
     labels = ["fall"]
@@ -2581,7 +2576,7 @@ if __name__=="__main__":
     nms_threshold=0.45
     img,img_ori=read_image(img_path)
     rgb888p_size=[img.shape[2],img.shape[1]]
-    # Initialize YOLOv8 instance
+    # 初始化YOLOv8实例
     yolo=YOLOv8(task_type="detect",mode="image",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,conf_thresh=confidence_threshold,nms_thresh=nms_threshold,max_boxes_num=50,debug_mode=0)
     yolo.config_preprocess()
     res=yolo.run(img)
@@ -2603,29 +2598,29 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is just an example, please modify to your own model path, label name, model input size for custom scenarios
+    # 这里仅为示例，自定义场景请修改为您自己的模型路径、标签名称、模型输入大小
     kmodel_path="/data/best.kmodel"
     labels = ["fall"]
     model_input_size=[320,320]
 
-    # Display mode, "auto" automatically selects the screen driver according to the development board model; hdmi/lcd/st7701, etc. can also be explicitly specified. See the PipeLine manual for available values
+    # 显示模式，"auto"按开发板型号自动选择屏驱动；也可显式指定hdmi/lcd/st7701等，取值见PipeLine手册
     display_mode="auto"
-    # None means using the default resolution of the screen driver; enter [width, height] when specifying one
+    # None表示使用屏驱动的默认分辨率；需要指定时填[宽, 高]
     display_size=None
     rgb888p_size=[640,360]
     confidence_threshold = 0.5
     nms_threshold=0.45
-    # Initialize PipeLine
+    # 初始化PipeLine
     pl=PipeLine(rgb888p_size=rgb888p_size,display_mode=display_mode,display_size=display_size)
     pl.create()
-    # Get the actual display resolution after create()
+    # create之后再取实际显示分辨率
     display_size=pl.get_display_size()
-    # Initialize YOLOv8 instance
+    # 初始化YOLOv8实例
     yolo=YOLOv8(task_type="detect",mode="video",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,display_size=display_size,conf_thresh=confidence_threshold,nms_thresh=nms_threshold,max_boxes_num=50,debug_mode=0)
     yolo.config_preprocess()
     while True:
         with ScopedTiming("total",1):
-            # Frame by frame inference
+            # 逐帧推理
             img=pl.get_frame()
             res=yolo.run(img)
             yolo.draw_result(res,pl.osd_img)
@@ -2680,18 +2675,18 @@ yolo segment train data=fruits_seg.yaml model=yolo11n-seg.pt epochs=100 imgsz=32
 
 Model conversion requires installing the following libraries in the training environment:
 
-```Shell
-# linux platform: nncase and nncase-kpu can be installed online, nncase-2.x requires installing dotnet-7
+```shell
+# On Linux, nncase and nncase-kpu can be installed online; nncase-2.x requires installing dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
 pip install nncase==2.11.0
 pip install nncase-kpu==2.11.0
 
-# windows platform: please install dotnet-7 yourself and add environment variables. nncase can be installed online using pip, but the nncase-kpu library needs to be installed offline. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl from https://github.com/kendryte/nncase/releases
-# Enter the corresponding python environment, and use pip to install in the download directory of nncase_kpu-2.*-py2.py3-none-win_amd64.whl
+# On Windows, please install dotnet-7 and add the environment variables. pip can be used to install nncase online, but the nncase-kpu library must be installed offline. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl from https://github.com/kendryte/nncase/releases
+# Enter the corresponding Python environment and use pip to install it in the download directory of nncase_kpu-2.*-py2.py3-none-win_amd64.whl
 pip install nncase_kpu-2.*-py2.py3-none-win_amd64.whl
 
-# In addition to nncase and nncase-kpu, other libraries used in the script include:
+# In addition to nncase and nncase-kpu, the script also uses the following libraries:
 pip install onnx==1.15.0
 pip install onnxruntime==1.19.0
 pip install onnxsim==0.4.36
@@ -2704,13 +2699,13 @@ wget https://download.kendryte.com/developer/k230/yolo_files/test_yolo11.zip
 unzip test_yolo11.zip
 ```
 
-Follow the commands below to first export the `pt` model under `runs/segment/train/weights` as an `onnx` model, and then convert it to a `kmodel` model:
+As ordered, yes. `runs/segment/train/weights` Down `pt` Model Export First As `onnx` Model, convert to `kmodel` Models:
 
 ```shell
-# Export onnx, please select the pt model path by yourself
+# Export onnx; please select the pt model path
 yolo export model=runs/segment/train/weights/best.pt format=onnx imgsz=320
 cd test_yolo11/segment
-# The images in test can be selected from the training set to replace some. To convert kmodel, please select the onnx model path by yourself. The generated kmodel is in the same directory as the onnx model
+# Images in test can be replaced with a subset selected from the training set. Please select the kmodel and onnx model paths. The generated kmodel is placed in the same directory as the onnx model.
 python to_kmodel.py --target k230 --model ../../runs/segment/train/weights/best.onnx --dataset ../test --input_width 320 --input_height 320 --ptq_option 1
 cd ../../
 ```
@@ -2718,13 +2713,13 @@ cd ../../
 💡 **Model conversion script (to_kmodel.py) parameter description**:
 
 | Parameter Name | Description | Instructions | Type |
-| -------------- | ----------- | ------------ | ---- |
-| target         | Target platform | Options are k230/cpu, corresponding to k230 kpu and cpu; | str |
-| model          | Model path | The path of the ONNX model to be converted; | str |
-| dataset        | Calibration image set | The image data used during model conversion, used in the quantization stage, can be taken from a part of the training set to replace | str |
-| input_width    | Input width | The width of the model input | int |
-| input_height   | Input height | The height of the model input | int |
-| ptq_option     | Quantization method | The quantization strategy is `Kld` and `NoClip`, combining the quantization precision of data and weights. 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| --- | --- | --- | --- |
+| target | Target platform | Options are k230/cpu, corresponding to k230 kpu and cpu; | str |
+| model | Model path | The path of the ONNX model to be converted; | str |
+| dataset | Calibration image set | The image data used during model conversion, used in the quantization stage, can be taken from a part of the training set to replace | str |
+| input_width | Input width | The width of the model input | int |
+| input_height | Input height | The height of the model input | int |
+| ptq_option | Quantization method | The quantization strategy is `Kld` and `NoClip`, combining the quantization precision of data and weights. 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### Deploying the Model on k230 Using MicroPython
 
@@ -2750,22 +2745,22 @@ from libs.YOLO import YOLO11
 
 - **Parameter Description**
 
-| Parameter Name  | Description | Instructions | Type |
-| --------------- | ----------- | ------------ | ---- |
-| task_type       | Task type | Supports four types of tasks, options are 'classify'/'detect'/'segment'/'obb'; | str |
-| mode            | Inference mode | Supports two inference modes, options are 'image'/'video', 'image' means inferring images, 'video' means inferring real-time video stream captured by the camera; | str |
-| kmodel_path     | kmodel path | The path of the kmodel copied to the development board; | str |
-| labels          | Class label list | Label names for different categories; | list[str] |
-| rgb888p_size    | Inference frame resolution | The resolution of the current inference frame, such as [1920,1080], [1280,720], [640,640]; | list[int] |
-| model_input_size| Model input resolution | The input resolution when training the YOLO11 model, such as [224,224], [320,320], [640,640]; | list[int] |
-| display_size    | Display resolution | Set when the inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]); | list[int] |
-| conf_thresh     | Confidence threshold | The category confidence threshold for classification tasks, the target confidence threshold for detection and segmentation tasks, such as 0.5; | float[0~1] |
-| nms_thresh      | nms threshold | Non-maximum suppression threshold, required for detection and segmentation tasks; | float[0~1] |
-| mask_thresh     | mask threshold | The binarization threshold for segmenting the object in the detection box in the segmentation task; | float[0~1] |
-| max_boxes_num   | Maximum number of detection boxes | The maximum number of detection boxes allowed to be returned in a frame of image; | int |
-| kp_num          | Number of keypoints | The number of keypoints in the keypoint detection task; | int |
-| kp_dim          | Keypoint dimension | The dimension of keypoints in the keypoint detection task, only 2 and 3 are supported, determined by the training model; | int[2/3] |
-| debug_mode      | Debug mode | Whether the timing function is effective, options are 0/1, 0 means no timing, 1 means timing; | int[0/1] |
+| Parameter Name | Description | Instructions | Type |
+| --- | --- | --- | --- |
+| task_type | Task type | Supports four types of tasks, options are 'classify'/'detect'/'segment'/'obb'; | str |
+| mode | Inference mode | Supports two inference modes, options are 'image'/'video', 'image' means inferring images, 'video' means inferring real-time video stream captured by the camera; | str |
+| kmodel_path | kmodel path | The path of the kmodel copied to the development board; | str |
+| labels | Class label list | Label names for different categories; | list[str] |
+| rgb888p_size | Inference frame resolution | The resolution of the current inference frame, such as [1920,1080], [1280,720], [640,640]; | list[int] |
+| model_input_size | Model input resolution | The input resolution when training the YOLO11 model, such as [224,224], [320,320], [640,640]; | list[int] |
+| display_size | Display resolution | Set when the inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]); | list[int] |
+| conf_thresh | Confidence threshold | The category confidence threshold for classification tasks, the target confidence threshold for detection and segmentation tasks, such as 0.5; | float[0~1] |
+| nms_thresh | nms threshold | Non-maximum suppression threshold, required for detection and segmentation tasks; | float[0~1] |
+| mask_thresh | mask threshold | The binarization threshold for segmenting the object in the detection box in the segmentation task; | float[0~1] |
+| max_boxes_num | Maximum number of detection boxes | The maximum number of detection boxes allowed to be returned in a frame of image; | int |
+| kp_num | Number of keypoints | The number of keypoints in the keypoint detection task; | int |
+| kp_dim | Keypoint dimension | The dimension of keypoints in the keypoint detection task, only 2 and 3 are supported, determined by the training model; | int[2/3] |
+| debug_mode | Debug mode | Whether the timing function is effective, options are 0/1, 0 means no timing, 1 means timing; | int[0/1] |
 
 ##### Deploying the Model to Implement Image Inference
 
@@ -2779,7 +2774,7 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is just an example. For custom scenarios, please modify it to your own test image, model path, label name, and model input size
+    # 这里仅为示例，自定义场景请修改为您自己的测试图片、模型路径、标签名称、模型输入大小
     img_path="/data/test.jpg"
     kmodel_path="/data/best.kmodel"
     labels = ["apple","banana","orange"]
@@ -2790,7 +2785,7 @@ if __name__=="__main__":
     mask_threshold=0.5
     img,img_ori=read_image(img_path)
     rgb888p_size=[img.shape[2],img.shape[1]]
-    # Initialize YOLO11 instance
+    # 初始化YOLO11实例
     yolo=YOLO11(task_type="segment",mode="image",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,conf_thresh=confidence_threshold,nms_thresh=nms_threshold,mask_thresh=mask_threshold,max_boxes_num=50,debug_mode=0)
     yolo.config_preprocess()
     res=yolo.run(img)
@@ -2812,30 +2807,30 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is just an example. For custom scenarios, please modify it to your own model path, label name, and model input size
+    # 这里仅为示例，自定义场景请修改为您自己的模型路径、标签名称、模型输入大小
     kmodel_path="/data/best.kmodel"
     labels = ["apple","banana","orange"]
     model_input_size=[320,320]
 
-    # Display mode. "auto" automatically selects the display driver according to the development board model; you can also explicitly specify hdmi/lcd/st7701, etc. For available options, see the PipeLine manual
+    # 显示模式，"auto"按开发板型号自动选择屏驱动；也可显式指定hdmi/lcd/st7701等，取值见PipeLine手册
     display_mode="auto"
-    # None means using the default resolution of the display driver; enter [width, height] when specifying one
+    # None表示使用屏驱动的默认分辨率；需要指定时填[宽, 高]
     display_size=None
     rgb888p_size=[320,320]
     confidence_threshold = 0.5
     nms_threshold=0.45
     mask_threshold=0.5
-    # Initialize PipeLine
+    # 初始化PipeLine
     pl=PipeLine(rgb888p_size=rgb888p_size,display_mode=display_mode,display_size=display_size)
     pl.create()
-    # Obtain the actual display resolution after create()
+    # create之后再取实际显示分辨率
     display_size=pl.get_display_size()
-    # Initialize YOLO11 instance
+    # 初始化YOLO11实例
     yolo=YOLO11(task_type="segment",mode="video",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,display_size=display_size,conf_thresh=confidence_threshold,nms_thresh=nms_threshold,mask_thresh=mask_threshold,max_boxes_num=50,debug_mode=0)
     yolo.config_preprocess()
     while True:
         with ScopedTiming("total",1):
-            # Inference frame by frame
+            # 逐帧推理
             img=pl.get_frame()
             res=yolo.run(img)
             yolo.draw_result(res,pl.osd_img)
@@ -2890,18 +2885,18 @@ yolo obb train data=pen_obb.yaml model=yolo11n-obb.pt epochs=100 imgsz=320
 
 Model conversion requires installing the following libraries in the training environment:
 
-```Shell
-# linux platform: nncase and nncase-kpu can be installed online, nncase-2.x requires dotnet-7
+```shell
+# Linux platform: nncase and nncase-kpu can be installed online; nncase-2.x requires dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
 pip install nncase==2.11.0
 pip install nncase-kpu==2.11.0
 
-# windows platform: please install dotnet-7 yourself and add environment variables. nncase can be installed online via pip, but nncase-kpu needs to be installed offline. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl from https://github.com/kendryte/nncase/releases
-# Enter the corresponding python environment, and use pip to install in the directory where nncase_kpu-2.*-py2.py3-none-win_amd64.whl is downloaded
+# Windows platform: Please install dotnet-7 yourself and add environment variables. pip can be used to install nncase online, but the nncase-kpu library must be installed offline. Download nncase_kpu-2.*-py2.py3-none-win_amd64.whl from https://github.com/kendryte/nncase/releases
+# Enter the corresponding python environment, and use pip to install it in the directory where nncase_kpu-2.*-py2.py3-none-win_amd64.whl was downloaded
 pip install nncase_kpu-2.*-py2.py3-none-win_amd64.whl
 
-# Besides nncase and nncase-kpu, other libraries used by the script include:
+# In addition to nncase and nncase-kpu, the other libraries used by the script include:
 pip install onnx==1.15.0
 pip install onnxruntime==1.19.0
 pip install onnxsim==0.4.36
@@ -2914,13 +2909,13 @@ wget https://download.kendryte.com/developer/k230/yolo_files/test_yolo11.zip
 unzip test_yolo11.zip
 ```
 
-According to the following commands, first export the `pt` model under `runs/obb/train/weights` to an `onnx` model, then convert it to a `kmodel` model:
+As ordered, yes. `runs/obb/train/weights` Down `pt` Model Export First As `onnx` Model, convert to `kmodel` Models:
 
 ```shell
-# Export onnx, please select the pt model path yourself
+# Export onnx; please choose the pt model path yourself
 yolo export model=runs/obb/train/weights/best.pt format=onnx imgsz=320
 cd test_yolo11/obb
-# Images under test can be selected from the training set to replace some. Convert to kmodel, please select the onnx model path yourself. The generated kmodel is in the same level directory as the onnx model.
+# You can select some images from the training set to replace the images under test. Please choose the kmodel and onnx model paths yourself. The generated kmodel will be in the same directory as the onnx model
 python to_kmodel.py --target k230 --model ../../runs/obb/train/weights/best.onnx --dataset ../test_obb --input_width 320 --input_height 320 --ptq_option 0
 cd ../../
 ```
@@ -2928,13 +2923,13 @@ cd ../../
 💡 **Model conversion script (to_kmodel.py) parameter description**:
 
 | Parameter Name | Description | Explanation | Type |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | Target platform | Options are k230/cpu, corresponding to k230 kpu and cpu;                              | str   |
-| model        | Model path | Path of the ONNX model to be converted;                                        | str   |
-| dataset      | Calibration image set | Image data used during model conversion, used in the quantization stage, can be taken from part of the training set to replace                     | str   |
-| input_width  | Input width | The width of model input                                             | int   |
-| input_height | Input height | The height of model input                                             | int   |
-| ptq_option   | Quantization method | The quantization strategy is `Kld` and `NoClip`, combined with data and weights quantization precision. 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| --- | --- | --- | --- |
+| target | Target platform | Options are k230/cpu, corresponding to k230 kpu and cpu; | str |
+| model | Model path | Path of the ONNX model to be converted; | str |
+| dataset | Calibration image set | Image data used during model conversion, used in the quantization stage, can be taken from part of the training set to replace | str |
+| input_width | Input width | The width of model input | int |
+| input_height | Input height | The height of model input | int |
+| ptq_option | Quantization method | The quantization strategy is `Kld` and `NoClip`, combined with data and weights quantization precision. 0 is `NoClip`+[uint8,uint8], 1 is `NoClip`+[uint8,int16], 2 is `NoClip`+[int16,uint8], 3 is `Kld`+[uint8,uint8], 4 is `Kld`+[uint8,int16], 5 is `Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 #### Deploying the Model on k230 Using MicroPython
 
@@ -2960,22 +2955,22 @@ from libs.YOLO import YOLO11
 
 - **Parameter Description**
 
-| Parameter Name         | Description           | Explanation                                                         | Type         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | Task type       | Supports four types of tasks, options are 'classify'/'detect'/'segment'/'obb';        | str          |
-| mode             | Inference mode       | Supports two inference modes, options are 'image'/'video'. 'image' means inferring an image, 'video' means inferring the real-time video stream captured by the camera; | str          |
-| kmodel_path      | kmodel path     | Path of the kmodel copied to the development board;                                   | str          |
-| labels           | Class label list   | Label names of different classes;                                         | list[str]    |
-| rgb888p_size     | Inference frame resolution   | Current frame resolution for inference, such as [1920,1080], [1280,720], [640,640];      | list[int]    |
-| model_input_size | Model input resolution | Input resolution when training the YOLO11 model, such as [224,224], [320,320], [640,640]; | list[int]    |
-| display_size     | Display resolution     | Set when the inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]); | list[int]    |
-| conf_thresh      | Confidence threshold     | Class confidence threshold for classification tasks, object confidence threshold for detection and segmentation tasks, such as 0.5; | float【0~1】 |
-| nms_thresh       | nms threshold        | Non-maximum suppression threshold, required for detection and segmentation tasks;                       | float【0~1】 |
-| mask_thresh      | mask threshold       | Binarization threshold for segmenting objects in the detection box in segmentation tasks;             | float【0~1】 |
-| max_boxes_num    | Maximum number of detection boxes   | The maximum number of detection boxes allowed to be returned in one frame of image;                         | int          |
-| kp_num           | Number of keypoints     | The number of keypoints in the keypoint detection task;                              | int        |
-| kp_dim           | Keypoint dimension     | The dimension of keypoints in the keypoint detection task, only 2 and 3 are supported, determined by the training model;    | int【2/3】  |
-| debug_mode       | Debug mode       | Whether the timing function is enabled, options are 0/1, 0 means no timing, 1 means timing;            | int【0/1】   |
+| Parameter Name | Description | Explanation | Type |
+| --- | --- | --- | --- |
+| task_type | Task type | Supports four types of tasks, options are 'classify'/'detect'/'segment'/'obb'; | str |
+| mode | Inference mode | Supports two inference modes, options are 'image'/'video'. 'image' means inferring an image, 'video' means inferring the real-time video stream captured by the camera; | str |
+| kmodel_path | kmodel path | Path of the kmodel copied to the development board; | str |
+| labels | Class label list | Label names of different classes; | list[str] |
+| rgb888p_size | Inference frame resolution | Current frame resolution for inference, such as [1920,1080], [1280,720], [640,640]; | list[int] |
+| model_input_size | Model input resolution | Input resolution when training the YOLO11 model, such as [224,224], [320,320], [640,640]; | list[int] |
+| display_size | Display resolution | Set when the inference mode is 'video', supports hdmi([1920,1080]) and lcd([800,480]); | list[int] |
+| conf_thresh | Confidence threshold | Class confidence threshold for classification tasks, object confidence threshold for detection and segmentation tasks, such as 0.5; | float【0~1】 |
+| nms_thresh | nms threshold | Non-maximum suppression threshold, required for detection and segmentation tasks; | float【0~1】 |
+| mask_thresh | mask threshold | Binarization threshold for segmenting objects in the detection box in segmentation tasks; | float【0~1】 |
+| max_boxes_num | Maximum number of detection boxes | The maximum number of detection boxes allowed to be returned in one frame of image; | int |
+| kp_num | Number of keypoints | The number of keypoints in the keypoint detection task; | int |
+| kp_dim | Keypoint dimension | The dimension of keypoints in the keypoint detection task, only 2 and 3 are supported, determined by the training model; | int【2/3】 |
+| debug_mode | Debug mode | Whether the timing function is enabled, options are 0/1, 0 means no timing, 1 means timing; | int【0/1】 |
 
 ##### Deploying the Model for Image Inference
 
@@ -2989,7 +2984,7 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is just an example, please modify it to your own test image, model path, label name, model input size for custom scenarios
+    # 这里仅为示例，自定义场景请修改为您自己的测试图片、模型路径、标签名称、模型输入大小
     img_path="/data/test_obb.jpg"
     kmodel_path="/data/best.kmodel"
     labels = ['pen']
@@ -2999,7 +2994,7 @@ if __name__=="__main__":
     nms_threshold=0.6
     img,img_ori=read_image(img_path)
     rgb888p_size=[img.shape[2],img.shape[1]]
-    # Initialize YOLO11 instance
+    # 初始化YOLO11实例
     yolo=YOLO11(task_type="obb",mode="image",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,conf_thresh=confidence_threshold,nms_thresh=nms_threshold,max_boxes_num=100,debug_mode=0)
     yolo.config_preprocess()
     res=yolo.run(img)
@@ -3021,29 +3016,29 @@ import ulab.numpy as np
 import image
 
 if __name__=="__main__":
-    # This is just an example, please modify it to your own model path, label name, model input size for custom scenarios
+    # 这里仅为示例，自定义场景请修改为您自己的模型路径、标签名称、模型输入大小
     kmodel_path="/data/best.kmodel"
     labels = ['pen']
     model_input_size=[320,320]
 
-    # Display mode, "auto" automatically selects the screen driver according to the development board model; you can also explicitly specify hdmi/lcd/st7701, etc. For available values, see the PipeLine manual
+    # 显示模式，"auto"按开发板型号自动选择屏驱动；也可显式指定hdmi/lcd/st7701等，取值见PipeLine手册
     display_mode="auto"
-    # None means to use the default resolution of the screen driver; fill in [width, height] when specifying it
+    # None表示使用屏驱动的默认分辨率；需要指定时填[宽, 高]
     display_size=None
     rgb888p_size=[640,360]
     confidence_threshold = 0.1
     nms_threshold=0.6
-    # Initialize PipeLine
+    # 初始化PipeLine
     pl=PipeLine(rgb888p_size=rgb888p_size,display_mode=display_mode,display_size=display_size)
     pl.create()
-    # Get the actual display resolution after create
+    # create之后再取实际显示分辨率
     display_size=pl.get_display_size()
-    # Initialize YOLO11 instance
+    # 初始化YOLO11实例
     yolo=YOLO11(task_type="obb",mode="video",kmodel_path=kmodel_path,labels=labels,rgb888p_size=rgb888p_size,model_input_size=model_input_size,display_size=display_size,conf_thresh=confidence_threshold,nms_thresh=nms_threshold,max_boxes_num=50,debug_mode=0)
     yolo.config_preprocess()
     while True:
         with ScopedTiming("total",1):
-            # Frame-by-frame inference
+            # 逐帧推理
             img=pl.get_frame()
             res=yolo.run(img)
             yolo.draw_result(res,pl.osd_img)
@@ -3079,15 +3074,15 @@ The cloud training platform supports 7 types of visual tasks for K230 series chi
 
 💡 **Task Introduction**:
 
-| Task Name  | Task Description                                                                                                           |
-| ----- | --------------------------------------------------------------------------------------------------------------------- |
-| Image Classification  | Classify images and obtain the category results and scores of the images.                                                                            |
-| Image Detection  | Detect target objects in images, and provide location information, category information, and scores of the objects.                                                          |
-| Semantic Segmentation  | Segment the target regions in images, cut out different label regions in the image, which is a pixel-level task.                                              |
-| OCR Detection | Detect text regions in images, and provide the location information of text regions.                                                                        |
-| OCR Recognition | Recognize text content in images.                                                                                                |
-| Metric Learning  | Train a model that can characterize images. Use this model to create a feature library, and through feature comparison, classify new categories without retraining the model, also known as self-learning.   |
-| Multi-label Classification | Perform multi-category classification on images. Some images may not belong to a single category, sky and sea can exist simultaneously, obtaining multi-label classification results of images.               |
+| Task Name | Task Description |
+| --- | --- |
+| Image Classification | Classify images and obtain the category results and scores of the images. |
+| Image Detection | Detect target objects in images, and provide location information, category information, and scores of the objects. |
+| Semantic Segmentation | Segment the target regions in images, cut out different label regions in the image, which is a pixel-level task. |
+| OCR Detection | Detect text regions in images, and provide the location information of text regions. |
+| OCR Recognition | Recognize text content in images. |
+| Metric Learning | Train a model that can characterize images. Use this model to create a feature library, and through feature comparison, classify new categories without retraining the model, also known as self-learning. |
+| Multi-label Classification | Perform multi-category classification on images. Some images may not belong to a single category, sky and sea can exist simultaneously, obtaining multi-label classification results of images. |
 
 #### Deployment Steps
 
@@ -3117,7 +3112,7 @@ Where `mp_deployment_source` is the code package deployed on the K230 MicroPytho
 
 ##### File Copy
 
-✅ **Firmware Selection**: Please download the latest [PreRelease firmware](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) on `github` according to your development board type to ensure that **the latest features** are supported! Or use the latest code to compile the firmware yourself, see the tutorial: [Firmware Compilation](./userguide/how_to_build.md).
+✅ **Firmware Selection**: Please download the latest in `github` according to your development board type [PreRelease first](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) Make sure.**Latest Feature** Supported! Or self-compiled with the latest code, see:[Firmware Compilation](./userguide/how_to_build.md)。
 
 ✅ **Firmware Burning**: Burn the firmware according to the development board type, firmware burning reference: [Firmware Burning](./userguide/how_to_burn_firmware.md).
 
@@ -3125,27 +3120,27 @@ Where `mp_deployment_source` is the code package deployed on the K230 MicroPytho
 
 ##### Script Running
 
-Open CanMV IDE K230, select `File(F)`->`Open File`->select different task scripts in `CanMV/sdcard/examples/19-CloudPlatScripts` to run.
+Open CanMV IDE K230, select the upper left corner `& File`->`Open file`->`Select CanMV/sdcard/examples/19-CloudPlatScripts`. The scripts of the different tasks run.
 
 💡 **Script Introduction**:
 
-|Script Name|Script Description|
-|--|--|
-|deploy_cls_image.py|Image classification single image inference script, you need to add test images by yourself and modify the path of reading images in the script.|
-|deploy_cls_video.py|Image classification video stream inference script, see the comments in the script for details.|
-|deploy_det_image.py|Object detection single image inference script, you need to add test images by yourself and modify the path of reading images in the script.|
-|deploy_det_video.py|Object detection video stream inference script, see the comments in the script for details.|
-|deploy_seg_image.py|Semantic segmentation single image inference script, you need to add test images by yourself and modify the path of reading images in the script.|
-|deploy_seg_video.py|Semantic segmentation video stream inference script, see the comments in the script for details.|
-|deploy_ocrdet_image.py|OCR detection single image inference script, you need to add test images by yourself and modify the path of reading images in the script.|
-|deploy_ocrdet_video.py|OCR detection video stream inference script, see the comments in the script for details.|
-|deploy_ocrrec_image.py|OCR recognition single image inference script, you need to add test images by yourself and modify the path of reading images in the script. Considering that the platform OCR recognition model reads long strip-shaped text data for a single inference, **video stream inference is not supported**.|
-|deploy_ocr_image.py|OCR single image inference script, you need to add test images by yourself and modify the path of reading images in the script. Dual model task, need to add both OCR detection and OCR recognition deployment packages, pay attention to modifying the directory path in the script.|
-|deploy_ocr_video.py|OCR video stream inference script, see the comments in the script for details. Dual model task, need to add both OCR detection and OCR recognition deployment packages, pay attention to modifying the directory path in the script.|
-|deploy_ml_image.py|Metric learning single image inference script, you need to add test images by yourself and modify the path of reading images in the script. The output is features of the corresponding dimension, and subsequent operations are modified according to the application scenario.|
-|deploy_ml_video.py|Metric learning video stream inference script, see the comments in the script for details. The output is features of the corresponding dimension, and subsequent operations are modified according to the application scenario.|
-|deploy_multl_image.py|Multi-label classification single image inference script, you need to add test images by yourself and modify the path of reading images in the script.|
-|deploy_multl_video.py|Multi-label classification video stream inference script, see the comments in the script for details.|
+| Script Name | Script Description |
+| --- | --- |
+| deploy_cls_image.py | Image classification single image inference script, you need to add test images by yourself and modify the path of reading images in the script. |
+| deploy_cls_video.py | Image classification video stream inference script, see the comments in the script for details. |
+| deploy_det_image.py | Object detection single image inference script, you need to add test images by yourself and modify the path of reading images in the script. |
+| deploy_det_video.py | Object detection video stream inference script, see the comments in the script for details. |
+| deploy_seg_image.py | Semantic segmentation single image inference script, you need to add test images by yourself and modify the path of reading images in the script. |
+| deploy_seg_video.py | Semantic segmentation video stream inference script, see the comments in the script for details. |
+| deploy_ocrdet_image.py | OCR detection single image inference script, you need to add test images by yourself and modify the path of reading images in the script. |
+| deploy_ocrdet_video.py | OCR detection video stream inference script, see the comments in the script for details. |
+| deploy_ocrrec_image.py | OCR recognition single image inference script, you need to add test images by yourself and modify the path of reading images in the script. Considering that the platform OCR recognition model reads long strip-shaped text data for a single inference, **video stream inference is not supported**. |
+| deploy_ocr_image.py | OCR single image inference script, you need to add test images by yourself and modify the path of reading images in the script. Dual model task, need to add both OCR detection and OCR recognition deployment packages, pay attention to modifying the directory path in the script. |
+| deploy_ocr_video.py | OCR video stream inference script, see the comments in the script for details. Dual model task, need to add both OCR detection and OCR recognition deployment packages, pay attention to modifying the directory path in the script. |
+| deploy_ml_image.py | Metric learning single image inference script, you need to add test images by yourself and modify the path of reading images in the script. The output is features of the corresponding dimension, and subsequent operations are modified according to the application scenario. |
+| deploy_ml_video.py | Metric learning video stream inference script, see the comments in the script for details. The output is features of the corresponding dimension, and subsequent operations are modified according to the application scenario. |
+| deploy_multl_image.py | Multi-label classification single image inference script, you need to add test images by yourself and modify the path of reading images in the script. |
+| deploy_multl_video.py | Multi-label classification video stream inference script, see the comments in the script for details. |
 
 ##### Deployment Description
 
@@ -3184,7 +3179,7 @@ AICube supports 8 types of visual tasks for the K230 series chips, as shown in t
 💡 **Task Introduction**:
 
 | Task Name | Task Description |
-| ----- | --------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | Image Classification | Classify images to obtain the category result and score of the image. |
 | Image Detection | Detect target objects in images, and provide the position information, category information, and score of the objects. |
 | Semantic Segmentation | Segment the target regions in images, cut out different label regions in the image, which is a pixel-level task. |
@@ -3222,12 +3217,12 @@ AI Cube contains 5 function pages. The "Project" page mainly implements project 
 
 ##### Creating Datasets
 
-Organize the dataset according to the dataset format of different tasks. The corresponding dataset format can be viewed by clicking "New Project" on the `Project Page`. At the same time, we provide sample datasets for different tasks, which are in the `example_dataset` directory; and we use these sample datasets to create sample projects, which are located in the `example_projects` directory.
+Organises the data set according to the different data set formats of the task.`Project Page` Click on the new item to view, and we provide examples of data sets for different tasks under the `example_dataset` directory; and use these examples to create examples under the `example_projects` directory.
 
 The corresponding relationships between sample datasets and sample tasks for different tasks are as follows:
 
 | Dataset Name | Sample Task | Description |
-| -------------- | ---------- | ---------------------- |
+| --- | --- | --- |
 | vegetable_cls | Image Classification | Vegetable classification scenario |
 | insect | Object Detection | Insect detection scenario |
 | Ocular_lesions | Semantic Segmentation | Eye lesion region segmentation scenario |
@@ -3237,26 +3232,26 @@ The corresponding relationships between sample datasets and sample tasks for dif
 | multilabel2000 | Multi-label Classification | Natural scenery multi-label classification scenario |
 | bottle | Anomaly Detection | Bottle mouth anomaly detection scenario |
 
-You can use the sample datasets we provide, or you can organize your own dataset according to the corresponding task format in the `New Project Interface`. Most of the problems encountered by AICube are data problems. We only check the directory structure of the dataset and do not check the annotation information inside the data. Please handle the data carefully.
+You can use the sample data set we're providing, or you can use it yourself.`New Project Interface` The corresponding task format organises your datasets. Most of the problems encountered by AICube are data problems. We have only checked the catalogue structure of the datasets, not the label information inside the data. Please process the data carefully.
 
 ##### Creating Projects
 
-Enter the `Project Page` ---> Click the `New Project` button ---> Select the task type ---> Import the dataset ---> Select the storage path of the project ---> Add the project name ---> Create the project.
+Enter `Project Page` And...------- click.`New Item` buttons - - >Select Task Type - >Import Datasets - >Set Items' Storage Path - >Name of Add Items - > Created Item.
 
 The new project interface is shown in the figure below:
 
 ![New Project](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/6f47221812b4.jpg)
 
-After the project is created, it will automatically jump to the `Image Page`, where you can view your dataset details. Enter the `Split Page`, you can split the dataset according to a custom ratio, and view the statistical information of the split set.
+Once the new project is finished, it will jump to `Image Page`, You can see the details of your dataset.`Split Pages`, You can split the data sets according to a custom scale and see the statistical information about the splits.
 
 ##### Starting Training
 
-Enter the `Training Page`, and configure **model, data augmentation, and training parameters** on the left side.
+Enter `Training Page`, Configure on Left **Models, data enhancements and training parameters**。
 
 Common parameter analysis:
 
 | Platform Parameter Name | Common Parameter Definition | Parameter Meaning Analysis |
-| ---------------- | ----------------------- | ------------------------------------------------------------ |
+| --- | --- | --- |
 | Model | model | Network models with different structures, used to implement different tasks; |
 | Backbone | model backbone | The feature extraction part of the network structure in the model, such as models for detection and segmentation tasks; |
 | Whether to Pre-train | pretrain | Whether to load the pre-trained model provided by AICube; |
@@ -3286,16 +3281,16 @@ Common parameter analysis:
 | Loss Refresh Step | loss refresh step | Interface Loss curve drawing frequency, in units of batch; |
 | GPU Index | gpu index | Graphics card index; |
 
-After configuring the corresponding parameters according to different tasks, you can click the `Augmented Sample Button` to view some sample samples after data augmentation; click `Learning Rate Curve` to view the learning rate changes caused by different learning rate strategies; click the `Start Training Button`, the training information will be displayed in the upper right panel, and the loss curve and indicator curve will be drawn in the middle; the prediction results of the sample samples will be displayed iteratively for each epoch in the lower right panel. The training interface is shown in the figure below:
+When the parameters are configured according to different tasks, you can click `Increase Sample Buttons` View selected sample examples with enhanced data; click `Learning Rate Curve` You can see changes in learning rates as a result of different learning rate strategies; click `Start training button`, The information on the training will be shown on the top right side of the board, and the loss curves and the indicator curves will be drawn at the middle position; the predictions for the sample will show the changes for each epoch at the bottom right. The interface will be as follows:
 
 ![Training Process](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/dd2455af26b8.jpg)
 
 ##### Model Testing
 
-Enter the `Evaluation Page`, select the trained model, and then select the test method. The test methods are as follows:
+Enter `Evaluation Page`, Select the trained model and then the test method. The test method is as follows:
 
 | Test Method | Description |
-| ------------ | ------------------------------------------------------------ |
+| --- | --- |
 | Test Set Test | Test and evaluate the test set obtained by splitting, and output test indicator data; |
 | Extra Data Test | Use labeled data in the same format as the training dataset for testing, and output test indicator data; |
 | Image Directory Test | Only select and use the trained model and parameters to infer all unlabeled samples in the image directory, without test indicators; |
@@ -3304,7 +3299,7 @@ Click the "Start Test" button to perform the test. After the test is finished, c
 
 ##### Model Deployment
 
-If the model performance meets your needs, you can configure deployment parameters on the chip adaptation panel, mainly the input resolution of the model and some basic parameters, and click the `Deploy Button` to generate the deployment package.
+If the model's performance meets your needs, you can configure the deployment parameters in the chip fit panel, mainly the model's input resolution and some basic parameters, click `Deployment Button` Generates deployment packages.
 
 ![Deployment Package Generation](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/b9afb50048f9.jpg)
 
@@ -3329,7 +3324,7 @@ After training ends, you can obtain the deployment artifacts for the correspondi
 
 ##### File Copying
 
-✅ **Firmware Selection**: Please download the latest [PreRelease firmware](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) according to your development board type on `github` to ensure that **the latest features** are supported! Or use the latest code to compile the firmware yourself. See the tutorial: [Firmware Compilation](./userguide/how_to_build.md).
+✅ **Firmware Selection**: Please download the latest in `github` according to your development board type [PreRelease first](https://github.com/kendryte/canmv_k230/releases/tag/PreRelease) Make sure.**Latest Feature** Supported! Or self-compiled with the latest code, see:[Firmware Compilation](./userguide/how_to_build.md)。
 
 ✅ **Firmware Flashing**: Flash the firmware according to the development board type. For firmware flashing, refer to: [Firmware Flashing](./userguide/how_to_burn_firmware.md).
 
@@ -3337,39 +3332,39 @@ After training ends, you can obtain the deployment artifacts for the correspondi
 
 ##### Script Execution
 
-The deployment package produced by AICube training shares the same set of deployment scripts with the online training platform. Open CanMV IDE K230, select `File(F)`->`Open File`->`CanMV/sdcard/examples/19-CloudPlatScripts` in the upper left corner, and select the scripts for different tasks to run. Alternatively, select the deployment scripts in the deployment resource directory to run.
+The AICube training output deployment kit shares the same set of deployment scripts with the online training platform. Open CanMV IDE K230, select the upper left corner `文件(F)`->`打开文件`->`选择CanMV/sdcard/examples/19-CloudPlatScripts`, and run the script for the corresponding task. Or choose to run the deployment script in the deployment resource directory.
 
-Besides, a set of standalone examples that directly call the native `aicube` post-processing module are provided under the `CanMV/sdcard/examples/16-AI-Cube` directory. These examples do not depend on the `libs/PlatTasks.py` wrapper, making it easy for you to reference how to integrate AICube models yourself:
+In addition, a set of standalone examples that **directly call the `aicube` native post-processing module** is provided under the `CanMV/sdcard/examples/16-AI-Cube` directory. These examples do not rely on the `libs/PlatTasks.py` wrapper and help you reference how to integrate the AICube model yourself:
 
-|Script Name|Script Description|
-|--|--|
-|ClassificationApp.py|Image classification task example.|
-|DetectionApp.py|Object detection task example. Supports three detection heads: `AnchorBaseDet`/`AnchorFreeDet`/`GFLDet`, and automatically selects the corresponding `aicube` post-processing interface according to `model_type` in the deployment configuration file.|
-|SegmentationApp.py|Semantic segmentation task example.|
-|MultiLabelApp.py|Multi-label classification task example.|
-|OCR_Det.py|OCR detection task example.|
-|SelfLearningApp.py|Self-learning (metric learning) task example. New category recognition without retraining is achieved through feature library comparison.|
-|DataCollectionCamera.py|Data collection script. Press the key button on the development board to take photos, and the images are saved to `/sdcard/examples/data/`. Rename it to `main.py` and place it under `/sdcard` to run automatically at startup.|
+| Script Name | Script Description |
+| --- | --- |
+| ClassificationApp.py | Image classification task example. |
+| DetectionApp.py | Object detection task example. Supports three detection heads: `AnchorBaseDet`/`AnchorFreeDet`/`GFLDet`, and automatically selects the corresponding `aicube` post-processing interface according to `model_type` in the deployment configuration file. |
+| SegmentationApp.py | Semantic segmentation task example. |
+| MultiLabelApp.py | Multi-label classification task example. |
+| OCR_Det.py | OCR detection task example. |
+| SelfLearningApp.py | Self-learning (metric learning) task example. New category recognition without retraining is achieved through feature library comparison. |
+| DataCollectionCamera.py | Data collection script. Press the key button on the development board to take photos, and the images are saved to `/sdcard/examples/data/`. Rename it to `main.py` and place it under `/sdcard` to run automatically at startup. |
 
 💡 **Online Training Platform Deployment Script Introduction**:
 
-|Script Name|Script Description|
-|--|--|
-|deploy_cls_image.py|Image classification single-image inference script. You need to add test images yourself and modify the path for reading the image in the script.|
-|deploy_cls_video.py|Image classification video stream inference script. See the comments inside the script for details.|
-|deploy_det_image.py|Object detection single-image inference script. You need to add test images yourself and modify the path for reading the image in the script.|
-|deploy_det_video.py|Object detection video stream inference script. See the comments inside the script for details.|
-|deploy_seg_image.py|Semantic segmentation single-image inference script. You need to add test images yourself and modify the path for reading the image in the script.|
-|deploy_seg_video.py|Semantic segmentation video stream inference script. See the comments inside the script for details.|
-|deploy_ocrdet_image.py|OCR detection single-image inference script. You need to add test images yourself and modify the path for reading the image in the script.|
-|deploy_ocrdet_video.py|OCR detection video stream inference script. See the comments inside the script for details.|
-|deploy_ocrrec_image.py|OCR recognition single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. Considering that the data read in a single inference of the platform OCR recognition model is long strip-shaped text, **video stream inference is not supported**.|
-|deploy_ocr_image.py|OCR single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. Dual-model task, requires adding the deployment packages for OCR detection and OCR recognition at the same time. Note to modify the directory path in the script.|
-|deploy_ocr_video.py|OCR video stream inference script. See the comments inside the script for details. Dual-model task, requires adding the deployment packages for OCR detection and OCR recognition at the same time. Note to modify the directory path in the script.|
-|deploy_ml_image.py|Metric learning single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. The output is the features of the corresponding dimension. Subsequent operations are modified according to the application scenario.|
-|deploy_ml_video.py|Metric learning video stream inference script. See the comments inside the script for details. The output is the features of the corresponding dimension. Subsequent operations are modified according to the application scenario.|
-|deploy_multl_image.py|Multi-label classification single-image inference script. You need to add test images yourself and modify the path for reading the image in the script.|
-|deploy_multl_video.py|Multi-label classification video stream inference script. See the comments inside the script for details.|
+| Script Name | Script Description |
+| --- | --- |
+| deploy_cls_image.py | Image classification single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. |
+| deploy_cls_video.py | Image classification video stream inference script. See the comments inside the script for details. |
+| deploy_det_image.py | Object detection single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. |
+| deploy_det_video.py | Object detection video stream inference script. See the comments inside the script for details. |
+| deploy_seg_image.py | Semantic segmentation single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. |
+| deploy_seg_video.py | Semantic segmentation video stream inference script. See the comments inside the script for details. |
+| deploy_ocrdet_image.py | OCR detection single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. |
+| deploy_ocrdet_video.py | OCR detection video stream inference script. See the comments inside the script for details. |
+| deploy_ocrrec_image.py | OCR recognition single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. Considering that the data read in a single inference of the platform OCR recognition model is long strip-shaped text, **video stream inference is not supported**. |
+| deploy_ocr_image.py | OCR single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. Dual-model task, requires adding the deployment packages for OCR detection and OCR recognition at the same time. Note to modify the directory path in the script. |
+| deploy_ocr_video.py | OCR video stream inference script. See the comments inside the script for details. Dual-model task, requires adding the deployment packages for OCR detection and OCR recognition at the same time. Note to modify the directory path in the script. |
+| deploy_ml_image.py | Metric learning single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. The output is the features of the corresponding dimension. Subsequent operations are modified according to the application scenario. |
+| deploy_ml_video.py | Metric learning video stream inference script. See the comments inside the script for details. The output is the features of the corresponding dimension. Subsequent operations are modified according to the application scenario. |
+| deploy_multl_image.py | Multi-label classification single-image inference script. You need to add test images yourself and modify the path for reading the image in the script. |
+| deploy_multl_video.py | Multi-label classification video stream inference script. See the comments inside the script for details. |
 
 ##### Deployment Instructions
 
@@ -3395,14 +3390,14 @@ This chapter first compares the two main-loop patterns used in the examples, the
 
 The examples use two main-loop patterns. New code should follow the second one.
 
-**Pattern 1: compact form (used by most examples)**
+**Writing I: Simplified (most routines)**
 
 Most examples under `05-AI-Demo`, all examples under `20-YOLO-Module-Examples`, and `21-AI-With-Others/ai_uart.py` use this form. The examples in this document and in the API manuals match those examples:
 
 ```python
     pl = PipeLine(rgb888p_size=rgb888p_size, display_mode=display_mode, display_size=display_size)
     pl.create()
-    display_size = pl.get_display_size()        # read the actual display resolution after create
+    display_size = pl.get_display_size()        # get actual display resolution after create
     app = MyApp(..., rgb888p_size=rgb888p_size, display_size=display_size)
     app.config_preprocess()
     while True:
@@ -3420,10 +3415,10 @@ Most examples under `05-AI-Demo`, all examples under `20-YOLO-Module-Examples`, 
 :class: warning
 This `while True` has no normal exit, so **`app.deinit()` and `pl.destroy()` at the end never run**. Stopping the script in the IDE interrupts it with an exception, and the resources are not released. The next run can then fail because the nncase pool is out of memory. Power-cycling the board recovers it.
 
-Examples are written this way to keep the algorithm visible. That is fine for trying a demo, but **use pattern 2 when writing your own application**.
+The routine is written to highlight algorithmic logic and reduce interference. Run demo experience is no problem, but **Change to two when you write your own application**。
 ```
 
-**Pattern 2: with resource cleanup (used by newer examples)**
+**Writing two: with resource recovery (new routine)**
 
 Newer examples in `05-AI-Demo` — `bytetrack.py`, `ocsort.py`, `deepsort.py`, `botsort.py`, `face_masking_count.py`, `nanotracker.py`, `keyword_spotting.py`, `multi_kws.py`, and `tts_zh.py` — and the two UVC examples under `21-AI-With-Others` release resources on exit. `bytetrack.py` is a typical case:
 
@@ -3431,9 +3426,9 @@ Newer examples in `05-AI-Demo` — `bytetrack.py`, `ocsort.py`, `deepsort.py`, `
 import os, gc
 
 def main():
-    # "auto" selects the default driver for the board; it can be set to hdmi/lcd/st7701/nt35516
+    # auto selects the default driver according to the development board; can manually change to hdmi/lcd/st7701/nt35516 modes
     display_mode="auto"
-    # None uses the SDK default resolution; set it explicitly when the panel size changes, for example [640,480]
+    # None uses the SDK default resolution; manually specify when changing screen specifications, e.g. [640,480]
     display_size=None
     rgb888p_size=[1280,720]
     # ... other parameters omitted
@@ -3442,16 +3437,16 @@ def main():
     app=None
     img=None
     res=None
-    os.exitpoint(os.EXITPOINT_ENABLE)           # allow the IDE stop button to break the main loop
+    os.exitpoint(os.EXITPOINT_ENABLE)           # allow the IDE stop button to interrupt the main loop
     try:
         pl=PipeLine(rgb888p_size=rgb888p_size,display_mode=display_mode,display_size=display_size)
         pl.create()
-        display_size=pl.get_display_size()      # read the actual display resolution after create
+        display_size=pl.get_display_size()      # get actual display resolution after create
         app=MyApp(...)
         app.config_preprocess()
 
         while True:
-            os.exitpoint()                      # respond to a stop request
+            os.exitpoint()                      # respond to stop request
             with ScopedTiming("total",1):
                 img=pl.get_frame()
                 res=app.run(img)
@@ -3461,7 +3456,7 @@ def main():
     except KeyboardInterrupt:
         print("stopped")
     except Exception as error:
-        if "IDE interrupt" in str(error):       # an IDE stop raises an exception; it is not an application error
+        if "IDE interrupt" in str(error):       # IDE stop raises an exception, which is not an error
             print("stopped")
         else:
             raise
@@ -3469,7 +3464,7 @@ def main():
         os.exitpoint(os.EXITPOINT_ENABLE_SLEEP)
         img=None
         res=None
-        # Release order: the model first, then PipeLine. Wrap each step in try so one failure does not skip the rest.
+        # Release order: model first, then PipeLine; wrap each in try to prevent one failure from affecting subsequent ones
         try:
             if app is not None:
                 app.deinit()
@@ -3488,8 +3483,8 @@ def main():
 Key points:
 
 | Point | Description |
-| :-- | :-- |
-| `display_mode="auto"` + `display_size=None` | `libs/DisplayConfig.py` selects the panel from `os.uname()`, so the same script runs on different boards. See the [PipeLine manual](./api/aidemo/pipeline_module_api_manual.md#init) for the accepted values. |
+| --- | --- |
+| `display_mode="auto"` + `display_size=None` | The same script can be run by `libs/DisplayConfig.py` on a `os.uname()` checklist, and the same script can be run in a different development board. [PipeLine Handbook](./api/aidemo/pipeline_module_api_manual.md#pipeline-constructor) |
 | Read `get_display_size()` after `create()` | The panel driver may reject the requested resolution and use its own default. The `display_size` passed to the constructor is then replaced by the actual size. |
 | `os.exitpoint()` | Without it, the IDE stop button cannot interrupt the main loop in time. |
 | `try ... finally` | Every exit path releases resources. Release the model (`deinit()`) first, then the PipeLine (`destroy()`). |
@@ -3500,18 +3495,18 @@ Key points:
 AI application resources depend on each other. The release order cannot be reversed:
 
 ```text
-AI model instance (deinit)  →  PipeLine (destroy)
+AI 模型实例 (deinit)  →  PipeLine (destroy)
       ↓
-  kpu.release()                 The interpreter holds references to the input/output tensors.
-      ↓                          Release the interpreter side before releasing the tensors.
-  clear tensors / results
+  kpu.release()                 解释器持有输入/输出 tensor 的引用，
+      ↓                          必须先释放解释器再释放 tensor
+  tensor / results 清空
       ↓
   ai2d.deinit()
       ↓
   gc.collect() + nn.shrink_memory_pool()
 ```
 
-[`AIBase.deinit()`](./api/aidemo/aibase_module_api_manual.md#deinit) already wraps this flow, **including the final `gc.collect()` and `shrink_memory_pool()`**. An application that inherits `AIBase` only needs to call `app.deinit()` and then `pl.destroy()` in `finally`, following [Two Main Loop Patterns](#main-loop-patterns). It does not need to call `kpu.release()` itself.
+The good news is this process. [`AIBase.deinit()`](./api/aidemo/aibase_module_api_manual.md#deinit) It's sealed.**Including the last. `gc.collect()` and `shrink_memory_pool()`**. Inherit `AIBase` applications by pressing [Two Main Loop Patterns](#main-loop-patterns)Yes. `finally` Literally call `app.deinit()` and `pl.destroy()` Well, you don't have to touch it yourself. `kpu.release()` This level.
 
 ```{admonition} Note
 :class: warning
@@ -3525,14 +3520,14 @@ Wrap the main loop in `try ... finally`. Clicking stop in the IDE raises an exce
 When one script loads several kmodels in sequence, **the previous model must be fully released before the next one is loaded**:
 
 ```python
-# Wrong: overwriting the variable does not return the old model's memory to the nncase pool
+# Error: directly overwriting the variable leaves the old model's memory in the nncase memory pool
 app = ModelA(...)
-app = ModelB(...)          # this is likely to fail because memory is insufficient
+app = ModelB(...)          # Most likely fails here due to insufficient memory
 
 # Correct
 app = ModelA(...)
 ...
-app.deinit()               # already includes gc.collect() + shrink_memory_pool()
+app.deinit()               # Internally already includes gc.collect() + shrink_memory_pool()
 app = None
 app = ModelB(...)
 ```
@@ -3540,7 +3535,7 @@ app = ModelB(...)
 `28-APP_CENTER/model_cleanup.py` on the board provides two helpers that can be reused directly:
 
 | Function | Purpose |
-| :-- | :-- |
+| --- | --- |
 | `deinit_model(model, pipelines=(), tensor_lists=())` | In addition to `AIBase.deinit()`, releases tensor lists and `Ai2d` instances created by the subclass. Suitable for multi-stage preprocessing and multi-input models. |
 | `deinit_with_retry(model)` | On a failed release, calls `gc.collect()` and retries once. `deinit()` is idempotent, so a retry is safe. |
 
@@ -3562,7 +3557,7 @@ A multi-model application therefore has two choices:
 ### Troubleshooting Memory Problems
 
 | Symptom | Likely cause |
-| :-- | :-- |
+| --- | --- |
 | The script fails on the second run and works again after a reboot | The previous exit did not call `deinit()`, so the memory was not returned. Check `try/finally`. |
 | Loading the second model reports insufficient memory | `deinit()` was not called before the switch, or the models are too large to coexist. |
 | The application gets slower over a long run and eventually crashes | The main loop is missing `gc.collect()`, or it creates new objects every frame (for example `image.Image(...)` every frame, or `build()` on ai2d every frame). |
@@ -3607,7 +3602,7 @@ face_osd_img=None
 yolo_osd_img=None
 lock = _thread.allocate_lock()
 
-# Custom YOLOv8 detection class
+# 自定义YOLOv8检测类
 class ObjectDetectionApp(AIBase):
     def __init__(self,kmodel_path,labels,model_input_size,max_boxes_num,confidence_threshold=0.5,nms_threshold=0.2,rgb888p_size=[224,224],display_size=[1920,1080],debug_mode=0):
         super().__init__(kmodel_path,model_input_size,rgb888p_size,debug_mode)
@@ -3626,7 +3621,7 @@ class ObjectDetectionApp(AIBase):
         self.ai2d=Ai2d(debug_mode)
         self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT,nn.ai2d_format.NCHW_FMT,np.uint8, np.uint8)
 
-    # Configure preprocessing operations. Here, resize is used. Ai2d supports crop/shift/pad/resize/affine. For details, open /sdcard/libs/AI2D.py
+    # 配置预处理操作，这里使用了resize，Ai2d支持crop/shift/pad/resize/affine，具体代码请打开/sdcard/libs/AI2D.py查看
     def config_preprocess(self,input_image_size=None):
         with ScopedTiming("set preprocess config",self.debug_mode > 0):
             ai2d_input_size=input_image_size if input_image_size else self.rgb888p_size
@@ -3651,31 +3646,31 @@ class ObjectDetectionApp(AIBase):
                     osd_img.draw_string_advanced(x, y-50,32," " + self.labels[dets[1][i]] + " " + str(round(dets[2][i],2)) , color=self.color_four[dets[1][i]])
 
 
-# Custom face detection class, inherited from the AIBase base class
+# 自定义人脸检测类，继承自AIBase基类
 class FaceDetectionApp(AIBase):
     def __init__(self, kmodel_path, model_input_size, anchors, confidence_threshold=0.5, nms_threshold=0.2, rgb888p_size=[224,224], display_size=[1920,1080], debug_mode=0):
-        super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode)  # Call the base class constructor
-        self.kmodel_path = kmodel_path  # Model file path
-        self.model_input_size = model_input_size  # Model input resolution
-        self.confidence_threshold = confidence_threshold  # Confidence threshold
-        self.nms_threshold = nms_threshold  # NMS (non-maximum suppression) threshold
-        self.anchors = anchors  # Anchor data used for object detection
-        self.rgb888p_size = [ALIGN_UP(rgb888p_size[0], 16), rgb888p_size[1]]  # Image resolution provided by the sensor to the AI, with the width aligned to a multiple of 16
-        self.display_size = [ALIGN_UP(display_size[0], 16), display_size[1]]  # Display resolution, with the width aligned to a multiple of 16
-        self.debug_mode = debug_mode  # Whether to enable debug mode
-        self.ai2d = Ai2d(debug_mode)  # Instantiate Ai2d for model preprocessing
-        self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)  # Set the input/output formats and types of Ai2d
+        super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode)  # 调用基类的构造函数
+        self.kmodel_path = kmodel_path  # 模型文件路径
+        self.model_input_size = model_input_size  # 模型输入分辨率
+        self.confidence_threshold = confidence_threshold  # 置信度阈值
+        self.nms_threshold = nms_threshold  # NMS（非极大值抑制）阈值
+        self.anchors = anchors  # 锚点数据，用于目标检测
+        self.rgb888p_size = [ALIGN_UP(rgb888p_size[0], 16), rgb888p_size[1]]  # sensor给到AI的图像分辨率，并对宽度进行16的对齐
+        self.display_size = [ALIGN_UP(display_size[0], 16), display_size[1]]  # 显示分辨率，并对宽度进行16的对齐
+        self.debug_mode = debug_mode  # 是否开启调试模式
+        self.ai2d = Ai2d(debug_mode)  # 实例化Ai2d，用于实现模型预处理
+        self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)  # 设置Ai2d的输入输出格式和类型
 
-    # Configure preprocessing operations. Here, pad and resize are used. Ai2d supports crop/shift/pad/resize/affine. For details, open /sdcard/libs/AI2D.py
+    # 配置预处理操作，这里使用了pad和resize，Ai2d支持crop/shift/pad/resize/affine，具体代码请打开/sdcard/libs/AI2D.py查看
     def config_preprocess(self, input_image_size=None):
-        with ScopedTiming("set preprocess config", self.debug_mode > 0):  # Timer, enabled when debug_mode is greater than 0
-            ai2d_input_size = input_image_size if input_image_size else self.rgb888p_size  # Initialize the ai2d preprocessing configuration. It defaults to the size provided by the sensor to the AI and can be changed by setting input_image_size
+        with ScopedTiming("set preprocess config", self.debug_mode > 0):  # 计时器，如果debug_mode大于0则开启
+            ai2d_input_size = input_image_size if input_image_size else self.rgb888p_size  # 初始化ai2d预处理配置，默认为sensor给到AI的尺寸，可以通过设置input_image_size自行修改输入尺寸
             top, bottom, left, right,_ = letterbox_pad_param(self.rgb888p_size,self.model_input_size)
-            self.ai2d.pad([0, 0, 0, 0, top, bottom, left, right], 0, [104, 117, 123])  # Pad the edges
-            self.ai2d.resize(nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)  # Resize the image
-            self.ai2d.build([1,3,ai2d_input_size[1],ai2d_input_size[0]],[1,3,self.model_input_size[1],self.model_input_size[0]])  # Build the preprocessing pipeline
+            self.ai2d.pad([0, 0, 0, 0, top, bottom, left, right], 0, [104, 117, 123])  # 填充边缘
+            self.ai2d.resize(nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)  # 缩放图像
+            self.ai2d.build([1,3,ai2d_input_size[1],ai2d_input_size[0]],[1,3,self.model_input_size[1],self.model_input_size[0]])  # 构建预处理流程
 
-    # Customize the postprocessing for the current task. results is a list of model output arrays. Here, the face_det_post_process interface of the aidemo library is used
+    # 自定义当前任务的后处理，results是模型输出array列表，这里使用了aidemo库的face_det_post_process接口
     def postprocess(self, results):
         with ScopedTiming("postprocess", self.debug_mode > 0):
             post_ret = aidemo.face_det_post_process(self.confidence_threshold, self.nms_threshold, self.model_input_size[1], self.anchors, self.rgb888p_size, results)
@@ -3684,13 +3679,13 @@ class FaceDetectionApp(AIBase):
             else:
                 return post_ret[0]
 
-    # Draw the detection results onto the screen
+    # 绘制检测结果到画面上
     def draw_result(self, osd_img, dets):
         with ScopedTiming("display_draw", self.debug_mode > 0):
             osd_img.clear()
             if dets:
                 for det in dets:
-                    # Convert the detection box coordinates to coordinates at the display resolution
+                    # 将检测框的坐标转换为显示分辨率下的坐标
                     x, y, w, h = map(lambda x: int(round(x, 0)), det[:4])
                     x = x * self.display_size[0] // self.rgb888p_size[0]
                     y = y * self.display_size[1] // self.rgb888p_size[1]
@@ -3701,9 +3696,9 @@ class FaceDetectionApp(AIBase):
 
 def face_det_thread():
     global sensor,osd_img,rgb888p_size,display_size,face_osd_img
-    # Set the model path and other parameters
+    # 设置模型路径和其他参数
     kmodel_path = "/sdcard/examples/kmodel/face_detection_320.kmodel"
-    # Other parameters
+    # 其它参数
     confidence_threshold = 0.5
     nms_threshold = 0.2
     anchor_len = 4200
@@ -3712,15 +3707,15 @@ def face_det_thread():
     anchors = np.fromfile(anchors_path, dtype=np.float)
     anchors = anchors.reshape((anchor_len, det_dim))
     face_det = FaceDetectionApp(kmodel_path, model_input_size=[320, 320], anchors=anchors, confidence_threshold=confidence_threshold, nms_threshold=nms_threshold, rgb888p_size=rgb888p_size, display_size=display_size, debug_mode=0)
-    face_det.config_preprocess()  # Configure preprocessing
+    face_det.config_preprocess()  # 配置预处理
     while True:
         if face_det_stop:
             break
         img_2 = sensor.snapshot(chn = CAM_CHN_ID_2)
         img_np =img_2.to_numpy_ref()
         with lock:
-            res = face_det.run(img_np)         # Infer the current frame
-        face_det.draw_result(face_osd_img, res)   # Draw the results
+            res = face_det.run(img_np)         # 推理当前帧
+        face_det.draw_result(face_osd_img, res)   # 绘制结果
         Display.show_image(face_osd_img, 0, 0, Display.LAYER_OSD2)
         gc.collect()
     face_det.deinit()
@@ -3921,9 +3916,9 @@ class ObjectDetectionApp(AIBase):
                 pl.osd_img.clear()
 
 if __name__ == "__main__":
-    # Display mode: "auto" automatically selects the display driver according to the development board model; hdmi/lcd/st7701 etc. can also be explicitly specified
+    # Display mode: "auto" 按开发板型号自动选择屏驱动；也可显式指定 hdmi/lcd/st7701 等
     display_mode = "auto"
-    # None means using the display driver's default resolution
+    # None 表示使用屏驱动的默认分辨率
     display_size = None
     rgb888p_size = [224, 224]
     kmodel_path = "/sdcard/examples/kmodel/yolov8n_224.kmodel"
@@ -3995,7 +3990,7 @@ from libs.Utils import *
 import aidemo
 import _thread
 
-# Some initialization settings
+# 一些初始化设置
 DISPLAY_WIDTH=ALIGN_UP(1920, 16)
 DISPLAY_HEIGHT=1080
 display_size=[DISPLAY_WIDTH//2,DISPLAY_HEIGHT//2]
@@ -4009,40 +4004,40 @@ face_osd_img=None
 yolo_osd_img=None
 lock = _thread.allocate_lock()
 
-# Custom YOLOv8 detection class
+# 自定义YOLOv8检测类
 class ObjectDetectionApp(AIBase):
     def __init__(self,kmodel_path,labels,model_input_size,max_boxes_num,confidence_threshold=0.5,nms_threshold=0.2,rgb888p_size=[224,224],display_size=[1920,1080],debug_mode=0):
         super().__init__(kmodel_path,model_input_size,rgb888p_size,debug_mode)
         self.kmodel_path=kmodel_path
         self.labels=labels
-        # Model input resolution
+        # 模型输入分辨率
         self.model_input_size=model_input_size
-        # Threshold settings
+        # 阈值设置
         self.confidence_threshold=confidence_threshold
         self.nms_threshold=nms_threshold
         self.max_boxes_num=max_boxes_num
-        # Image resolution provided by the sensor to the AI
+        # sensor给到AI的图像分辨率
         self.rgb888p_size=[ALIGN_UP(rgb888p_size[0],16),rgb888p_size[1]]
-        # Display resolution
+        # 显示分辨率
         self.display_size=[ALIGN_UP(display_size[0],16),display_size[1]]
         self.debug_mode=debug_mode
-        # Preset colors for detection boxes
+        # 检测框预置颜色值
         self.color_four=get_colors(len(self.labels))
-        # Width and height scaling factors
+        # 宽高缩放比例
         self.x_factor = float(self.rgb888p_size[0])/self.model_input_size[0]
         self.y_factor = float(self.rgb888p_size[1])/self.model_input_size[1]
-        # Ai2d instance used to implement model preprocessing
+        # Ai2d实例，用于实现模型预处理
         self.ai2d=Ai2d(debug_mode)
-        # Set the input/output formats and types of Ai2d
+        # 设置Ai2d的输入输出格式和类型
         self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT,nn.ai2d_format.NCHW_FMT,np.uint8, np.uint8)
 
-    # Configure preprocessing operations. Here resize is used. Ai2d supports crop/shift/pad/resize/affine. For details, open /sdcard/libs/AI2D.py
+    # 配置预处理操作，这里使用了resize，Ai2d支持crop/shift/pad/resize/affine，具体代码请打开/sdcard/libs/AI2D.py查看
     def config_preprocess(self,input_image_size=None):
         with ScopedTiming("set preprocess config",self.debug_mode > 0):
-            # Initialize the ai2d preprocessing configuration. The default is the size provided by the sensor to the AI. You can modify the input size by setting input_image_size
+            # 初始化ai2d预处理配置，默认为sensor给到AI的尺寸，您可以通过设置input_image_size自行修改输入尺寸
             ai2d_input_size=input_image_size if input_image_size else self.rgb888p_size
             top,bottom,left,right,self.scale=letterbox_pad_param(self.rgb888p_size,self.model_input_size)
-            # Configure padding preprocessing
+            # 配置padding预处理
             self.ai2d.pad([0,0,0,0,top,bottom,left,right], 0, [128,128,128])
             self.ai2d.resize(nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)
             self.ai2d.build([1,3,ai2d_input_size[1],ai2d_input_size[0]],[1,3,self.model_input_size[1],self.model_input_size[0]])
@@ -4051,13 +4046,13 @@ class ObjectDetectionApp(AIBase):
         with ScopedTiming("preprocess",self.debug_mode > 0):
             return [nn.from_numpy(input_np)]
 
-    # Custom postprocessing for the current task
+    # 自定义当前任务的后处理
     def postprocess(self,results):
         with ScopedTiming("postprocess",self.debug_mode > 0):
             new_result=results[0][0].transpose()
             det_res = aidemo.yolov8_det_postprocess(new_result.copy(),[self.rgb888p_size[1],self.rgb888p_size[0]],[self.model_input_size[1],self.model_input_size[0]],[self.display_size[1],self.display_size[0]],len(self.labels),self.confidence_threshold,self.nms_threshold,self.max_boxes_num)
             return det_res
-    # Resource release
+    # 资源释放
     def deinit(self):
          del self.kpu
          del self.ai2d
@@ -4067,31 +4062,31 @@ class ObjectDetectionApp(AIBase):
          time.sleep_ms(50)
 
 
- # Custom face detection class, inheriting from the AIBase base class
+ # 自定义人脸检测类，继承自AIBase基类
 class FaceDetectionApp(AIBase):
     def __init__(self, kmodel_path, model_input_size, anchors, confidence_threshold=0.5, nms_threshold=0.2, rgb888p_size=[224,224], display_size=[1920,1080], debug_mode=0):
-         super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode)  # Call the constructor of the base class
-         self.kmodel_path = kmodel_path  # Model file path
-         self.model_input_size = model_input_size  # Model input resolution
-         self.confidence_threshold = confidence_threshold  # Confidence threshold
-         self.nms_threshold = nms_threshold  # NMS (non-maximum suppression) threshold
-         self.anchors = anchors  # Anchor data used for object detection
-         self.rgb888p_size = [ALIGN_UP(rgb888p_size[0], 16), rgb888p_size[1]]  # Image resolution provided by the sensor to the AI, with the width aligned to 16
-         self.display_size = [ALIGN_UP(display_size[0], 16), display_size[1]]  # Display resolution, with the width aligned to 16
-         self.debug_mode = debug_mode  # Whether to enable debug mode
-         self.ai2d = Ai2d(debug_mode)  # Instantiate Ai2d to implement model preprocessing
-         self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)  # Set the input/output formats and types of Ai2d
+         super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode)  # 调用基类的构造函数
+         self.kmodel_path = kmodel_path  # 模型文件路径
+         self.model_input_size = model_input_size  # 模型输入分辨率
+         self.confidence_threshold = confidence_threshold  # 置信度阈值
+         self.nms_threshold = nms_threshold  # NMS（非极大值抑制）阈值
+         self.anchors = anchors  # 锚点数据，用于目标检测
+         self.rgb888p_size = [ALIGN_UP(rgb888p_size[0], 16), rgb888p_size[1]]  # sensor给到AI的图像分辨率，并对宽度进行16的对齐
+         self.display_size = [ALIGN_UP(display_size[0], 16), display_size[1]]  # 显示分辨率，并对宽度进行16的对齐
+         self.debug_mode = debug_mode  # 是否开启调试模式
+         self.ai2d = Ai2d(debug_mode)  # 实例化Ai2d，用于实现模型预处理
+         self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)  # 设置Ai2d的输入输出格式和类型
 
-    # Configure preprocessing operations. Here pad and resize are used. Ai2d supports crop/shift/pad/resize/affine. For details, open /sdcard/libs/AI2D.py
+    # 配置预处理操作，这里使用了pad和resize，Ai2d支持crop/shift/pad/resize/affine，具体代码请打开/sdcard/libs/AI2D.py查看
     def config_preprocess(self, input_image_size=None):
-         with ScopedTiming("set preprocess config", self.debug_mode > 0):  # Timer, enabled when debug_mode is greater than 0
-             ai2d_input_size = input_image_size if input_image_size else self.rgb888p_size  # Initialize the ai2d preprocessing configuration. The default is the size provided by the sensor to the AI. You can modify the input size by setting input_image_size
+         with ScopedTiming("set preprocess config", self.debug_mode > 0):  # 计时器，如果debug_mode大于0则开启
+             ai2d_input_size = input_image_size if input_image_size else self.rgb888p_size  # 初始化ai2d预处理配置，默认为sensor给到AI的尺寸，可以通过设置input_image_size自行修改输入尺寸
              top, bottom, left, right,_ = letterbox_pad_param(self.rgb888p_size,self.model_input_size)
-             self.ai2d.pad([0, 0, 0, 0, top, bottom, left, right], 0, [104, 117, 123])  # Pad the edges
-             self.ai2d.resize(nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)  # Scale the image
-             self.ai2d.build([1,3,ai2d_input_size[1],ai2d_input_size[0]],[1,3,self.model_input_size[1],self.model_input_size[0]])  # Build the preprocessing pipeline
+             self.ai2d.pad([0, 0, 0, 0, top, bottom, left, right], 0, [104, 117, 123])  # 填充边缘
+             self.ai2d.resize(nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)  # 缩放图像
+             self.ai2d.build([1,3,ai2d_input_size[1],ai2d_input_size[0]],[1,3,self.model_input_size[1],self.model_input_size[0]])  # 构建预处理流程
 
-    # Custom postprocessing for the current task. results is a list of model output arrays. Here the face_det_post_process interface of the aidemo library is used
+    # 自定义当前任务的后处理，results是模型输出array列表，这里使用了aidemo库的face_det_post_process接口
     def postprocess(self, results):
          with ScopedTiming("postprocess", self.debug_mode > 0):
              post_ret = aidemo.face_det_post_process(self.confidence_threshold, self.nms_threshold, self.model_input_size[1], self.anchors, self.rgb888p_size, results)
@@ -4100,7 +4095,7 @@ class FaceDetectionApp(AIBase):
              else:
                  return post_ret[0]
 
-    # Resource release
+    # 资源释放
     def deinit(self):
          del self.kpu
          del self.ai2d
@@ -4109,12 +4104,12 @@ class FaceDetectionApp(AIBase):
          gc.collect()
          time.sleep_ms(50)
 
-# Face detection thread
+#人脸检测线程
 def face_det_thread():
      global display_size,sensor1,osd_img,face_rgb888p_size,face_osd_img
-     # Set the model path and other parameters
+     # 设置模型路径和其他参数
      kmodel_path = "/sdcard/examples/kmodel/face_detection_320.kmodel"
-     # Other parameters
+     # 其它参数
      confidence_threshold = 0.5
      nms_threshold = 0.2
      anchor_len = 4200
@@ -4123,16 +4118,16 @@ def face_det_thread():
      anchors = np.fromfile(anchors_path, dtype=np.float)
      anchors = anchors.reshape((anchor_len, det_dim))
      face_det = FaceDetectionApp(kmodel_path, model_input_size=[320, 320], anchors=anchors, confidence_threshold=confidence_threshold, nms_threshold=nms_threshold, rgb888p_size=face_rgb888p_size, display_size=display_size, debug_mode=0)
-     face_det.config_preprocess()  # Configure preprocessing
+     face_det.config_preprocess()  # 配置预处理
      while face_det_run:
          img = sensor1.snapshot(chn = CAM_CHN_ID_1)
          img_np =img.to_numpy_ref()
          with lock:
-             res = face_det.run(img_np)         # Infer on the current frame
+             res = face_det.run(img_np)         # 推理当前帧
          face_osd_img.clear()
          if res:
              for det in res:
-                 # Convert the detection box coordinates to the display resolution
+                 # 将检测框的坐标转换为显示分辨率下的坐标
                  x, y, w, h = map(lambda x: int(round(x, 0)), det[:4])
                  x = x * display_size[0] // face_rgb888p_size[0]
                  y = y * display_size[1] // face_rgb888p_size[1]
@@ -4146,7 +4141,7 @@ def face_det_thread():
      del face_osd_img
      face_det.deinit()
 
-# YOLOv8 detection thread
+# YOLOv8检测线程
 def yolov8_det_thread():
      global display_size,sensor2,osd_img,yolo_rgb888p_size,yolo_osd_img
      kmodel_path="/sdcard/examples/kmodel/yolov8n_224.kmodel"
@@ -4179,54 +4174,54 @@ def yolov8_det_thread():
 
 def media_init():
     global display_size,sensor1,sensor2,yolo_rgb888p_size,face_rgb888p_size,face_osd_img,yolo_osd_img
-    #-----------------------------Sensor1 initialization section-------------------------------
+    #-----------------------------Sensor1初始化部分-------------------------------
     sensor1 = Sensor(id=1)
     sensor1.reset()
-    # Set horizontal mirroring and vertical flipping. The orientation varies by board. Configure these two parameters to orient the image correctly
+    # 设置水平镜像和垂直翻转，不同板子的方向不同，通过配置这两个参数使画面转正
     #sensor1.set_hmirror(False)
     #sensor1.set_vflip(False)
-    # Configure multi-channel image output for sensor1. Each channel can have a different output format and resolution, and up to three image streams can be output. Refer to the sensor API documentation
-    # Channel 0 is sent directly to the display VO, with the YUV420 format
+    # 配置sensor1的多通道出图，每个通道的出图格式和分辨率可以不同，最多可以出三路图，参考sensor API文档
+    # 通道0直接给到显示VO，格式为YUV420
     sensor1.set_framesize(width = display_size[0], height = display_size[1],chn=CAM_CHN_ID_0)
     sensor1.set_pixformat(Sensor.YUV420SP,chn=CAM_CHN_ID_0)
-    # Channel 1 is sent to the AI for algorithm processing, with the RGB888P format
+    # 通道1给到AI做算法处理，格式为RGB888P
     sensor1.set_framesize(width = face_rgb888p_size[0] , height = face_rgb888p_size[1], chn=CAM_CHN_ID_1)
     # set chn1 output format
     sensor1.set_pixformat(Sensor.RGBP888, chn=CAM_CHN_ID_1)
 
-    # Bind the camera images from channel 0 to the screen to prevent slow AI inference on the other channel from affecting the display process and causing stuttering
+    # 绑定通道0的摄像头图像到屏幕，防止另一个通道的AI推理过程太慢影响显示过程，导致出现卡顿效果
     sensor_bind_info1 = sensor1.bind_info(x = 0, y = 0, chn = CAM_CHN_ID_0)
     Display.bind_layer(**sensor_bind_info1, layer = Display.LAYER_VIDEO1)
 
-    #-----------------------------Sensor2 initialization section-------------------------------
+    #-----------------------------Sensor2初始化部分-------------------------------
     sensor2 = Sensor(id=2)
     sensor2.reset()
-    # Set horizontal mirroring and vertical flipping. The orientation varies by board. Configure these two parameters to orient the image correctly
+    # 设置水平镜像和垂直翻转，不同板子的方向不同，通过配置这两个参数使画面转正
     #sensor2.set_hmirror(False)
     #sensor2.set_vflip(False)
 
-    # Configure multi-channel image output for sensor2. Each channel can have a different output format and resolution, and up to three image streams can be output. Refer to the sensor API documentation
-    # Channel 0 is sent directly to the display VO, with the YUV420 format
+    # 配置sensor2的多通道出图，每个通道的出图格式和分辨率可以不同，最多可以出三路图，参考sensor API文档
+    # 通道0直接给到显示VO，格式为YUV420
     sensor2.set_framesize(width = display_size[0], height = display_size[1],chn=CAM_CHN_ID_0)
     sensor2.set_pixformat(Sensor.YUV420SP,chn=CAM_CHN_ID_0)
-    # Channel 1 is sent to the AI for algorithm processing, with the RGB888P format
+    # 通道1给到AI做算法处理，格式为RGB888P
     sensor2.set_framesize(width = yolo_rgb888p_size[0] , height = yolo_rgb888p_size[1], chn=CAM_CHN_ID_1)
     # set chn1 output format
     sensor2.set_pixformat(Sensor.RGBP888, chn=CAM_CHN_ID_1)
 
-    # Bind the camera images from channel 0 to the screen to prevent slow AI inference on the other channel from affecting the display process and causing stuttering
+    # 绑定通道0的摄像头图像到屏幕，防止另一个通道的AI推理过程太慢影响显示过程，导致出现卡顿效果
     sensor_bind_info2 = sensor2.bind_info(x = display_size[0], y = display_size[1], chn = CAM_CHN_ID_0)
     Display.bind_layer(**sensor_bind_info2, layer = Display.LAYER_VIDEO2)
 
 
-    # OSD image initialization. Create a transparent image with the same resolution as the screen for drawing AI inference results
+    # OSD图像初始化,创建一帧和屏幕分辨率同样大的透明图像，用于绘制AI推理结果
     face_osd_img = image.Image(DISPLAY_WIDTH, DISPLAY_HEIGHT, image.ARGB8888)
     yolo_osd_img = image.Image(DISPLAY_WIDTH, DISPLAY_HEIGHT, image.ARGB8888)
 
-    # Set to LT9611 display
+    # 设置为LT9611显示
     Display.init(Display.LT9611,osd_num=2, to_ide=True)
 
-    # Media initialization
+    # media初始化
     MediaManager.init()
     sensor1.run()
 
@@ -4729,12 +4724,12 @@ import lvgl as lv
 import _thread
 
 def media_init():
-    # Request 2 OSD layers: one for AI results and one for the LVGL interface
+    # 申请 2 个 OSD 图层：一个给 AI 结果，一个给 LVGL 界面
     display_size = init_display(display_mode, requested_display_size, to_ide=True, osd_num=2)
     ...
 
 def disp_drv_flush_cb(disp_drv, area, color):
-    # Flush the LVGL rendering result to the Display's OSD layer
+    # 把 LVGL 渲染结果刷到 Display 的 OSD 图层
     ...
 
 def lvgl_init():
@@ -4743,7 +4738,7 @@ def lvgl_init():
     disp_drv.set_flush_cb(disp_drv_flush_cb)
     ...
 
-# Start a separate thread for each of the two detection tasks
+# 两个检测任务各起一个线程
 _thread.start_new_thread(face_det_thread, ())
 _thread.start_new_thread(yolov8_det_thread, ())
 ```
@@ -4773,7 +4768,7 @@ def draw_result(self, osd_img, dets):
         ...
     return has_apple
 
-# Start recording only when the target is detected in the main loop
+# 主循环中：检测到目标才开始录制
 has_apple = ob_det.draw_result(osd_img, res)
 if has_apple:
     file_name = "/data/has_apple_" + str(mp4_id) + ".mp4"
@@ -4784,7 +4779,7 @@ if has_apple:
 
 For the complete code, see **This PC->CanMV->sdcard->examples->21-AI-With-Others->ai_save_mp4.py** on the development board.
 
-```{admonition} Tip
+```{admonition} Message
 The recording files are saved in the `/data` directory. Note that this partition has limited capacity, so you must clear it yourself before long-term recording or switch to an SD card path.
 ```
 
@@ -4795,8 +4790,8 @@ The preceding examples all perform inference on real-time camera feeds. This exa
 Key points:
 
 - **Demuxing + decoding**: `mpp.mp4_format` is used to demux the MP4, and `media.vdecoder` performs H.264/H.265 hardware decoding.
-- **Format conversion**: The decoded output is in YUV format and is hardware-converted to RGB888 by the `CSC` module in `nonai2d` for use by the AI model.
-- **Display adaptation**: The video resolution usually differs from the screen resolution. `DisplayImage` from `libs.DisplayConfig` scales the image to the actual display resolution. For details, see the [DisplayConfig Module API Manual](./api/aidemo/display_config_module_api_manual.md).
+- **Format Conversion**: The decoding output is YUV, converted to RGB888 by `CSC` hardware for `nonai2d` modules.
+- **Show Fitness**: Video resolution is not usually consistent with screen resolution. Use `libs.DisplayConfig` It's... `DisplayImage` Zoom the image to actual display resolution, as detailed [DisplayConfig Module API Manual](./api/aidemo/display_config_module_api_manual.md)。
 
 ```python
 from mpp.mp4_format import *
@@ -4804,7 +4799,7 @@ import media.vdecoder as vdecoder
 from nonai2d import CSC
 from libs.DisplayConfig import get_display_type, init_display, DisplayImage
 
-# When display_type is None, the screen driver is selected automatically according to the development board model
+# display_type 为 None 时按开发板型号自动选择屏驱动
 display_type = None
 requested_display_size = None
 ```
@@ -4812,7 +4807,7 @@ requested_display_size = None
 For the complete code, see **This PC->CanMV->sdcard->examples->21-AI-With-Others->face_detect_yunet_from_mp4.py** on the development board.
 
 ## FAQ
-  
+
 ### How to find the problem during development?
 
 📝 First, take different approaches based on different stages and errors:
@@ -4832,7 +4827,7 @@ For the complete code, see **This PC->CanMV->sdcard->examples->21-AI-With-Others
 
 ### Error "RuntimeError: Failed to initialize hostfxr" when converting the model
 
-📝 Please install dotnet-sdk-7.0. Do not install dotnet-sdk in an Anaconda virtual environment.
+Please install dotnet-sdk-7.0, and no more dotnet-sdk in the Anaconda virtual environment.
 
 Linux:
 
@@ -4853,7 +4848,7 @@ Windows: Please refer to the Microsoft official website.
 
 ### How to set the debugged script as auto-start?
 
-📝 Save the script in the `/sdcard` directory and name it `main.py`. Or use CanMV IDE's `Tools(T)`->`Save open script to CanMV board (as main.py)` to save it, then power cycle to start.
+⁇ Save scripts to be named after `main.py` in the `/sdcard` directory. Or using CanMV IDE `& Tools`- `Save open script to CanMV board (as main.py)` saved, reactivated.
 
 ### Which tasks are supported in the YOLO library?
 

@@ -1,32 +1,32 @@
-# `socket` Module API Manual
+# Network Socket (socket) API Reference
 
 ## Overview
 
 This module wraps the `socket` library, allowing users to develop network applications by calling the `socket` library.
 
-## Example
+## Usage Example
 
 ```python
-# Configure tcp/udp socket debugging tool
+# Configure the tcp/udp socket debugging tool
 import socket
 import time
 
 PORT = 60000
 
 def client():
-    # Get IP address and port number
-    ai = socket.getaddrinfo("192.168.1.100", PORT)  # Replace with your server's LAN IP
-    print("Address Info:", ai)
+    # Get the IP address and port number
+    ai = socket.getaddrinfo("192.168.1.100", PORT)  # Replace with the server's LAN IP
+    print("Address information:", ai)
     addr = ai[0][-1]
 
-    print("Connect Address:", addr)
-    # Create socket object
+    print("Connection address:", addr)
+    # Create the socket object
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
     # Connect to the specified address
     s.connect(addr)
 
     for i in range(10):
-        msg = "K230 TCP client send test {0} \r\n".format(i)
+        msg = "K230 TCP client sending test {0} \r\n".format(i)
         print(msg)
         # Send string data
         print(s.write(msg))
@@ -41,13 +41,13 @@ def client():
 client()
 ```
 
-## API Definitions
+## API Reference
 
-See [Micropython socket module](https://docs.micropython.org/en/latest/library/socket.html)
+For more details, see [MicroPython socket module](https://docs.micropython.org/en/latest/library/socket.html)
 
 ### Constructor
 
-- **class** socket.socket(*af=AF_INET*, *type=SOCK_STREAM*, *proto=IPPROTO_TCP*)  
+- **class** socket.socket(*af=AF_INET*, *type=SOCK_STREAM*, *proto=IPPROTO_TCP*)
 
   Creates a new socket object using the specified address family (`af`), socket type (`type`), and protocol (`proto`). Typically, there is **no need** to explicitly specify the `proto` parameter, as MicroPython will automatically select the corresponding protocol type based on `type`. Examples:
   - Create a TCP stream socket: `socket(AF_INET, SOCK_STREAM)`
@@ -130,4 +130,3 @@ See [Micropython socket module](https://docs.micropython.org/en/latest/library/s
 - **socket.error**
 
   The `socket.error` exception is not defined in MicroPython; use `OSError` directly.
-  

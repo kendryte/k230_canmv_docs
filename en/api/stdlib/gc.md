@@ -1,106 +1,148 @@
-# `gc` – Memory Management API Manual
+# Garbage Collection and Memory Management (`gc`) API Reference
+
+## Overview
 
 This module implements a subset of the functionality of the CPython memory management module. For detailed information, please refer to the original CPython documentation: [gc](https://docs.python.org/3.5/library/gc.html#module-gc).
 
-On `K230`, the following interfaces have been added to retrieve memory information of the `RT-Smart` system:
+On `K230`, the following interfaces have been added to obtain memory information from the `RT-Smart` system:
 
-- `sys_totoal`: System memory size
-- `sys_heap`: Used for memory management of kernel applications.
-- `sys_page`: Used for memory management of user applications.
-- `sys_mmz`: Used for multimedia driver memory management, applicable to modules such as `Sensor` and `Display`.
+- `sys_total`: Total system memory size
+- `sys_heap`: Memory management for kernel applications.
+- `sys_page`: Memory management for user applications.
+- `sys_mmz`: Memory management for multimedia drivers, applicable to modules such as `Sensor` and `Display`.
 
-## Functions
+## API Reference
 
-### `enable`
+### enable
+
+**Description**
+
+Enables the automatic garbage collection mechanism.
+
+**Syntax**
 
 ```python
 gc.enable()
 ```
 
-Enables automatic garbage collection.
+### disable
 
-### `disable`
+**Description**
+
+Disables the automatic garbage collection mechanism. When disabled, heap memory can still be allocated, and garbage collection can be performed by manually calling `gc.collect()`.
+
+**Syntax**
 
 ```python
 gc.disable()
 ```
 
-Disables automatic garbage collection. When disabled, heap memory allocation is still possible, and garbage collection can be performed by manually calling `gc.collect()`.
+### collect
 
-### `collect`
+**Description**
+
+Manually runs the garbage collection process to reclaim memory that is no longer in use.
+
+**Syntax**
 
 ```python
 gc.collect()
 ```
 
-Manually runs the garbage collection process to reclaim memory that is no longer in use.
+### mem_alloc
 
-### `mem_alloc`
+**Description**
+
+Returns the number of heap memory bytes currently allocated.
+
+```{admonition} Differences from CPython
+This feature is an extension of MicroPython and is not included in CPython.
+```
+
+**Syntax**
 
 ```python
 gc.mem_alloc()
 ```
 
-Returns the number of bytes of heap memory currently allocated.
+### mem_free
 
-```{admonition} Difference from CPython
+**Description**
+
+Returns the number of heap memory bytes currently available. Returns `-1` if the amount of remaining heap memory cannot be determined.
+
+```{admonition} Differences from CPython
 This feature is an extension of MicroPython and is not included in CPython.
 ```
 
-### `mem_free`
+**Syntax**
 
 ```python
 gc.mem_free()
 ```
 
-Returns the number of bytes of heap memory currently available. If the amount of remaining heap memory cannot be determined, it returns `-1`.
+### threshold
 
-```{admonition} Difference from CPython
-This feature is an extension of MicroPython and is not included in CPython.
+**Description**
+
+Sets or queries the allocation threshold for garbage collection. Garbage collection is typically triggered when heap memory becomes insufficient. If a threshold is set, garbage collection is also triggered after a total of more than the specified number of bytes has been allocated. The `amount` parameter is typically smaller than the entire heap size, with the aim of triggering collection early before the heap is exhausted, thereby reducing memory fragmentation. The effect of this value varies by application, and the optimal value must be adjusted according to the application scenario.
+
+When called without parameters, this function returns the current threshold setting. A return value of `-1` indicates that the allocation threshold has been disabled.
+
+```{admonition} Differences from CPython
+This function is an extension of MicroPython. CPython has a similar `set_threshold()` function, but its signature and semantics differ due to differences in the garbage collection mechanisms.
 ```
 
-### `threshold`
+**Syntax**
 
 ```python
 gc.threshold([amount])
 ```
 
-Sets or queries the allocation threshold for garbage collection. Garbage collection is typically triggered when heap memory is low. If a threshold is set, garbage collection will also be triggered after a total of more than the specified number of bytes have been allocated. The `amount` parameter is typically smaller than the entire heap size, with the purpose of triggering collection before the heap is exhausted to reduce memory fragmentation. The effect of this value varies by application, and the optimal value needs to be adjusted based on the application scenario.
+### sys_total
 
-When called without arguments, this function returns the current threshold setting. A return value of `-1` indicates that the allocation threshold is disabled.
+**Description**
 
-```{admonition} Difference from CPython
-This function is a MicroPython extension. CPython has a similar `set_threshold()` function, but due to differences in garbage collection mechanisms, its signature and semantics differ.
-```
+Queries the system memory size in bytes (Bytes).
 
-### `sys_total`
+**Syntax**
 
 ```python
 gc.sys_total()
 ```
 
-Queries the system memory size, in bytes.
+### sys_heap
 
-### `sys_heap`
+**Description**
+
+Queries the system `heap` memory usage and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), respectively, in bytes (Byte).
+
+**Syntax**
 
 ```python
 gc.sys_heap()
 ```
 
-Queries the usage of the system `heap` memory, returning a tuple containing 3 elements representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte).
+### sys_page
 
-### `sys_page`
+**Description**
+
+Queries the system `page` memory usage and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), respectively, in bytes (Byte).
+
+**Syntax**
 
 ```python
 gc.sys_page()
 ```
 
-Queries the usage of the system `page` memory, returning a tuple containing 3 elements representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte).
+### sys_mmz
 
-### `sys_mmz`
+**Description**
+
+Queries the system `mmz` memory usage and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), respectively, in bytes (Byte).
+
+**Syntax**
 
 ```python
 gc.sys_mmz()
 ```
-
-Queries the usage of the system `mmz` memory, returning a tuple containing 3 elements representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte).

@@ -1,4 +1,4 @@
-# 烧录固件
+# 固件烧录指南
 
 <a id="introduction"></a>
 

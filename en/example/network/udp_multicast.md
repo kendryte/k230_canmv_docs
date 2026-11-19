@@ -1,4 +1,4 @@
-# UDP Multicast Example Explanation
+# UDP Multicast Example
 
 ## Example Location
 

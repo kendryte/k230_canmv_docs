@@ -1,4 +1,4 @@
-# HTTP Server 例程讲解
+# HTTP 服务器示例
 
 ## 例程位置
 
@@ -26,7 +26,7 @@ NETWORK_TIMEOUT = 20
 
 ## 代码流程
 
-### 1. 联网并取得服务地址
+### 联网并取得服务地址
 
 ```python
 netif, ip = connect_network(
@@ -40,7 +40,7 @@ netif, ip = connect_network(
 
 返回的 `ip` 用于打印浏览器访问地址。
 
-### 2. 创建监听 Socket
+### 创建监听 Socket
 
 ```python
 s = socket.socket()
@@ -54,7 +54,7 @@ s.listen(5)
 - `SO_REUSEADDR` 允许脚本重启后尽快重新绑定端口。
 - `listen(5)` 开始监听 TCP 连接，参数 `5` 是等待处理连接的队列上限。
 
-### 3. 接收浏览器连接
+### 接收浏览器连接
 
 ```python
 while True:
@@ -72,7 +72,7 @@ RT-Smart Socket 的 `accept()` 在当前没有连接时会返回 `EAGAIN`。例�
 短暂等待并重试，同时调用 `os.exitpoint()` 保持脚本可退出。接受连接后，串口会
 打印浏览器地址，再由 `read_request()` 把客户端 Socket 设为非阻塞模式。
 
-### 4. 读取完整请求头
+### 读取完整请求头
 
 ```python
 request = bytearray()
@@ -90,7 +90,7 @@ HTTP 请求头以空行结束，即字节序列 `\r\n\r\n`。一次 `recv()` 不
 请求，因此例程把每个分片追加到 `bytearray`，直到请求头完整。请求最大为 4096
 字节，等待时间为 2 秒，避免异常客户端无限占用服务。
 
-### 5. 生成设备状态页
+### 生成设备状态页
 
 ```python
 info = network_info(netif)
@@ -105,7 +105,7 @@ system = os.uname()
 所有动态值先经过 `html_escape()`，再写入响应正文，避免设备名或请求端信息破坏
 HTML 结构。
 
-### 6. 返回响应并退出
+### 返回响应并退出
 
 ```python
 body = build_status_page(netif, client_address, counter)

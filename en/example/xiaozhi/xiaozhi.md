@@ -1,4 +1,4 @@
-# Xiaozhi Voice Assistant Example Walkthrough
+# Xiaozhi Voice Assistant User Guide
 
 ## Overview
 
@@ -13,10 +13,10 @@ Example location:
 
 Before running this example, please confirm:
 
-- **Hardware**: CanMV K230 development board, camera module, on-board microphone and speaker/headphone; the default conversation button is **GPIO21** (active low), and the status LED is **GPIO52**. These can be modified in `PROJECT_CONFIG` at the top of `run.py`.
+- **Hardware**: CanMV K230 Development board, camera module, panel microphones and speaker/ headphone; default dialogue key **GPIO21**(low-level active) Status light is **GPIO52**. Changed in `PROJECT_CONFIG` at the top of `run.py`.
 - **Network**: The development board is connected to the internet via LAN or WLAN and can access the Xiaozhi OTA / WebSocket service (default `api.tenclass.net`).
 - **Storage**: The SD card contains this example directory and related resources (fonts, emoji images, etc.).
-- **Configuration**: All user configurations are uniformly located in `PROJECT_CONFIG` at the top of `run.py`. On the first run, `/data/xiaozhi.cfg` will be generated; this file only saves the auto-generated UUID and MAC, and does not need to be manually modified.
+- **Configuration**: All user configurations are unified `run.py` Top. `PROJECT_CONFIG`. The first run generates `/data/xiaozhi.cfg`, this file saves only automatically generated UUID and MAC and does not require manual changes.
 
 ## How to Run
 
@@ -42,7 +42,7 @@ Open and run in CanMV IDE:
 /sdcard/examples/26-xiaozhi/run.py
 ```
 
-Before running, you only need to modify `PROJECT_CONFIG` at the top of `run.py`; other project files do not need to be modified:
+Just change `PROJECT_CONFIG` at the top of `run.py` before running. No changes are required for other project files:
 
 ```python
 PROJECT_CONFIG = {
@@ -72,7 +72,8 @@ PROJECT_CONFIG = {
 }
 ```
 
-When `network.type` is set to `"default"`, it will reuse the default interface that is already connected to the network; when set to `"lan"`, LAN is used; when set to `"wifi_sta"`, the SSID and password above are used to connect to Wi-Fi.
+`network.type` sets to `"default"` to repeat the default interface already networked; set to `"lan"`
+, set to `"wifi_sta"`, connect to Wi-Fi with the SSID above and the password.
 
 The program will complete in sequence: UI / camera initialization → device initialization → OTA activation → connecting to the Xiaozhi WebSocket service.
 
@@ -86,7 +87,7 @@ The interface status will eventually enter **"Waiting for Button Wake-up"**.
 
 ### Important Reminder: Wait for "Waiting for Button Wake-up" Before Pressing the Button to Talk
 
-> **Please be sure to wait until the interface/status shows "Waiting for Button Wake-up" before pressing the button to start a conversation.**  
+> **Please be sure to wait until the interface/status shows "Waiting for Button Wake-up" before pressing the button to start a conversation.**
 > If you press the button before network connection, device activation, or session establishment is complete, you may see a prompt like "Network connecting, please wait"; in this case, you need to wait for the connection to complete before trying again.
 
 Recommended interaction flow:
@@ -108,25 +109,25 @@ Additional notes:
 The routine is split into multiple layers by responsibility, with the entry point being `run.py`:
 
 ```text
-run.py                 # Startup entry: UI + Client assembly, main loop, exit cleanup
-├── xiaozhiclient.py   # Business hub: activation, session, button/face wakeup, message dispatch
-├── websocket_client.py# WebSocket send/receive (including Opus audio frames)
-├── http_client.py     # OTA / activation HTTP requests
-├── audio_manager.py   # Recording / Opus codec / TTS playback queue
-├── config.py          # Configuration loading, UUID/MAC, WS address and hello
-├── state.py           # Protocol message types, session state, message construction/parsing
-├── lvgl_ai.py         # LVGL UI + camera + face detection thread
-├── face_reg_rec.py    # Face recognition / registration
-└── iot/               # MCP / IoT device abstraction
+run.py                 # 启动入口：UI + Client 组装、主循环、退出清理
+├── xiaozhiclient.py   # 业务中枢：激活、会话、按键/人脸唤醒、消息分发
+├── websocket_client.py# WebSocket 收发（含 Opus 音频帧）
+├── http_client.py     # OTA / 激活 HTTP 请求
+├── audio_manager.py   # 录音 / Opus 编解码 / TTS 播放队列
+├── config.py          # 配置加载、UUID/MAC、WS 地址与 hello
+├── state.py           # 协议消息类型、会话状态、消息构建/解析
+├── lvgl_ai.py         # LVGL UI + 摄像头 + 人脸检测线程
+├── face_reg_rec.py    # 人脸识别 / 注册
+└── iot/               # MCP / IoT 设备抽象
     ├── thing.py
     ├── thing_manager.py
-    └── things/speaker.py   # Example device: speaker volume control
+    └── things/speaker.py   # 示例设备：扬声器音量控制
 ```
 
 ### Module Description
 
 | Module | Function |
-|------|------|
+| --- | --- |
 | `run.py` | Creates `XiaoZhi_UI` and `XiaoZhiClient`, registers callbacks, refreshes LVGL and UI update queue in the main loop |
 | `xiaozhiclient.py` | Device lifecycle, button recording, face wakeup, handles hello / STT / TTS / LLM / IoT / MCP messages |
 | `websocket_client.py` | Maintains WSS connection, heartbeat, text/binary frame send/receive |
@@ -137,17 +138,17 @@ run.py                 # Startup entry: UI + Client assembly, main loop, exit cl
 ### Data Flow (Schematic)
 
 ```text
-Button pressed
-  → AudioManager recording → Opus encoding
-  → WebSocket binary upload
-  → Cloud ASR / LLM / TTS
-  → WebSocket sends Opus + text message
-  → AudioManager playback + UI updates state/subtitle/expression
+按键按下
+  → AudioManager 录音 → Opus 编码
+  → WebSocket 二进制上传
+  → 云端 ASR / LLM / TTS
+  → WebSocket 下发 Opus + 文本消息
+  → AudioManager 播放 + UI 更新状态/字幕/表情
 
-Cloud IoT / MCP control
+云端 IoT / MCP 控制
   → ThingManager.invoke(...)
-  → e.g. Speaker.setvolume to adjust volume
-  → Send back states
+  → 如 Speaker.setvolume 调节音量
+  → 回传 states
 ```
 
 ### Startup Flow (Core Logic)
@@ -167,7 +168,7 @@ xiaozhi_client.start_face_wakeup_thread()
 while True:
     xiaozhi_gui.flush_ui_updates()
     time.sleep_ms(lv.task_handler())
-    # ... face result sync, reconnect on demand, etc.
+    # ... 人脸结果同步、按需重连等
 ```
 
 ## MCP and IoT Features
@@ -182,8 +183,8 @@ This example declares MCP support in the `hello` message of the connection hands
 
 Key implementation points:
 
-- **Capability declaration**: Set `features.mcp = True` in `state.MessageBuilder.build_hello_message()` to inform the cloud client that MCP-related capabilities are supported.
-- **IoT device model**: Register board-side devices (the current example is `Speaker`) through `ThingManager`. After the session is established, report `descriptors` (device and method descriptions, such as the volume property and the `setvolume` method) as well as `states` (current device state).
+- **Statement of capacity**: `state.MessageBuilder.build_hello_message()` Center Settings `features.mcp = True`, inform the cloud client to support MCP-related capabilities.
+- **IOT Device Model**: Through `ThingManager` Register on-device devices (the current example is) `Speaker`), report when session is created `descriptors` (Description of equipment and methods, e.g. volume properties, `setvolume` and `states` (current equipment status).
 - **Command execution**: After receiving a `type: "iot"` message, it is dispatched and executed by `ThingManager.invoke()`, for example:
 
   ```json
@@ -206,24 +207,24 @@ Key implementation points:
 When extending new devices, refer to `iot/things/speaker.py`:
 
 - Inherit from `Thing` and define properties and methods;
-- Register with `add_thing(...)` in `ThingManager.initialize_iot_devices()`.
+- Yes. `ThingManager.initialize_iot_devices()` Medium `add_thing(...)` Register.
 
 ## UI and Status Prompts
 
 The meanings of common UI/status texts are as follows:
 
 | Status Text | Meaning |
-|----------|------|
-| 网络连接中，请稍后。。。。 | WebSocket is not yet ready, please wait before pressing the button |
-| 等待按键唤醒 | Ready, press and hold the button to start speaking |
-| 等待您的指令 | Recording, please speak |
-| 获取指令结束 | Button released, ending this round of recording |
-| 说话中 / 说话结束 | TTS playback start / end |
-| 网络已连接 / 网络连接中断 | WebSocket connection status change |
+| --- | --- |
+| Network connection, please later. | WebSocket is not ready. Please press the key later. |
+| Waiting for the key to wake up | Ready to press key to start talking |
+| Waiting for your command. | We're recording. Please speak. |
+| Retrieve command end | Released. End of the round recording. |
+| Speaking / End | TTS play start / end |
+| Network connected / network connected | WebSocket Connection State Change |
 
 ## Notes
 
-- **Wait for "等待按键唤醒" before pressing the button to talk**, to avoid mistakenly triggering recording during activation or connection establishment.
+- **Waiting for the key to wake up, then the key to talk.**, Avoids the erroneous triggering of sound recordings during activation or connection.
 - **For the first launch, please complete activation on the official website first** ([https://xiaozhi.me/](https://xiaozhi.me/)); the activation code can be found in the serial port log.
 - A stable network is required; the first activation depends on the OTA interface, please confirm that the firewall/proxy will not block HTTPS / WSS.
 - Face detection and TTS playback will simultaneously occupy computing power and memory. For long-running sessions, please ensure stable cooling and power supply.

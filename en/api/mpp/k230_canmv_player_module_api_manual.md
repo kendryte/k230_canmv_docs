@@ -1,10 +1,10 @@
-# `Player` Module API Manual
+# Media Playback (media.player) API Reference
 
 ## Overview
 
 This document provides a detailed introduction to the K230_CanMV Player module API, designed to support playback of MP4 format files. This module can simultaneously play audio and video, with audio format supporting G.711A/U and video format supporting H.264/H.265 encoding.
 
-## API Introduction
+## API Reference
 
 This module provides the `Player` class, which includes the following methods:
 
@@ -12,7 +12,7 @@ This module provides the `Player` class, which includes the following methods:
 
 **Description**
 
-Constructs a `Player` object based on the specified `display_type`. Users need to first create a `Player` object for subsequent operations.
+According to the designation `display_type` Construct `Player` object. The user needs to create first `Player` object for follow-up action.
 
 **Syntax**
 
@@ -20,20 +20,20 @@ Constructs a `Player` object based on the specified `display_type`. Users need t
 player = Player(display_type = Display.VIRT,display_to_ide = True)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name   | Description                       | Input/Output | Notes |
-|------------------|-----------------------------------|--------------| --- |
-| display_type     | Display device type               | Input        |     |
-| display_to_ide   | Whether to also output to IDE virtual screen | Input        |     |
+| Parameter | Description |
+| --- | --- |
+| display_type | Display device type |
+| display_to_ide | Whether to also output to IDE virtual screen |
 
-**Return Value**  
+**Return Value**
 
-| Return Value     | Description           |
-|------------------|-----------------------|
-| Player Object    | The created Player instance |
+| Return Value | Description |
+| --- | --- |
+| Player Object | The created Player instance |
 
-**Example**  
+**Example**
 
 ```python
 player = Player(Display.VIRT)
@@ -47,7 +47,7 @@ player = Player(Display.LT9611)
 
 Loads the specified file. The current version only supports MP4 format files.
 
-**Syntax**  
+**Syntax**
 
 ```python
 player = Player()
@@ -56,17 +56,15 @@ Player.load(filename = "test.mp4")
 
 **Parameters**
 
-| Parameter Name   | Description            | Input/Output |
-|------------------|------------------------|--------------|
-| filename         | File name              | Input        |
+| Parameter | Description |
+| --- | --- |
+| filename | File Name |
 
 **Return Value**
 
-| Return Value | Description |
-|--------------|-------------|
-| None         |             |
+None.
 
-**Notes**  
+**Notes**
 
 The current version only supports playback of MP4 format files.
 
@@ -76,7 +74,7 @@ The current version only supports playback of MP4 format files.
 
 Starts playing audio and video content.
 
-**Syntax**  
+**Syntax**
 
 ```python
 player = Player()
@@ -85,13 +83,11 @@ player.start()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description |
-|--------------|-------------|
-| None         |             |
+None.
 
 ### Player.pause
 
@@ -99,7 +95,7 @@ None
 
 Pauses the current playback.
 
-**Syntax**  
+**Syntax**
 
 ```python
 player = Player()
@@ -108,13 +104,11 @@ player.pause()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description |
-|--------------|-------------|
-| None         |             |
+None.
 
 ### Player.resume
 
@@ -122,7 +116,7 @@ None
 
 Resumes playback.
 
-**Syntax**  
+**Syntax**
 
 ```python
 player = Player()
@@ -131,13 +125,11 @@ player.resume()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description |
-|--------------|-------------|
-| None         |             |
+None.
 
 ### Player.stop
 
@@ -145,7 +137,7 @@ None
 
 Stops playback.
 
-**Syntax**  
+**Syntax**
 
 ```python
 player = Player()
@@ -154,13 +146,11 @@ player.stop()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description |
-|--------------|-------------|
-| None         |             |
+None.
 
 ### Player.destroy_mp4
 
@@ -168,7 +158,7 @@ None
 
 Destroys the mp4 player
 
-**Syntax**  
+**Syntax**
 
 ```python
 Player.destroy_mp4()
@@ -176,13 +166,11 @@ Player.destroy_mp4()
 
 **Parameters**
 
-None
+None.
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description |
-|--------------|-------------|
-| None         |             |
+None.
 
 ### Player.set_event_callback
 
@@ -190,7 +178,7 @@ None
 
 Sets the callback function for playback events.
 
-**Syntax**  
+**Syntax**
 
 ```python
 def player_event(event, data):
@@ -200,19 +188,17 @@ player = Player()
 player.set_event_callback(callback=player_event)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description            | Input/Output |
-|----------------|------------------------|--------------|
-| callback       | Callback function name | Input        |
+| Parameter | Description |
+| --- | --- |
+| callback | Callback function name |
 
-**Return Value**  
+**Return Value**
 
-| Return Value | Description |
-|--------------|-------------|
-| None         |             |
+None.
 
-## Data Structure Description
+## Data types and constants
 
 ### play_event_type
 
@@ -220,14 +206,14 @@ player.set_event_callback(callback=player_event)
 
 Defines the type of playback event.
 
-**Members**  
+**Members**
 
-| Member Name                    | Description          |
-|--------------------------------|----------------------|
-| K_PLAYER_EVENT_EOF             | Playback ended       |
-| K_PLAYER_EVENT_PROGRESS        | Playback progress    |
+| Member Name | Description |
+| --- | --- |
+| K_PLAYER_EVENT_EOF | Playback ended |
+| K_PLAYER_EVENT_PROGRESS | Playback progress |
 
-## Example Programs
+## Usage Example
 
 ### Example 1
 
@@ -245,13 +231,13 @@ def player_event(event, data):
 
 def play_mp4_test(filename):
     global start_play
-    # 使用 IDE 作为输出显示，支持任意分辨率；适用于 BPI 开发板
+    # Use IDE as output display, supporting any resolution; suitable for BPI development boards
     player = Player(Display.VIRT)
-    # 使用 ST7701 LCD 屏幕作为输出显示，最大分辨率为 800x480
+    # Use ST7701 LCD screen as output display, with a maximum resolution of 800x480
     # player = Player(Display.ST7701)
-    # 使用 HDMI 作为输出显示
+    # Use HDMI as output display
     # player = Player(Display.LT9611)
-    
+
     player.load(filename)
     player.set_event_callback(player_event)
     player.start()
@@ -261,7 +247,7 @@ def play_mp4_test(filename):
         time.sleep(0.1)
 
     player.stop()
-    print("播放结束")
+    print("Playback ended")
 
 play_mp4_test("/sdcard/examples/test.mp4")
 ```

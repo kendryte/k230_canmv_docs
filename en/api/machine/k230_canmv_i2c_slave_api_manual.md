@@ -1,4 +1,4 @@
-# `I2C_Slave` Module API Manual
+# I2C Slave (machine.I2C_Slave) API Reference
 
 ## Overview
 
@@ -6,7 +6,7 @@ The K230 I2C controller works in master mode by default, but it can also be swit
 
 ![menuconfig](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/2d42e41b5e60.png)
 
-## Slave Device API Introduction
+## API Reference
 
 The `I2C_Slave` class is located in the `machine` module.
 
@@ -83,7 +83,7 @@ buf = i2c.readfrom_mem(0x10, 0, 20)
 print(buf.hex())
 ```
 
-### `list` Method
+### list
 
 Obtains the list of all available I2C slave device IDs in the current system. This list is essential for specifying the correct device ID when initializing the `I2C_Slave` object.
 
@@ -102,52 +102,70 @@ Returns a list containing all available I2C slave device IDs in the system. Thes
 
 ### Constructor
 
+**Description**
+
+This constructor is used to create an I2C slave object, enabling the device to operate in slave mode and simulate an EEPROM with the specified memory size.
+
+**Syntax**
+
 ```python
 i2c = I2C_Slave(id, addr=0x01, mem_size=10)
 ```
 
-This constructor is used to create an I2C slave object, enabling the device to operate in slave mode and simulate an EEPROM with the specified memory size.
-
 **Parameters**
 
-- `id`: The ID of the I2C slave device, a unique identifier. The list of available slave device IDs can be obtained by calling the `I2C_Slave.list()` method.
-- `addr`: The I2C address in slave mode, used by the master device to identify and communicate with it.
-- `mem_size`: The size of the memory mapped by the simulated EEPROM, in bytes.
+| Parameter Name | Description |
+| --- | --- |
+| `id` | I2C From device ID, the only identifier. The list of devices from the device ID can be obtained by calling `I2C_Slave.list()` |
+| `addr` | I2C address from machine mode for main device identification and communication |
+| `mem_size` | Simulate the memory size of the EEPROM map in bytes |
 
 **Return Value**
 
 Returns the created I2C slave device object.
 
-### `readfrom_mem` Method
+### readfrom_mem
+
+**Description**
+
+Reads data from the mapped memory address (data written by the master device through EEPROM timing).
+
+**Syntax**
 
 ```python
 i2c.readfrom_mem(addr, n)
 ```
 
-Reads data from the mapped memory address (data written by the master device through EEPROM timing).
-
 **Parameters**
 
-- `addr`: The starting memory address from which to begin reading data.
-- `n`: The number of bytes to read.
+| Parameter | Description |
+| --- | --- |
+| `addr` | Start memory address, read data from that address |
+| `n` | Bytes to read |
 
 **Return Value**
 
 Returns a byte array (`bytearray`) containing the n bytes of data read from the specified address.
 
-### `writeto_mem` Method
+### writeto_mem
+
+**Description**
+
+Writes data to the mapped memory address (data read by the master device through EEPROM timing).
+
+**Syntax**
 
 ```python
 i2c.writeto_mem(addr, data)
 ```
 
-Writes data to the mapped memory address (data read by the master device through EEPROM timing).
-
 **Parameters**
 
-- `addr`: The starting memory address from which to begin writing data.
-- `data`: A byte array (`bytearray`) containing the data to be written.
+| Parameter Name | Description |
+| --- | --- |
+| `addr` | Start memory address, write data from that address |
+| `data` | A byte array (`bytearray`) containing data to write |
 
 **Return Value**
 
-None
+None.

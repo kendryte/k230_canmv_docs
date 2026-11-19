@@ -1,13 +1,13 @@
-# 多媒体例程讲解
+# 多媒体应用示例
 
 ```{toctree}
 :maxdepth: 1
 
 sensor.md
 display.md
-audio.md
 video.md
-webrtc.md
+audio.md
 mjpeg.md
+webrtc.md
 lvgl.md
 ```

@@ -1,10 +1,10 @@
-# `RTC` 模块 API 手册
+# 实时时钟（machine.RTC）API 参考
 
 ## 概述
 
 当前 CanMV K230 提供一个类 RTC（实时时钟）模块，用户可以用其设置和获取当前系统时间。
 
-## API 介绍
+## API 参考
 
 RTC 类位于 `machine` 模块下。
 
@@ -23,15 +23,19 @@ rtc.init((2024, 2, 28, 2, 23, 59, 0, 0))
 
 ### 构造函数
 
+**语法**
+
 ```python
 rtc = RTC()
 ```
 
 **参数**
 
-无
+无。
 
-### `init` 方法
+### init
+
+**语法**
 
 ```python
 rtc.init(year, month, day, hour, minute, second, microsecond, tzinfo)
@@ -39,20 +43,24 @@ rtc.init(year, month, day, hour, minute, second, microsecond, tzinfo)
 
 **参数**
 
-- `year`: 年
-- `month`: 月
-- `day`: 日
-- `hour`: 时
-- `minute`: 分
-- `second`: 秒
-- `microsecond`: 微秒，忽略该参数
-- `tzinfo`: 时区，取值范围[-12 ~ 12]
+| 参数名称 | 描述 |
+| --- | --- |
+| `year` | 年 |
+| `month` | 月 |
+| `day` | 日 |
+| `hour` | 时 |
+| `minute` | 分 |
+| `second` | 秒 |
+| `microsecond` | 微秒，忽略该参数 |
+| `tzinfo` | 时区，取值范围[-12 ~ 12] |
 
 **返回值**
 
-无
+无。
 
-### `datetime` 方法
+### datetime
+
+**语法**
 
 ```python
 print(rtc.datetime())
@@ -60,7 +68,7 @@ print(rtc.datetime())
 
 **参数**
 
-无
+无。
 
 **返回值**
 

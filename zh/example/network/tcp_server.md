@@ -1,4 +1,4 @@
-# TCP Server 例程讲解
+# TCP 服务器示例
 
 ## 例程位置
 
@@ -24,7 +24,7 @@ NETWORK_TIMEOUT = 20
 
 ## 代码流程
 
-### 1. 联网并取得 IP
+### 联网并取得 IP
 
 ```python
 netif, ip = connect_network(...)
@@ -32,7 +32,7 @@ netif, ip = connect_network(...)
 
 连接成功后，`ip` 会用于输出 `tcp server <IP> port:8080`，这是客户端应连接的地址。
 
-### 2. 创建并配置监听 Socket
+### 创建并配置监听 Socket
 
 ```python
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
@@ -48,7 +48,7 @@ s.listen(5)
 - `0.0.0.0` 监听所有 IPv4 接口，不依赖动态 netdev 名称。
 - `settimeout(0)` 使用非阻塞模式，等待期间仍可调用 `os.exitpoint()` 响应退出。
 
-### 3. 接受连接
+### 接受连接
 
 ```python
 client_sock, client_addr = s.accept()
@@ -58,7 +58,7 @@ client_sock.setblocking(False)
 没有待处理连接时，非阻塞 `accept()` 可能返回 `errno == 11`，例程会继续等待。连接
 建立后会打印客户端地址，并发送一条包含连接计数的欢迎消息。
 
-### 4. 读取并回显数据
+### 读取并回显数据
 
 ```python
 h = client_stream.read()
@@ -72,7 +72,7 @@ if h != b"":
 `None` 表示当前暂时没有数据；非空数据会打印到串口并加上 `recv :` 回发。由于 TCP
 不保留消息边界，正式应用应自行定义定长、分隔符或长度字段协议。
 
-### 5. 连接生命周期
+### 连接生命周期
 
 例程把包含 `end` 的数据作为当前连接的结束标记，关闭客户端 Socket 后返回
 `accept()` 等待下一个连接：

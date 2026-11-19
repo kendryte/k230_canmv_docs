@@ -1,4 +1,4 @@
-# Lvgl Example Explanation
+# LVGL GUI Example
 
 ## Overview
 

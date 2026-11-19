@@ -1,4 +1,4 @@
-# `Media` Module API Manual
+# Media Resource Management (MediaManager) API Reference
 
 ```{attention}
 This module has undergone significant changes after firmware version V0.7. If you are using firmware prior to V0.7, please refer to the older version documentation.
@@ -10,7 +10,7 @@ The media module of the CanMV K230 platform is a software abstraction layer, pri
 
 The VB buffer system of the media module is automatically initialized at system startup, and users do not need to manually call `init` / `deinit`.
 
-## API Introduction
+## API Reference
 
 The media module of the CanMV K230 platform provides the `MediaManager` static class, which contains the methods described in the following sections.
 
@@ -18,28 +18,28 @@ The media module of the CanMV K230 platform provides the `MediaManager` static c
 
 **Description**
 
-This method is used to establish connections between channels of different modules, enabling automatic data flow. The `Display` module can automatically create a `link` through `bind_layer`.
+This method is used to connect the channels of different modules and to achieve automatic data flow. `Display` Modules can be used. `bind_layer` AutoCreate `link`.
 
-**Syntax**  
+**Syntax**
 
 ```python
 MediaManager.link(src=(mod, dev, chn), dst=(mod, dev, chn))
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description                                  | Input / Output |
-|----------|---------------------------------------------|-----------|
-| src      | Source channel triple `(mod_id, dev_id, chn_id)`      | Input      |
-| dst      | Destination channel triple `(mod_id, dev_id, chn_id)`    | Input      |
+| Parameter | Description |
+| --- | --- |
+| src | Source channel triple `(mod_id, dev_id, chn_id)` |
+| dst | Destination channel triple `(mod_id, dev_id, chn_id)` |
 
-**Return Value**  
+**Return Value**
 
-| Return Value                | Description               |
-|-----------------------|--------------------|
+| Return Value | Description |
+| --- | --- |
 | `MediaManager.linker` | Link object, can be used for subsequent destruction |
 
-**Example**  
+**Example**
 
 ```python
 # Connect Sensor channel 0 to video encoder channel 0
@@ -63,23 +63,23 @@ link.destroy()
 
 Get a buffer of the specified size from the VB buffer pool.
 
-**Syntax**  
+**Syntax**
 
 ```python
 MediaManager.Buffer.get(size, poolid=VB_INVALID_POOLID)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description                                                       | Input / Output |
-|----------|------------------------------------------------------------|-----------|
-| size     | Size of the buffer to request (in bytes)                                | Input      |
-| poolid   | Buffer pool ID, `VB_INVALID_POOLID` indicates getting from any pool (optional)     | Input      |
+| Parameter | Description |
+| --- | --- |
+| size | Size of the buffer to request (in bytes) |
+| poolid | Buffer pool ID, `VB_INVALID_POOLID` indicates getting from any pool (optional) |
 
-**Return Value**  
+**Return Value**
 
-| Return Value                    | Description |
-|--------------------------|------|
+| Return Value | Description |
+| --- | --- |
 | `MediaManager.Buffer` object | Success |
 
 #### Buffer.alloc
@@ -88,22 +88,22 @@ MediaManager.Buffer.get(size, poolid=VB_INVALID_POOLID)
 
 Directly allocate buffer through MMZ (not dependent on VB pool).
 
-**Syntax**  
+**Syntax**
 
 ```python
 MediaManager.Buffer.alloc(size)
 ```
 
-**Parameters**  
+**Parameters**
 
-| Parameter Name | Description                       | Input / Output |
-|----------|----------------------------|-----------|
-| size     | Size of the buffer to allocate (in bytes) | Input      |
+| Parameter | Description |
+| --- | --- |
+| size | Size of the buffer to allocate (in bytes) |
 
-**Return Value**  
+**Return Value**
 
-| Return Value                    | Description |
-|--------------------------|------|
+| Return Value | Description |
+| --- | --- |
 | `MediaManager.Buffer` object | Success |
 
 #### Buffer.destroy / Buffer.free
@@ -122,14 +122,12 @@ buffer.free()
 
 **Parameters**
 
-| Parameter Name | Description | Input / Output |
-|----------|------|-----------|
-| None       |      |           |
+None.
 
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | `bool` | Returns `True` on success |
 
 #### Buffer.flush_cache
@@ -147,18 +145,18 @@ buffer.flush_cache()
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | `bool` | Returns `True` on success |
 
 #### Buffer Properties
 
-| Property Name      | Type  | Description              |
-|-------------|-------|-------------------|
-| `handle`    | int   | VB block handle          |
-| `pool_id`   | int   | VB pool ID it belongs to      |
-| `phys_addr` | int   | Physical address           |
-| `virt_addr` | int   | Virtual address           |
-| `size`      | int   | Buffer size (in bytes)   |
+| Property Name | Type | Description |
+| --- | --- | --- |
+| `handle` | int | VB block handle |
+| `pool_id` | int | VB pool ID it belongs to |
+| `phys_addr` | int | Physical address |
+| `virt_addr` | int | Virtual address |
+| `size` | int | Buffer size (in bytes) |
 
 ### VBPool Class
 
@@ -178,17 +176,17 @@ MediaManager.VBPool.create(blk_size, blk_cnt, mode=VB_REMAP_MODE_NOCACHE)
 
 **Parameters**
 
-| Parameter | Description                              | Input / Output |
-|-----------|------------------------------------------|----------------|
-| blk_size  | Size of each buffer block (bytes)        | Input          |
-| blk_cnt   | Number of buffer blocks                  | Input          |
-| mode      | Remap mode, default `VB_REMAP_MODE_NOCACHE` (optional) | Input          |
+| Parameter Name | Description |
+| --- | --- |
+| blk_size | Size of each buffer block (bytes) |
+| blk_cnt | Number of buffer blocks |
+| mode | Remap mode, default `VB_REMAP_MODE_NOCACHE` (optional) |
 
 **Return Value**
 
-| Return Value                | Description |
-|-----------------------------|-------------|
-| `MediaManager.VBPool` object | Success     |
+| Return Value | Description |
+| --- | --- |
+| `MediaManager.VBPool` object | Success |
 
 #### VBPool.destroy
 
@@ -205,30 +203,30 @@ pool.destroy()
 **Return Value**
 
 | Return Value | Description |
-|--------------|-------------|
+| --- | --- |
 | `bool`       | Returns `True` on success |
 
 #### VBPool Properties
 
-| Property   | Type | Description          |
-|------------|------|----------------------|
-| `pool_id`  | int  | Pool ID              |
-| `blk_size` | int  | Block size (bytes)   |
-| `blk_cnt`  | int  | Number of blocks     |
-| `mode`     | int  | Remap mode           |
+| Property | Type | Description |
+| --- | --- | --- |
+| `pool_id` | int | Pool ID |
+| `blk_size` | int | Block size (bytes) |
+| `blk_cnt` | int | Number of blocks |
+| `mode` | int | Remap mode |
 
 ### Deprecated Methods
 
 The following methods are deprecated after firmware version V0.7. Calling them will print a deprecation notice or raise an exception:
 
-| Method                            | Status                      |
-|-----------------------------------|-----------------------------|
-| `MediaManager.init()`             | Deprecated (prints notice)  |
-| `MediaManager.deinit()`           | Deprecated (prints notice)  |
-| `MediaManager._config()`          | Deprecated (raises exception) |
+| Method | Status |
+| --- | --- |
+| `MediaManager.init()` | Deprecated (prints notice) |
+| `MediaManager.deinit()` | Deprecated (prints notice) |
+| `MediaManager._config()` | Deprecated (raises exception) |
 | `MediaManager.config_comm_pool()` | Deprecated (raises exception) |
 
-## Data Structure Description
+## Data types and constants
 
 The media module of the CanMV K230 platform includes the following data definitions.
 
@@ -238,7 +236,7 @@ The media module of the CanMV K230 platform includes the following data definiti
 
 The currently defined media module IDs of the CanMV K230 platform. Users need to set the corresponding module IDs when creating media links.
 
-**Definition**
+**Syntax**
 
 ```python
 # CanMV K230 media module definitions
@@ -261,7 +259,7 @@ NONAI_2D_CSC_MOD_ID = K_ID_NONAI_2D  # Hardware color space conversion module
 
 The currently defined media device IDs of the CanMV K230 platform. Users need to set the corresponding device IDs when creating media links.
 
-**Definition**
+**Syntax**
 
 ```python
 # Audio device ID definitions
@@ -295,7 +293,7 @@ VDEC_DEV_ID = const(0)
 
 The currently defined media device channel IDs of the CanMV K230 platform. Users need to set the corresponding device channel IDs when creating media links.
 
-**Definition**
+**Syntax**
 
 ```python
 # Audio channel ID definitions
@@ -324,36 +322,36 @@ VDEC_CHN_ID_MAX = VDEC_MAX_CHN_NUMS
 
 ### General Constants
 
-| Constant Name             | Value         | Description                              |
-|--------------------------|---------------|------------------------------------------|
-| `MAX_MEDIA_BUFFER_POOLS` | `16`          | Maximum number of media buffer pools      |
-| `MAX_MEDIA_LINK_COUNT`   | `8`           | Maximum number of media links             |
-| `VENC_PACK_CNT_MAX`      | `const(12)`   | Maximum packets per frame for video encoding |
-| `VB_INVALID_POOLID`      | `0xFFFFFFFF`  | Invalid VB pool ID                       |
-| `VB_INVALID_HANDLE`      | `0xFFFFFFFF`  | Invalid VB block handle                  |
-| `ALIGN_UP`               | (function)    | Address/size alignment utility function  |
+| Constant Name | Value | Description |
+| --- | --- | --- |
+| `MAX_MEDIA_BUFFER_POOLS` | `16` | Maximum number of media buffer pools |
+| `MAX_MEDIA_LINK_COUNT` | `8` | Maximum number of media links |
+| `VENC_PACK_CNT_MAX` | `const(12)` | Maximum packets per frame for video encoding |
+| `VB_INVALID_POOLID` | `0xFFFFFFFF` | Invalid VB pool ID |
+| `VB_INVALID_HANDLE` | `0xFFFFFFFF` | Invalid VB block handle |
+| `ALIGN_UP` | (function) | Address/size alignment utility function |
 
-## Example Programs
+## Usage Example
 
 ### Example 1: Using VBPool and Buffer
 
 ```python
 from media.media import *
 
-# Create VB buffer pool
+# 创建 VB 缓冲池
 pool = MediaManager.VBPool.create(blk_size=4096, blk_cnt=4, mode=VB_REMAP_MODE_NOCACHE)
 
-# Get buffer from the specified pool
+# 从指定池中获取 buffer
 buffer = MediaManager.Buffer.get(1024, poolid=pool.pool_id)
 print(buffer)
 
-# View buffer properties
+# 查看 buffer 属性
 print(f"phys_addr: 0x{buffer.phys_addr:x}, size: {buffer.size}")
 
-# Release buffer
+# 释放 buffer
 buffer.destroy()
 
-# Destroy buffer pool
+# 销毁缓冲池
 pool.destroy()
 ```
 
@@ -362,13 +360,13 @@ pool.destroy()
 ```python
 from media.media import *
 
-# Directly allocate buffer via MMZ
+# 直接通过 MMZ 分配缓冲区
 buffer = MediaManager.Buffer.alloc(4096)
 print(buffer)
 
-# Flush cache
+# 刷新缓存
 buffer.flush_cache()
 
-# Release
+# 释放
 buffer.free()
 ```

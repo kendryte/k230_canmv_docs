@@ -1,4 +1,4 @@
-# MJPEG 编码与网页视频流例程讲解
+# MJPEG 编码与网页视频流示例
 
 ## 概述
 
@@ -30,7 +30,7 @@ USE_VIDEO_FRAME = True
 ```
 
 | 配置 | 说明 |
-|---|---|
+| --- | --- |
 | `NETWORK_TYPE` | 选择默认接口、LAN、Wi-Fi STA 或 Wi-Fi AP |
 | `WLAN_DEVICE` | 选择自动、USB、SDIO 或 SPI Wi-Fi |
 | `NETWORK_TIMEOUT` | 等待网络地址的超时时间，单位秒 |
@@ -82,7 +82,7 @@ Open http://192.168.2.60:8080/ in a browser
 ```
 
 | 路径 | 内容 |
-|---|---|
+| --- | --- |
 | `/` | 实时视频页面 |
 | `/stream` | `multipart/x-mixed-replace` MJPEG 数据流 |
 | `/snapshot.jpg` | 当前单帧 JPEG 图像 |

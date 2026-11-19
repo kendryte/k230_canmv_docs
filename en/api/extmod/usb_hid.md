@@ -1,4 +1,4 @@
-# `usb_hid` Module API Manual
+# USB Input Devices (`usb.Keyboard/Mouse/Touch`) API Reference
 
 ## Overview
 
@@ -8,104 +8,170 @@ The `usb` module provides 3 USB HID input classes:
 - `Mouse`
 - `Touch`
 
-These classes are encapsulated based on the system input HAL and support:
+These classes are based on the system input HAL wrapper and support:
 
-- Automatically find and open HID nodes by device type
-- Open specific nodes by specifying path
-- Timeout read
-- Automatic reconnection after device unplugging
+- Automatically finding and opening HID nodes by device type
+- Opening a specific node by specifying a path
+- Timed reads
+- Automatic reconnection after the device is unplugged
 - Keyboard character parsing and modifier key state tracking
 
-## Import Method
+## Import
 
 ```python
 from usb import Keyboard, Mouse, Touch
 ```
 
-## Common Constructor
+## API Reference
 
-### `Keyboard(path=None, timeout_ms=300, auto_reconnect=True)`
+### Common Constructor
 
-### `Mouse(path=None, timeout_ms=300, auto_reconnect=True)`
+#### Keyboard
 
-### `Touch(path=None, timeout_ms=300, auto_reconnect=True)`
+**Syntax**
+
+```python
+Keyboard(path=None, timeout_ms=300, auto_reconnect=True)
+```
+
+#### Mouse
+
+**Syntax**
+
+```python
+Mouse(path=None, timeout_ms=300, auto_reconnect=True)
+```
+
+#### Touch
+
+**Description**
 
 Creates the corresponding USB HID object.
 
-**Parameter Description:**
+**Syntax**
+
+```python
+Touch(path=None, timeout_ms=300, auto_reconnect=True)
+```
+
+**Parameters**
 
 - `path`: Optional, device node path, e.g. `"/dev/hidk0"`
 - `timeout_ms`: Default timeout in milliseconds
-- `auto_reconnect`: Whether to automatically reconnect after the device is disconnected, default `True`
+- `auto_reconnect`: Whether to reconnect automatically after the device is disconnected; defaults to `True`
 
-If `path` is not provided, the object will automatically find the first matching device by type.
+If `path` is not provided, the object automatically finds the first matching device by type.
 
-## General Methods
+### General Methods
 
-### `open([path])`
+#### open
 
-Open the HID device.
+**Description**
 
-**Parameters:**
+Opens the HID device.
 
-- `path`: Optional, when provided overrides the current object path
+**Syntax**
 
-**Return Value:**
+```python
+open([path])
+```
 
-- `True`: Opened successfully
+**Parameters**
 
-**Exceptions:**
+| Parameter Name | Description |
+| --- | --- |
+| `path` | Optional; when supplied, overrides the current object path |
+
+**Return Value**
+
+- `True`: Successfully opened
+
+**Exceptions**
 
 - Raises `OSError` on failure
 
-### `close()`
+#### close
 
-Close the current device and release the handle.
+**Description**
+
+Closes the current device and releases the handle.
 
 After closing, the object can still call `open()` or `reconnect()` again.
 
-### `is_open()`
+**Syntax**
+
+```python
+close()
+```
+
+#### is_open
+
+**Description**
 
 Returns whether the device instance is currently held.
 
-**Return Value:**
+**Syntax**
+
+```python
+is_open()
+```
+
+**Return Value**
 
 - `True`: Opened
 - `False`: Not opened
 
-### `poll([timeout_ms])`
+#### poll
 
-Wait for a HID input event.
+**Description**
 
-**Parameters:**
+Waits for HID input events.
 
-- `timeout_ms`: Optional, overrides the object's default timeout
+**Syntax**
 
-**Return Value:**
+```python
+poll([timeout_ms])
+```
+
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `timeout_ms` | Optional; overrides the object's default timeout |
+
+**Return Value**
 
 - `True`: Data is available to read
 - `False`: Timed out
 
-If `auto_reconnect=True` is enabled, the device will attempt to automatically reconnect after disconnection instead of failing immediately.
+If `auto_reconnect=True` is enabled, the device will attempt to reconnect automatically after disconnection instead of failing immediately.
 
-### `info()`
+#### info
 
-Query current device information.
+**Description**
 
-**Return Value:**
+Queries the current device information.
+
+**Syntax**
+
+```python
+info()
+```
+
+**Return Value**
 
 Returns a `dict` containing the following fields:
 
-- `kind`: Device type, string, e.g. `"keyboard"`
+- `kind`: Device type, a string such as `"keyboard"`
 - `name`: Device name
 - `path`: Current device path
 - `ev_bits`: Event type bitmap
 - `key_bits`: Key capability bitmap
 - `rel_bits`: Relative coordinate capability bitmap
 - `abs_bits`: Absolute coordinate capability bitmap
-- `auto_reconnect`: Whether auto-reconnect is currently enabled
+- `auto_reconnect`: Whether automatic reconnection is currently enabled
 
-**Example:**
+**Example**
 
 ```python
 from usb import Keyboard
@@ -115,35 +181,57 @@ kbd.open()
 print(kbd.info())
 ```
 
-### `reconnect()`
+#### reconnect
 
-Immediately attempt to reconnect the current HID device.
+**Description**
 
-If the object was created using automatic type matching, it will search again for a device of the same type; if the object was created with an explicit `path`, it will attempt to reopen the same path.
+Immediately attempts to reconnect to the current HID device.
 
-## Keyboard Class
+If the object was created using automatic type matching, it will search for another device of the same type; if the object was created with an explicit `path`, it will attempt to reopen the same path.
 
-### `read([timeout_ms])`
+**Syntax**
 
-Reads one frame of keyboard events.
+```python
+reconnect()
+```
 
-**Return Value:**
+### Keyboard Class
+
+#### read
+
+**Description**
+
+Reads a frame of keyboard events.
+
+**Syntax**
+
+```python
+read([timeout_ms])
+```
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `timeout_ms` | Optional; overrides the object's default timeout in milliseconds |
+
+**Return Value**
 
 - Returns `dict` on success
 - Returns `None` on timeout
 
-The returned dictionary fields are as follows:
+The returned dictionary contains the following fields:
 
-- `events`: event tuple, each element is `(keycode, value)`
-- `count`: number of key-value pairs in this frame
-- `complete`: whether the frame-end sync event was encountered
-- `chars`: parsed character encoding tuple, e.g. `(97, 98)`
-- `text`: parsed byte string, e.g. `b"ab"`
-- `shift`: current Shift state
-- `ctrl`: current Ctrl state
-- `alt`: current Alt state
-- `meta`: current Meta/Win state
-- `caps_lock`: current Caps Lock state
+- `events`: Event tuples, with each element in the form `(keycode, value)`
+- `count`: Number of key-value pairs in this frame
+- `complete`: Whether an end-of-frame synchronization event was encountered
+- `chars`: Tuple of parsed character encodings, e.g., `(97, 98)`
+- `text`: Parsed byte string, e.g., `b"ab"`
+- `shift`: Current Shift state
+- `ctrl`: Current Ctrl state
+- `alt`: Current Alt state
+- `meta`: Current Meta/Win state
+- `caps_lock`: Current Caps Lock state
 
 **Event Value Constants:**
 
@@ -151,7 +239,7 @@ The returned dictionary fields are as follows:
 - `Keyboard.VALUE_PRESSED`
 - `Keyboard.VALUE_REPEAT`
 
-**Example:**
+**Example**
 
 ```python
 from usb import Keyboard
@@ -168,30 +256,44 @@ while True:
     print(frame["text"])
 ```
 
-### Keyboard Character Parsing Notes
+#### Keyboard Character Parsing
 
-`Keyboard.read()` parses characters based on the current modifier key state, supporting:
+`Keyboard.read()` parses characters based on the current modifier key state and supports:
 
 - Regular letter and number keys
 - `Shift` case switching
 - `Caps Lock` case switching
 - `Ctrl + A` through `Ctrl + Z`
-- Common symbol keys, e.g. `-=[]\\;',./`
+- Common symbol keys, such as `-=[]\\;',./`
 
 If you only care about raw key presses, use the `events` field.
 
-## Mouse Class
+### Mouse Class
 
-### `read([timeout_ms])`
+#### read
 
-Read one frame of mouse data.
+**Description**
 
-**Return Value:**
+Reads one frame of mouse data.
+
+**Syntax**
+
+```python
+read([timeout_ms])
+```
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `timeout_ms` | Optional. Overrides the object's default timeout, in milliseconds |
+
+**Return Value**
 
 - Returns `dict` on success
 - Returns `None` on timeout
 
-The returned dictionary fields are as follows:
+The returned dictionary contains the following fields:
 
 - `kind`
 - `complete`
@@ -217,7 +319,7 @@ The returned dictionary fields are as follows:
 - `Mouse.BTN_MIDDLE_MASK`
 - `Mouse.BTN_TOUCH_MASK`
 
-**Example:**
+**Example**
 
 ```python
 from usb import Mouse
@@ -231,13 +333,27 @@ while True:
         print(frame)
 ```
 
-## Touch Class
+### Touch Class
 
-### `read([timeout_ms])`
+#### read
+
+**Description**
 
 Reads one frame of USB touch input.
 
-The return structure is similar to `Mouse.read()`, but more commonly uses the following fields:
+**Syntax**
+
+```python
+read([timeout_ms])
+```
+
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `timeout_ms` | Optional; overrides the object's default timeout, in milliseconds |
+
+The return structure is similar to `Mouse.read()`, but the following fields are more commonly used:
 
 - `has_abs`
 - `abs_x`
@@ -247,7 +363,7 @@ The return structure is similar to `Mouse.read()`, but more commonly uses the fo
 - `touch_down`
 - `buttons`
 
-**Example:**
+**Example**
 
 ```python
 from usb import Touch
@@ -261,7 +377,7 @@ while True:
         print(frame["touch_down"], frame["abs_x"], frame["abs_y"])
 ```
 
-## Properties
+### Properties
 
 All HID objects support reading and writing the following properties:
 
@@ -269,7 +385,7 @@ All HID objects support reading and writing the following properties:
 - `timeout_ms`
 - `auto_reconnect`
 
-**Example:**
+**Example**
 
 ```python
 from usb import Keyboard
@@ -280,20 +396,20 @@ kbd.timeout_ms = 1000
 kbd.auto_reconnect = True
 ```
 
-## Frequently Asked Questions
+## FAQ
 
-### 1. What happens to `read()` / `poll()` after the device is unplugged?
+### What happens to read() / poll() after the device is unplugged?
 
-If `auto_reconnect=True`, the object checks the device status during timeout polling and attempts to automatically reconnect; after reinserting a device of the same type, it can continue to work.
+If `auto_reconnect=True`, the object checks the device status during timeout polling and attempts to reconnect automatically; it can continue working after the same type of device is plugged back in.
 
-### 2. Why is `text` of type `bytes` instead of `str`?
+### Why is text bytes rather than str?
 
-This field is used directly to represent raw ASCII results, making it more suitable for use in serial terminals, protocol handling, and low-level event streams; if a string is needed, you can manually `decode()` it.
+This field directly represents the raw ASCII result and is more suitable for use in serial terminals, protocol processing, and low-level event streams; if a string is needed, you can manually `decode()` it.
 
-### 3. Why is `chars` sometimes empty but `events` is not?
+### Why are chars sometimes empty while events are not?
 
-Because some events are modifier keys, function keys, or navigation keys, they appear in `events` but do not generate printable characters.
+This is because some events are modifier keys, function keys, or navigation keys. They appear in `events` but do not generate printable characters.
 
-## Related Documents
+## Related Documentation
 
 - [USB HID Example](../../example/peripheral/usb_hid.md)

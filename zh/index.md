@@ -1,4 +1,4 @@
-# CanMV-K230 快速入门指南
+# CanMV K230 文档
 
 ```{toctree}
 :maxdepth: 1

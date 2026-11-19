@@ -1,4 +1,4 @@
-# K230 YOLO 大作战
+# YOLO 大作战
 
 ## YOLOv5水果分类
 
@@ -40,7 +40,7 @@ python classify/train.py --model yolov5n-cls.pt --data datasets/fruits_cls --epo
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -77,14 +77,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -110,20 +110,20 @@ from libs.YOLO import YOLOv5
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持三类任务，可选项为'classify'/'detect'/'segment'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持三类任务，可选项为'classify'/'detect'/'segment'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -237,7 +237,7 @@ python train.py --weight yolov5n.pt --cfg models/yolov5n.yaml --data datasets/fr
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -274,14 +274,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -307,20 +307,20 @@ from libs.YOLO import YOLOv5
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持三类任务，可选项为'classify'/'detect'/'segment'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持三类任务，可选项为'classify'/'detect'/'segment'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -437,7 +437,7 @@ python segment/train.py --weight yolov5n-seg.pt --cfg models/segment/yolov5n-seg
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -473,14 +473,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -506,20 +506,20 @@ from libs.YOLO import YOLOv5
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持三类任务，可选项为'classify'/'detect'/'segment'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持三类任务，可选项为'classify'/'detect'/'segment'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv5模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -636,7 +636,7 @@ yolo classify train data=datasets/fruits_cls model=yolov8n-cls.pt epochs=100 img
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -673,14 +673,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -706,22 +706,22 @@ from libs.YOLO import YOLOv8
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -836,7 +836,7 @@ yolo detect train data=datasets/fruits_yolo.yaml model=yolov8n.pt epochs=300 img
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -873,14 +873,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -906,22 +906,22 @@ from libs.YOLO import YOLOv8
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -1038,7 +1038,7 @@ yolo segment train data=datasets/fruits_seg.yaml model=yolov8n-seg.pt epochs=100
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -1075,14 +1075,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -1108,22 +1108,22 @@ from libs.YOLO import YOLOv8
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -1240,7 +1240,7 @@ yolo obb train data=datasets/pen_obb.yaml model=yolov8n-obb.pt epochs=100 imgsz=
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -1277,14 +1277,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -1310,22 +1310,22 @@ from libs.YOLO import YOLOv8
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -1442,7 +1442,7 @@ yolo pose train data=datasets/car_plate.yaml model=yolov8n-pose.pt epochs=100 im
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -1479,14 +1479,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -1512,22 +1512,22 @@ from libs.YOLO import YOLOv8
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -1647,7 +1647,7 @@ yolo classify train data=datasets/fruits_cls model=yolo11n-cls.pt epochs=100 img
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -1684,14 +1684,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -1717,22 +1717,22 @@ from libs.YOLO import YOLO11
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -1847,7 +1847,7 @@ yolo detect train data=datasets/fruits_yolo.yaml model=yolo11n.pt epochs=300 img
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -1884,14 +1884,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -1917,22 +1917,22 @@ from libs.YOLO import YOLO11
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -2049,7 +2049,7 @@ yolo segment train data=datasets/fruits_seg.yaml model=yolo11n-seg.pt epochs=100
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2086,14 +2086,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -2119,22 +2119,22 @@ from libs.YOLO import YOLO11
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -2253,7 +2253,7 @@ yolo obb train data=datasets/pen_obb.yaml model=yolo11n-obb.pt epochs=100 imgsz=
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2290,14 +2290,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -2323,22 +2323,22 @@ from libs.YOLO import YOLO11
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -2455,7 +2455,7 @@ yolo pose train data=datasets/car_plate.yaml model=yolo11n-pose.pt epochs=100 im
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2492,14 +2492,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -2525,22 +2525,22 @@ from libs.YOLO import YOLO11
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| nms_thresh       | nms阈值        | 非极大值抑制阈值，检测和分割任务必填；                       | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| nms_thresh | nms阈值 | 非极大值抑制阈值，检测和分割任务必填； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -2662,7 +2662,7 @@ yolo classify train data=datasets/fruits_cls model=yolo26n-cls.pt epochs=100 img
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2699,14 +2699,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -2732,21 +2732,21 @@ from libs.YOLO import YOLO26
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO26模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO26模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -2863,7 +2863,7 @@ yolo detect train data=datasets/fruits_yolo.yaml model=yolo26n.pt epochs=300 img
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -2900,14 +2900,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -2933,21 +2933,21 @@ from libs.YOLO import YOLO26
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO26模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO26模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -3065,7 +3065,7 @@ yolo segment train data=datasets/fruits_seg.yaml model=yolo26n-seg.pt epochs=100
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -3102,14 +3102,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -3135,21 +3135,21 @@ from libs.YOLO import YOLO26
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO26模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO26模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -3266,7 +3266,7 @@ yolo obb train data=datasets/pen_obb.yaml model=yolo26n-obb.pt epochs=100 imgsz=
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -3303,14 +3303,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -3336,21 +3336,21 @@ from libs.YOLO import YOLO26
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLOv8模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -3466,7 +3466,7 @@ yolo pose train data=datasets/car_plate.yaml model=yolo26n-pose.pt epochs=100 im
 
 模型转换需要在训练环境安装如下库：
 
-```Shell
+```shell
 # linux平台：nncase和nncase-kpu可以在线安装，nncase-2.x 需要安装 dotnet-7
 sudo apt-get install -y dotnet-sdk-7.0
 pip install --upgrade pip
@@ -3503,14 +3503,14 @@ cd ../../
 
 💡 **模型转换脚本(to_kmodel.py)参数说明**：
 
-| 参数名称     | 描述     | 说明                                                         | 类型  |
-| ------------ | -------- | ------------------------------------------------------------| ----- |
-| target       | 目标平台 | 可选项为k230/CPU，对应k230芯片；                              | str   |
-| model        | 模型路径 | 待转换的ONNX模型路径；                                        | str   |
-| dataset      | 校准图片集  | 模型转换时使用的图片数据，在量化阶段使用                    | str   |
-| input_width  | 输入宽度 | 模型输入的宽度                                             | int   |
-| input_height | 输入高度 | 模型输入的高度                                             | int   |
-| ptq_option   | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| target | 目标平台 | 可选项为k230/CPU，对应k230芯片； | str |
+| model | 模型路径 | 待转换的ONNX模型路径； | str |
+| dataset | 校准图片集 | 模型转换时使用的图片数据，在量化阶段使用 | str |
+| input_width | 输入宽度 | 模型输入的宽度 | int |
+| input_height | 输入高度 | 模型输入的高度 | int |
+| ptq_option | 量化方式 | 量化策略为`Kld`和`NoClip`,组合data和weights的量化精度,0为`NoClip`+[uint8,uint8], 1为`NoClip`+[uint8,int16], 2为`NoClip`+[int16,uint8]，3为`Kld`+[uint8,uint8], 4为`Kld`+[uint8,int16], 5为`Kld`+[int16,uint8] | 0/1/2/3/4/5 |
 
 ### 在k230上使用MicroPython部署模型
 
@@ -3536,21 +3536,21 @@ from libs.YOLO import YOLO26
 
 - **参数说明**
 
-| 参数名称         | 描述           | 说明                                                         | 类型         |
-| ---------------- | -------------- | ------------------------------------------------------------ | ------------ |
-| task_type        | 任务类型       | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'；        | str          |
-| mode             | 推理模式       | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str          |
-| kmodel_path      | kmodel路径     | 拷贝到开发板上kmodel路径；                                   | str          |
-| labels           | 类别标签列表   | 不同类别的标签名称；                                         | list[str]    |
-| rgb888p_size     | 推理帧分辨率   | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640];      | list[int]    |
-| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int]    |
-| display_size     | 显示分辨率     | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int]    |
-| conf_thresh      | 置信度阈值     | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
-| mask_thresh      | mask阈值       | 分割任务中的对检测框中对象做分割时的二值化阈值；             | float【0~1】 |
-| kp_num           | 关键点个数     | 关键点检测任务中关键点的数量；                              | int        |
-| kp_dim           | 关键点维度     | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定；    | int【2/3】  |
-| max_boxes_num    | 最大检测框数   | 一帧图像中允许返回的最多检测框数目；                         | int          |
-| debug_mode       | 调试模式       | 计时函数是否生效，可选项0/1，0为不计时，1为计时；            | int【0/1】   |
+| 参数名称 | 描述 | 说明 | 类型 |
+| --- | --- | --- | --- |
+| task_type | 任务类型 | 支持四类任务，可选项为'classify'/'detect'/'segment'/'obb'/'pose'； | str |
+| mode | 推理模式 | 支持两种推理模式，可选项为'image'/'video'，'image'表示推理图片，'video'表示推理摄像头采集的实时视频流； | str |
+| kmodel_path | kmodel路径 | 拷贝到开发板上kmodel路径； | str |
+| labels | 类别标签列表 | 不同类别的标签名称； | list[str] |
+| rgb888p_size | 推理帧分辨率 | 推理当前帧分辨率，如[1920,1080]、[1280,720]、[640,640]; | list[int] |
+| model_input_size | 模型输入分辨率 | YOLO11模型训练时的输入分辨率，如[224,224]、[320,320]、[640,640]； | list[int] |
+| display_size | 显示分辨率 | 推理模式为'video'时设置，支持hdmi([1920,1080])和lcd([800,480]); | list[int] |
+| conf_thresh | 置信度阈值 | 分类任务类别置信度阈值，检测分割任务的目标置信度阈值，如0.5； | float【0~1】 |
+| mask_thresh | mask阈值 | 分割任务中的对检测框中对象做分割时的二值化阈值； | float【0~1】 |
+| kp_num | 关键点个数 | 关键点检测任务中关键点的数量； | int |
+| kp_dim | 关键点维度 | 关键点检测任务中关键点的维度，仅支持2和3，由训练模型决定； | int【2/3】 |
+| max_boxes_num | 最大检测框数 | 一帧图像中允许返回的最多检测框数目； | int |
+| debug_mode | 调试模式 | 计时函数是否生效，可选项0/1，0为不计时，1为计时； | int【0/1】 |
 
 #### 部署模型实现图片推理
 
@@ -3604,7 +3604,7 @@ if __name__=="__main__":
     labels = ["plate"]
     model_input_size=[320,320]
     kp_num=4
-    kp_dim=2           
+    kp_dim=2
 
     # 显示模式，"auto"按开发板型号自动选择屏驱动；也可显式指定hdmi/lcd/st7701等，取值见PipeLine手册
     display_mode="auto"
@@ -3645,7 +3645,7 @@ if __name__=="__main__":
 关键点检测比其它任务多两个参数：
 
 | 参数 | 说明 |
-|------|------|
+| --- | --- |
 | `kp_num` | 每个目标的关键点数量，由训练模型决定。人体姿态一般为 17 |
 | `kp_dim` | 关键点维度，仅支持 2 和 3。为 3 时第三个值是该关键点的可见性分数，由训练模型决定 |
 
@@ -3842,14 +3842,14 @@ python test_cls_kmodel.py
 
 在转换kmodel脚本中，通过选择不同的 `ptq_option` 值指定不同的量化方式。
 
-| ptq_option | data  | weights | calibrate_method |
-| ---------- | ----- | ------- | -----------------|
-| 0          | uint8 | uint8   | NoClip           |
-| 1          | uint8 | int16   | NoClip           |
-| 2          | int16 | uint8   | NoClip           |
-| 3          | uint8 | uint8   | Kld              |
-| 4          | uint8 | int16   | Kld              |
-| 5          | int16 | uint8   | Kld              |
+| ptq_option | data | weights | calibrate_method |
+| --- | --- | --- | --- |
+| 0 | uint8 | uint8 | NoClip |
+| 1 | uint8 | int16 | NoClip |
+| 2 | int16 | uint8 | NoClip |
+| 3 | uint8 | uint8 | Kld |
+| 4 | uint8 | int16 | Kld |
+| 5 | int16 | uint8 | Kld |
 
 ### 提高数据质量
 

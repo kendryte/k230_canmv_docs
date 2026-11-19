@@ -1,4 +1,4 @@
-# `Ucryptolib` 模块 API 手册
+# AES 加解密（cryptolib/ucryptolib）API 参考
 
 ## 概述
 
@@ -6,11 +6,11 @@
 
 ***相关信息请参考 MicroPython 的 [cryptolib 官方文档](https://docs.micropython.org/en/latest/library/cryptolib.html)。***
 
-## API 介绍
+## API 参考
 
 `Ucryptolib` 库提供了`aes` 类，实现了加密 (`encrypt`) 和解密 (`decrypt`) 操作。
 
-### 类 `aes`
+### 类 aes
 
 #### 构造函数
 
@@ -35,7 +35,7 @@ ucryptolib.aes(key, mode[, IV])
   - `6` 用于计数器模式（CTR）。
 - **IV** : `CBC` 模式下的初始化向量。对于计数器模式，`IV` 是计数器的初始值。
 
-#### encrypt 加密方法
+#### encrypt
 
 **描述**
 
@@ -47,7 +47,7 @@ ucryptolib.aes(key, mode[, IV])
 enc = aes.encrypt(in_buf[, out_buf])
 ```
 
-#### decrypt 解密
+#### decrypt
 
 **描述**
 

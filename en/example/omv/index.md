@@ -1,18 +1,18 @@
-# OpenMV Routine Explanation
+# OpenMV Image Processing Examples
 
-```{admonition} Note
+```{admonition} Notes
 Most OpenMV algorithms only support input image formats of RGB565 or GRAYSCALE.
 ```
 
 ```{toctree}
 :maxdepth: 1
 
-qrcodes.md
-barcodes.md
-apriltages.md
-datamatrices.md
 draw.md
+image_process.md
 colortrack.md
 feature_decection.md
-image_process.md
+qrcodes.md
+barcodes.md
+datamatrices.md
+apriltages.md
 ```

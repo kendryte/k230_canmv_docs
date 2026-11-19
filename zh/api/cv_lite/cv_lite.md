@@ -1,4 +1,4 @@
-# `cv_lite` 模块 API 手册
+# 轻量图像处理（cv_lite）API 参考
 
 ## 概述
 
@@ -15,7 +15,7 @@
 请烧录daliy_build固件实现cv_lite支持：https://download.kendryte.com/developer/releases/canmv_k230_micropython/daily_build/
 ```
 
-## API 介绍
+## API 参考
 
 ### grayscale_find_blobs
 
@@ -23,7 +23,7 @@
 
 在灰度图像中查找blob（连通区域），返回blob的位置信息。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为灰度图，否则会导致错误。
 
@@ -37,28 +37,28 @@ min_area = 10            # 最小目标面积 / Minimum area to keep
 kernel_size = 1          # 腐蚀核大小（可用于降噪）/ Erosion kernel size
 
 img = sensor.snapshot()
-img_np = img.to_numpy_ref()  # 获取图像数据引用 
+img_np = img.to_numpy_ref()  # 获取图像数据引用
 
 # 执行灰度图二值连通域检测
 blobs = cv_lite.grayscale_find_blobs(image_shape, img_np,threshold[0], threshold[1],min_area, kernel_size)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| threshold_min | 二值化阈值最小值，int类型 | 输入 |  |
-| threshold_max | 二值化阈值最大值，int类型 | 输入 |  |
-| min_area | 最小区域面积，int类型 | 输入 |  |
-| kernel_size | 核大小，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| threshold_min | 二值化阈值最小值，int类型 |
+| threshold_max | 二值化阈值最大值，int类型 |
+| min_area | 最小区域面积，int类型 |
+| kernel_size | 核大小，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| blobs | blob位置信息列表，每4个元素为一个blob的位置信息，包括位置x、y、w、h|
+| 返回值 | 描述 |
+| --- | --- |
+| blobs | blob位置信息列表，每4个元素为一个blob的位置信息，包括位置x、y、w、h |
 
 **示例**
 
@@ -70,7 +70,7 @@ blobs = cv_lite.grayscale_find_blobs(image_shape, img_np,threshold[0], threshold
 
 在RGB888图像中查找blob（连通区域），返回blob的位置信息。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -92,21 +92,21 @@ img_np = img.to_numpy_ref()  # 获取 RGB888 ndarray 引用
 blobs = cv_lite.rgb888_find_blobs(image_shape, img_np, threshold, min_area, kernel_size)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| threshold | 二值化阈值范围，list类型，包括R、G、B三个通道的阈值范围 | 输入 |  |
-| min_area | 最小区域面积，int类型 | 输入 |  |
-| kernel_size | 核大小，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| threshold | 二值化阈值范围，list类型，包括R、G、B三个通道的阈值范围 |
+| min_area | 最小区域面积，int类型 |
+| kernel_size | 核大小，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| blobs | blob位置信息列表，每4个元素为一个blob的位置信息，包括位置x、y、w、h|
+| 返回值 | 描述 |
+| --- | --- |
+| blobs | blob位置信息列表，每4个元素为一个blob的位置信息，包括位置x、y、w、h |
 
 **示例**
 
@@ -118,7 +118,7 @@ blobs = cv_lite.rgb888_find_blobs(image_shape, img_np, threshold, min_area, kern
 
 在灰度图像中查找圆，返回圆的位置信息。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为灰度图，否则会导致错误。
 
@@ -148,24 +148,24 @@ minRadius, maxRadius)
 
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| dp | 累加器分辨率比，float类型 | 输入 |  |
-| minDist | 圆心最小距离，int类型 | 输入 |  |
-| param1 | Canny 高阈值，int类型 | 输入 |  |
-| param2 | 累加器阈值，int类型 | 输入 |  |
-| minRadius | 最小圆半径，int类型 | 输入 |  |
-| maxRadius | 最大圆半径，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| dp | 累加器分辨率比，float类型 |
+| minDist | 圆心最小距离，int类型 |
+| param1 | Canny 高阈值，int类型 |
+| param2 | 累加器阈值，int类型 |
+| minRadius | 最小圆半径，int类型 |
+| maxRadius | 最大圆半径，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| circles | 圆信息列表，每3个元素为一个圆的信息，包括位置x、y、r|
+| 返回值 | 描述 |
+| --- | --- |
+| circles | 圆信息列表，每3个元素为一个圆的信息，包括位置x、y、r |
 
 **示例**
 
@@ -177,7 +177,7 @@ minRadius, maxRadius)
 
 在RGB888图像中查找圆，返回圆的位置信息。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -205,24 +205,24 @@ circles = cv_lite.rgb888_find_circles(image_shape, img_np, dp, minDist, param1, 
 
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| dp | 累加器分辨率与图像分辨率的反比，float类型 | 输入 |  |
-| minDist | 检测到的圆心最小距离，int类型 | 输入 |  |
-| param1 | Canny边缘检测高阈值，int类型 | 输入 |  |
-| param2 | 霍夫变换圆心检测阈值，int类型 | 输入 |  |
-| minRadius | 检测圆最小半径，int类型 | 输入 |  |
-| maxRadius | 检测圆最大半径，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| dp | 累加器分辨率与图像分辨率的反比，float类型 |
+| minDist | 检测到的圆心最小距离，int类型 |
+| param1 | Canny边缘检测高阈值，int类型 |
+| param2 | 霍夫变换圆心检测阈值，int类型 |
+| minRadius | 检测圆最小半径，int类型 |
+| maxRadius | 检测圆最大半径，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| circles | 圆信息列表，每3个元素为一个圆的信息，包括位置x、y、r|
+| 返回值 | 描述 |
+| --- | --- |
+| circles | 圆信息列表，每3个元素为一个圆的信息，包括位置x、y、r |
 
 **示例**
 
@@ -234,7 +234,7 @@ circles = cv_lite.rgb888_find_circles(image_shape, img_np, dp, minDist, param1, 
 
 在灰度图像中查找矩形，返回矩形的位置信息。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为灰度图，否则会导致错误。
 
@@ -269,24 +269,24 @@ rects = cv_lite.grayscale_find_rectangles(
 )
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| canny_thresh1 | Canny 边缘检测低阈值，int类型 | 输入 |  |
-| canny_thresh2 | Canny 边缘检测高阈值，int类型 | 输入 |  |
-| approx_epsilon | 多边形拟合精度比例，float类型 | 输入 |  |
-| area_min_ratio | 最小面积比例，float类型 | 输入 |  |
-| max_angle_cos | 最大角度余弦，float类型 | 输入 |  |
-| gaussian_blur_size | 高斯模糊核尺寸，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| canny_thresh1 | Canny 边缘检测低阈值，int类型 |
+| canny_thresh2 | Canny 边缘检测高阈值，int类型 |
+| approx_epsilon | 多边形拟合精度比例，float类型 |
+| area_min_ratio | 最小面积比例，float类型 |
+| max_angle_cos | 最大角度余弦，float类型 |
+| gaussian_blur_size | 高斯模糊核尺寸，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| rects | 矩形位置信息列表，每4个元素为一个矩形的位置信息，包括位置x、y、w、h|
+| 返回值 | 描述 |
+| --- | --- |
+| rects | 矩形位置信息列表，每4个元素为一个矩形的位置信息，包括位置x、y、w、h |
 
 **示例**
 
@@ -298,7 +298,7 @@ rects = cv_lite.grayscale_find_rectangles(
 
 在灰度图像中查找矩形，返回矩形的坐标位置和角点坐标。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为灰度图，否则会导致错误。
 
@@ -333,24 +333,24 @@ rects = cv_lite.grayscale_find_rectangles_with_corners(
 )
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| canny_thresh1 | Canny 边缘检测低阈值，int类型 | 输入 |  |
-| canny_thresh2 | Canny 边缘检测高阈值，int类型 | 输入 |  |
-| approx_epsilon | 多边形拟合精度比例，float类型 | 输入 |  |
-| area_min_ratio | 最小面积比例，float类型 | 输入 |  |
-| max_angle_cos | 最大角度余弦，float类型 | 输入 |  |
-| gaussian_blur_size | 高斯模糊核尺寸，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| canny_thresh1 | Canny 边缘检测低阈值，int类型 |
+| canny_thresh2 | Canny 边缘检测高阈值，int类型 |
+| approx_epsilon | 多边形拟合精度比例，float类型 |
+| area_min_ratio | 最小面积比例，float类型 |
+| max_angle_cos | 最大角度余弦，float类型 |
+| gaussian_blur_size | 高斯模糊核尺寸，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| rects | 矩形位置信息列表，每个元素为一个列表包含一个矩形的坐标位置和角点坐标共12个数值|
+| 返回值 | 描述 |
+| --- | --- |
+| rects | 矩形位置信息列表，每个元素为一个列表包含一个矩形的坐标位置和角点坐标共12个数值 |
 
 **示例**
 
@@ -362,7 +362,7 @@ rects = cv_lite.grayscale_find_rectangles_with_corners(
 
 在RGB888图像中查找矩形，返回矩形的位置信息。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -397,24 +397,24 @@ rects = cv_lite.rgb888_find_rectangles(
 )
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| canny_thresh1 | Canny 边缘检测低阈值，int类型 | 输入 |  |
-| canny_thresh2 | Canny 边缘检测高阈值，int类型 | 输入 |  |
-| approx_epsilon | 多边形拟合精度比例，float类型 | 输入 |  |
-| area_min_ratio | 最小面积比例，float类型 | 输入 |  |
-| max_angle_cos | 最大角度余弦，float类型 | 输入 |  |
-| gaussian_blur_size | 高斯模糊核尺寸，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| canny_thresh1 | Canny 边缘检测低阈值，int类型 |
+| canny_thresh2 | Canny 边缘检测高阈值，int类型 |
+| approx_epsilon | 多边形拟合精度比例，float类型 |
+| area_min_ratio | 最小面积比例，float类型 |
+| max_angle_cos | 最大角度余弦，float类型 |
+| gaussian_blur_size | 高斯模糊核尺寸，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| rects | 矩形位置信息列表，每4个元素为一个矩形的位置信息，包括位置x、y、w、h|
+| 返回值 | 描述 |
+| --- | --- |
+| rects | 矩形位置信息列表，每4个元素为一个矩形的位置信息，包括位置x、y、w、h |
 
 **示例**
 
@@ -426,7 +426,7 @@ rects = cv_lite.rgb888_find_rectangles(
 
 在RGB888图像中查找矩形，返回矩形的位置信息和角点坐标。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -461,24 +461,24 @@ rects = cv_lite.rgb888_find_rectangles_with_corners(
 )
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| canny_thresh1 | Canny 边缘检测低阈值，int类型 | 输入 |  |
-| canny_thresh2 | Canny 边缘检测高阈值，int类型 | 输入 |  |
-| approx_epsilon | 多边形拟合精度比例，float类型 | 输入 |  |
-| area_min_ratio | 最小面积比例，float类型 | 输入 |  |
-| max_angle_cos | 最大角度余弦，float类型 | 输入 |  |
-| gaussian_blur_size | 高斯模糊核尺寸，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| canny_thresh1 | Canny 边缘检测低阈值，int类型 |
+| canny_thresh2 | Canny 边缘检测高阈值，int类型 |
+| approx_epsilon | 多边形拟合精度比例，float类型 |
+| area_min_ratio | 最小面积比例，float类型 |
+| max_angle_cos | 最大角度余弦，float类型 |
+| gaussian_blur_size | 高斯模糊核尺寸，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| rects | 矩形位置信息列表，每个元素为一个列表包含一个矩形的坐标位置和角点坐标共12个数值|
+| 返回值 | 描述 |
+| --- | --- |
+| rects | 矩形位置信息列表，每个元素为一个列表包含一个矩形的坐标位置和角点坐标共12个数值 |
 
 **示例**
 
@@ -490,7 +490,7 @@ rects = cv_lite.rgb888_find_rectangles_with_corners(
 
 在灰度图像中查找边缘，返回边缘检测的图像ulab.numpy.ndarray数据,可在返回数据基础上创建image实例。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为灰度图，否则会导致错误。
 
@@ -520,19 +520,19 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=edge_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| threshold1 | 低阈值，int类型 | 输入 |  |
-| threshold2 | 高阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| threshold1 | 低阈值，int类型 |
+| threshold2 | 高阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | edge_np | 边缘检测后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
@@ -545,7 +545,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 在RGB888图像中查找边缘，返回边缘检测的ulab.numpy.ndarray图像数据，可在此数据上创建image实例。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -572,19 +572,19 @@ edge_np = cv_lite.rgb888_find_edges(image_shape, img_np, threshold1, threshold2)
 img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE, alloc=image.ALLOC_REF, data=edge_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| threshold1 | 低阈值，int类型 | 输入 |  |
-| threshold2 | 高阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| threshold1 | 低阈值，int类型 |
+| threshold2 | 高阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | edge_np | 边缘检测后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
@@ -597,7 +597,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE, alloc=ima
 
 在灰度图像中进行二值化处理，返回二值化后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为灰度图，否则会导致错误。
 
@@ -626,19 +626,19 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=binary_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| thresh | 阈值，int类型 | 输入 |  |
-| maxval | 最大值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| thresh | 阈值，int类型 |
+| maxval | 最大值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | binary_np | 二值化后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
@@ -651,7 +651,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 在RGB888图像中进行二值化处理，返回二值化后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -679,19 +679,19 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=binary_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| thresh | 阈值，int类型 | 输入 |  |
-| maxval | 最大值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| thresh | 阈值，int类型 |
+| maxval | 最大值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | binary_np | 二值化后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
@@ -704,7 +704,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 在RGB888图像中调整曝光度，返回调整后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -731,18 +731,18 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=exposed_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| exposure_gain | 曝光增益因子，float类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| exposure_gain | 曝光增益因子，float类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | exposed_np | 调整曝光度后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
@@ -755,7 +755,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 
 在RGB888图像中快速调整曝光度，返回调整后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。该方法是上面使用软件曝光的加速版本。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -789,18 +789,18 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=exposed_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| exposure_gain | 曝光增益因子，float类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| exposure_gain | 曝光增益因子，float类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | exposed_np | 调整曝光度后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
@@ -835,17 +835,17 @@ balanced_np = cv_lite.rgb888_white_balance_gray_world_fast(image_shape, img_np)
 img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,alloc=image.ALLOC_REF, data=balanced_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | balanced_np | 白平衡后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
@@ -892,19 +892,19 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=balanced_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| gain_clip | 增益限制系数，float类型 | 输入 |  |
-| brightness_boost | 亮度增强系数，float类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| gain_clip | 增益限制系数，float类型 |
+| brightness_boost | 亮度增强系数，float类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | balanced_np | 白平衡后的图像数据，ulab.numpy.ndarray类型，可在此数据上创建image实例用于显示 |
 
 **示例**
@@ -939,18 +939,18 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=balanced_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
-| balanced_np | 白平衡后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例|
+| 返回值 | 描述 |
+| --- | --- |
+| balanced_np | 白平衡后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例 |
 
 **示例**
 
@@ -996,20 +996,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=balanced_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| top_percent | 用于白点估计的最亮像素百分比，float类型 | 输入 |  |
-| gain_clip | 最大增益限制，float类型 | 输入 |  |
-| brightness_boost | 提亮因子，float类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| top_percent | 用于白点估计的最亮像素百分比，float类型 |
+| gain_clip | 最大增益限制，float类型 |
+| brightness_boost | 提亮因子，float类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | balanced_np | 白平衡后的图像数据，ulab.numpy.ndarray类型，在此数据上创建image实例用于显示 |
 
 **示例**
@@ -1022,7 +1022,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 
 在RGB888图像中进行腐蚀操作，返回腐蚀后的单通道ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1054,20 +1054,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=eroded_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
-| iterations | 腐蚀迭代次数，int类型 | 输入 |  |
-| threshold_value | 二值化阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
+| iterations | 腐蚀迭代次数，int类型 |
+| threshold_value | 二值化阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | eroded_np | 腐蚀后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1080,7 +1080,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 在RGB888图像中进行膨胀操作，返回膨胀后的单通道ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1115,20 +1115,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=result_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
-| iterations | 膨胀迭代次数，int类型 | 输入 |  |
-| threshold_value | 二值化阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
+| iterations | 膨胀迭代次数，int类型 |
+| threshold_value | 二值化阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | dilated_np | 膨胀后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1141,7 +1141,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 对RGB888图像进行开运算，返回开运算后的单通道ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1176,20 +1176,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=open_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
-| iterations | 开运算迭代次数，int类型 | 输入 |  |
-| threshold_value | 二值化阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
+| iterations | 开运算迭代次数，int类型 |
+| threshold_value | 二值化阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | opened_np | 开运算后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1202,7 +1202,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 对RGB888图像进行闭运算，返回闭运算后的单通道ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1237,20 +1237,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=closed_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
-| iterations | 闭运算迭代次数，int类型 | 输入 |  |
-| threshold_value | 二值化阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
+| iterations | 闭运算迭代次数，int类型 |
+| threshold_value | 二值化阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | closed_np | 闭运算后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1263,7 +1263,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 对RGB888图像进行顶帽运算，返回顶帽运算后的单通道ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1299,20 +1299,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=tophat_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
-| iterations | 顶帽运算迭代次数，int类型 | 输入 |  |
-| threshold_value | 二值化阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
+| iterations | 顶帽运算迭代次数，int类型 |
+| threshold_value | 二值化阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | tophat_np | 顶帽运算后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1325,7 +1325,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 对RGB888图像进行黑帽运算，返回黑帽运算后的单通道ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1361,20 +1361,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=blackhat_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
-| iterations | 黑帽运算迭代次数，int类型 | 输入 |  |
-| threshold_value | 二值化阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
+| iterations | 黑帽运算迭代次数，int类型 |
+| threshold_value | 二值化阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | blackhat_np | 黑帽运算后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1387,7 +1387,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 对RGB888图像进行形态学梯度运算，返回形态学梯度后的单通道ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1416,20 +1416,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
                         alloc=image.ALLOC_REF, data=gradient_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
-| iterations | 形态学迭代次数，int类型 | 输入 |  |
-| threshold_value | 二值化阈值，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
+| iterations | 形态学迭代次数，int类型 |
+| threshold_value | 二值化阈值，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | gradient_np | 形态学梯度后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1442,7 +1442,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 对RGB888图像进行均值模糊，返回模糊后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1474,18 +1474,18 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=mean_blur_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | mean_blur_np | 均值模糊后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1498,7 +1498,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 
 对RGB888图像进行高斯模糊，返回模糊后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1530,18 +1530,18 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=gaussian_blur_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] | 输入 |  |
-| img_np | 图像数据引用，ulab.numpy.ndarray类型 | 输入 |  |
-| kernel_size | 卷积核尺寸，int类型 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | gaussian_blur_np | 高斯模糊后的图像数据，ulab.numpy.ndarray类型 |
 
 **示例**
@@ -1554,7 +1554,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 
 计算RGB888图像的直方图，返回直方图数据。
 
-**语法**  
+**语法**
 
 ```python
 import cv_lite
@@ -1568,17 +1568,17 @@ img_np = img.to_numpy_ref()  # 获取 RGB888 图像引用 / Get RGB888 ndarray r
 hist = cv_lite.rgb888_calc_histogram(image_shape, img_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，包括宽高，如[1920,1080] | 输入 |  |
-| img_np | 图像数据引用 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，包括宽高，如[1920,1080] |
+| img_np | 图像数据引用 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | hist | 直方图数据 |
 
 **示例**
@@ -1591,7 +1591,7 @@ hist = cv_lite.rgb888_calc_histogram(image_shape, img_np)
 
 在RGB888图像中查找图像中的角点，返回角点的坐标。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1626,20 +1626,20 @@ for i in range(0, len(corners), 2):
     img.draw_circle(x, y, 3, color=(0, 255, 0), fill=True)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，包括宽高，如[240,320] | 输入 |  |
-| img_np | 图像数据引用 | 输入 |  |
-| max_corners | 最大角点数 | 输入 |  |
-| quality_level | Shi-Tomasi质量因子 | 输入 |  |
-| min_distance | 最小距离 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，包括宽高，如[240,320] |
+| img_np | 图像数据引用 |
+| max_corners | 最大角点数 |
+| quality_level | Shi-Tomasi质量因子 |
+| min_distance | 最小距离 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | corners | 角点坐标数组，每两个数表示一个角点的坐标，如[x0,y0,x1,y1,...] |
 
 **示例**
@@ -1652,7 +1652,7 @@ for i in range(0, len(corners), 2):
 
 对RGB888图像使用摄像头标定参数和畸变系数进行畸变矫正，提供了三个方法，包括默认畸变矫正、快速畸变矫正和优化相机矩阵畸变矫正。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1684,20 +1684,20 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
                         alloc=image.ALLOC_REF, data=result_np)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，包括宽高，如[480,640] | 输入 |  |
-| img_np | 图像数据引用 | 输入 |  |
-| camera_matrix | 相机内参矩阵 | 输入 |  |
-| dist_coeffs | 畸变系数 | 输入 |  |
-| dist_len | 畸变系数长度 | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，包括宽高，如[480,640] |
+| img_np | 图像数据引用 |
+| camera_matrix | 相机内参矩阵 |
+| dist_coeffs | 畸变系数 |
+| dist_len | 畸变系数长度 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | result_np | 畸变矫正后的图像数据，ulab.numpy.ndarray格式，可以在此数据基础上创建image实例 |
 
 **示例**
@@ -1710,7 +1710,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 
 已知ROI区域在真实世界中的尺寸和对应图像中的投影位置，结合相机内参，就能估算出相机与物体之间的相对位置，尤其是距离 Z。
 
-**语法**  
+**语法**
 
 请保证Sensor配置的出图为RGB888图，否则会导致错误。
 
@@ -1755,21 +1755,21 @@ img.draw_string_advanced(roi[0], roi[1] - 30, 32, str(distance), color=(255, 0, 
 
 **参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，包括宽高，如[480,640] | 输入 |  |
-| img_np | 图像数据引用 | 输入 |  |
-| roi | 待估算距离的ROI区域，list类型，包括xywh | 输入 |  |
-| camera_matrix | 相机内参矩阵 | 输入 |  |
-| dist_coeffs | 畸变系数 | 输入 |  |
-| dist_len | 畸变系数长度 | 输入 |  |
-| roi_width_real | 实际ROI宽度，单位cm | 输入 |  |
-| roi_height_real | 实际ROI高度，单位cm | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，包括宽高，如[480,640] |
+| img_np | 图像数据引用 |
+| roi | 待估算距离的ROI区域，list类型，包括xywh |
+| camera_matrix | 相机内参矩阵 |
+| dist_coeffs | 畸变系数 |
+| dist_len | 畸变系数长度 |
+| roi_width_real | 实际ROI宽度，单位cm |
+| roi_height_real | 实际ROI高度，单位cm |
 
 **返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | distance | 估算距离，单位cm |
 
 **示例**
@@ -1841,20 +1841,20 @@ else:
 
 **参数**
 
-| 参数名称 | 描述                          | 输入 / 输出 | 说明 |
-|----------|-------------------------------|-----------|------|
-| image_shape | 图像形状，list类型，包括宽高，如[480,640] | 输入 |  |
-| img_np | 图像数据引用 | 输入 |  |
-| camera_matrix | 相机内参矩阵 | 输入 |  |
-| dist_coeffs | 畸变系数 | 输入 |  |
-| dist_len | 畸变系数长度 | 输入 |  |
-| roi_width_real | 实际宽度，单位cm | 输入 |  |
-| roi_height_real | 实际高度，单位cm | 输入 |  |
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，包括宽高，如[480,640] |
+| img_np | 图像数据引用 |
+| camera_matrix | 相机内参矩阵 |
+| dist_coeffs | 畸变系数 |
+| dist_len | 畸变系数长度 |
+| roi_width_real | 实际宽度，单位cm |
+| roi_height_real | 实际高度，单位cm |
 
 **返回值**
 
-| 返回值 | 描述                            |
-|--------|---------------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | res | res[0]估算距离，单位cm，res[1]最小外接矩形xywh，res[2]矩形角点坐标 |
 
 **示例**
@@ -1878,7 +1878,7 @@ lines = cv_lite.grayscale_find_lines(image_shape, img_np, canny_thresh1, canny_t
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | 灰度图数据 | ndarray(uint8) |
 | 3 | canny_thresh1 | Canny 低阈值 | int |
@@ -1893,7 +1893,7 @@ lines = cv_lite.grayscale_find_lines(image_shape, img_np, canny_thresh1, canny_t
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | list[int] | 扁平存放的线段端点，每 4 个值为一组 `[x1, y1, x2, y2]`。未检测到时返回空列表 |
 
 ### rgb888_find_lines
@@ -1910,9 +1910,13 @@ lines = cv_lite.rgb888_find_lines(image_shape, img_np, canny_thresh1, canny_thre
                                   min_line_length, max_line_gap)
 ```
 
-**参数**：与 `grayscale_find_lines` 完全相同，仅第 2 个参数改为 RGB888 数据（HWC 排布）。
+**参数**
 
-**返回值**：与 `grayscale_find_lines` 相同。
+与 `grayscale_find_lines` 完全相同，仅第 2 个参数改为 RGB888 数据（HWC 排布）。
+
+**返回值**
+
+与 `grayscale_find_lines` 相同。
 
 ### grayscale_find_lines_sobel
 
@@ -1931,7 +1935,7 @@ lines = cv_lite.grayscale_find_lines_sobel(image_shape, img_np, sobel_thresh,
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | 灰度图数据 | ndarray(uint8) |
 | 3 | sobel_thresh | Sobel 边缘图的二值化阈值 | int |
@@ -1942,7 +1946,9 @@ lines = cv_lite.grayscale_find_lines_sobel(image_shape, img_np, sobel_thresh,
 | 8 | min_line_length | 最短线段长度 | float |
 | 9 | max_line_gap | 同一条线上两段之间允许的最大间隔 | float |
 
-**返回值**：与 `grayscale_find_lines` 相同。
+**返回值**
+
+与 `grayscale_find_lines` 相同。
 
 ### grayscale_find_lines_raw
 
@@ -1960,7 +1966,7 @@ lines = cv_lite.grayscale_find_lines_raw(image_shape, img_np, x_stride, y_stride
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | 灰度图数据 | ndarray(uint8) |
 | 3 | x_stride | 水平方向像素采样步长，越大越快、精度越低 | int |
@@ -1970,7 +1976,9 @@ lines = cv_lite.grayscale_find_lines_raw(image_shape, img_np, x_stride, y_stride
 | 7 | theta_step | 角度步长，单位弧度 | float |
 | 8 | hough_thresh | 霍夫累加器阈值 | int |
 
-**返回值**：与 `grayscale_find_lines` 相同。
+**返回值**
+
+与 `grayscale_find_lines` 相同。
 
 ### grayscale_find_lines_no_hough
 
@@ -1989,7 +1997,7 @@ lines = cv_lite.grayscale_find_lines_no_hough(image_shape, img_np, canny_thresh1
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | 灰度图数据 | ndarray(uint8) |
 | 3 | canny_thresh1 | Canny 低阈值 | int |
@@ -1997,7 +2005,9 @@ lines = cv_lite.grayscale_find_lines_no_hough(image_shape, img_np, canny_thresh1
 | 5 | gaussian_blur_size | 高斯模糊核大小，需为正奇数 | int |
 | 6 | min_contour_len | 参与直线拟合的最短轮廓长度 | float |
 
-**返回值**：与 `grayscale_find_lines` 相同。
+**返回值**
+
+与 `grayscale_find_lines` 相同。
 
 ### grayscale_find_corners
 
@@ -2015,7 +2025,7 @@ corners = cv_lite.grayscale_find_corners(image_shape, img_np, max_corners,
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | 灰度图数据 | ndarray(uint8) |
 | 3 | max_corners | 最多返回的角点数量 | int |
@@ -2025,7 +2035,7 @@ corners = cv_lite.grayscale_find_corners(image_shape, img_np, max_corners,
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | list[int] | 扁平存放的角点坐标，每 2 个值为一组 `[x, y]` |
 
 ### rgb888_find_corners_fast
@@ -2044,7 +2054,7 @@ corners = cv_lite.rgb888_find_corners_fast(image_shape, img_np, max_corners,
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | RGB888 数据，HWC 排布 | ndarray(uint8) |
 | 3 | max_corners | 最多返回的角点数量 | int |
@@ -2054,7 +2064,7 @@ corners = cv_lite.rgb888_find_corners_fast(image_shape, img_np, max_corners,
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | list[int] | 扁平存放的角点坐标，每 2 个值为一组 `[x, y]` |
 
 ### rgb888_denoise
@@ -2072,14 +2082,14 @@ out = cv_lite.rgb888_denoise(image_shape, img_np, method, strength)
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | RGB888 数据，HWC 排布 | ndarray(uint8) |
 | 3 | method | 去噪算法，取值见下表 | int |
 | 4 | strength | 去噪强度，对应滤波核大小，需为正奇数 | int |
 
 | method | 算法 | 特点 |
-|--------|------|------|
+| --- | --- | --- |
 | 0 | 均值模糊 | 速度最快，效果一般 |
 | 1 | 高斯模糊 | 边缘更柔和 |
 | 2 | 中值滤波 | 对椒盐噪声特别有效 |
@@ -2088,7 +2098,7 @@ out = cv_lite.rgb888_denoise(image_shape, img_np, method, strength)
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | ndarray(uint8) | 去噪后的 RGB888 数据 |
 
 ### rgb888_denoise_fast
@@ -2103,12 +2113,14 @@ out = cv_lite.rgb888_denoise(image_shape, img_np, method, strength)
 out = cv_lite.rgb888_denoise_fast(image_shape, img_np, method, strength)
 ```
 
-**参数**：与 `rgb888_denoise` 相同。
+**参数**
+
+与 `rgb888_denoise` 相同。
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | ndarray(uint8) | 去噪后的 RGB888 数据 |
 
 ### rgb888_white_balance_gray_world_adjustable
@@ -2126,7 +2138,7 @@ out = cv_lite.rgb888_white_balance_gray_world_adjustable(image_shape, img_np, al
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | RGB888 数据，HWC 排布 | ndarray(uint8) |
 | 3 | alpha | 校正强度，0 表示不校正，1 表示完全按灰度世界假设校正 | float [0~1] |
@@ -2134,7 +2146,7 @@ out = cv_lite.rgb888_white_balance_gray_world_adjustable(image_shape, img_np, al
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | ndarray(uint8) | 白平衡后的 RGB888 数据 |
 
 ### rgb888_perspective_transform
@@ -2153,7 +2165,7 @@ out = cv_lite.rgb888_perspective_transform(image_shape, img_np, roi, dst_pts,
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 2 | img_np | RGB888 数据，HWC 排布 | ndarray(uint8) |
 | 3 | roi | 感兴趣区域 `[x, y, width, height]` | list[int] |
@@ -2164,7 +2176,7 @@ out = cv_lite.rgb888_perspective_transform(image_shape, img_np, roi, dst_pts,
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | ndarray(uint8) | shape 为 `[1, out_height, out_width, 3]` 的矫正结果 |
 
 ```{admonition} 注意
@@ -2187,12 +2199,14 @@ cv_lite.save_image("/sdcard/out.jpg", image_shape, img_np)
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | save_path | 保存路径 | str |
 | 2 | image_shape | 图像分辨率 `[height, width]` | list[int] |
 | 3 | img_np | RGB888 数据，HWC 排布 | ndarray(uint8) |
 
-**返回值**：无。
+**返回值**
+
+无。
 
 ### load_image
 
@@ -2209,23 +2223,23 @@ img_np = cv_lite.load_image("/sdcard/test.jpg")
 **参数**
 
 | 序号 | 参数名称 | 描述 | 类型 |
-|------|----------|------|------|
+| --- | --- | --- | --- |
 | 1 | file_path | 图片文件路径 | str |
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | ndarray(uint8) | shape 为 `[1, height, width, channel]` 的图像数据。返回的是独立的一份拷贝，与文件无关联 |
 
-## 优化对比
+## 性能对比
 
 上述一些方法和openmv方法在输入为相同分辨率的前提下，openmv处理RGB565的彩图，cv_lite处理RGB888的彩图，对处理效率进行对比，得到的帧率对比结果如下表所示，下述帧率仅在处理固定场景时进行对比，具体帧率会收到场景复杂程度限制，比如圆形的数量等的影响，请以具体场景测试为准。
 
 | 任务 | 输入分辨率 | cv_lite处理帧率（fps） | openmv处理帧率（fps） |
-|------|------------|----------------|----------------|
-| 灰度图find_blobs | 480x640 | 90 |57|
-| 彩色图find_blobs | 480x640 | 80  |44|
+| --- | --- | --- | --- |
+| 灰度图find_blobs | 480x640 | 90 | 57 |
+| 彩色图find_blobs | 480x640 | 80 | 44 |
 | 灰度图find_circles | 480x640 | 24 | 1.2 |
 | 彩色图find_circles | 480x640 | 24 | 1.2 |
 | 灰度图find_rectangles | 480x640 | 40 | 8 |
@@ -2240,7 +2254,7 @@ img_np = cv_lite.load_image("/sdcard/test.jpg")
 除上述优化外，cv_lite还增加了使用软件处理实现对RGB888图像的形态学操作、白平衡、曝光调整和RGB888图像直方图统计的接口：
 
 | 任务 | 输入分辨率 | cv_lite处理帧率（fps） |
-|------|------------|----------------|
+| --- | --- | --- |
 | 腐蚀 | 480x640 | 90 |
 | 膨胀 | 480x640 | 32 |
 | 开运算 | 480x640 | 31 |
@@ -2249,7 +2263,7 @@ img_np = cv_lite.load_image("/sdcard/test.jpg")
 | 顶帽变换 | 480x640 | 12 |
 | 黑帽变换 | 480x640 | 12 |
 | 灰度世界白平衡 | 480x640 | 47 |
-| 白色patch白平衡| 480x640 | 22 |
+| 白色patch白平衡 | 480x640 | 22 |
 | 曝光调整 | 480x640 | 65 |
 | RGB888图像直方图统计 | 480x640 | 77 |
 

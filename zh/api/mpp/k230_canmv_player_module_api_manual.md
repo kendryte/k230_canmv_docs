@@ -1,10 +1,10 @@
-# `播放器`模块 API 手册
+# 媒体播放（media.player）API 参考
 
 ## 概述
 
 本文件详细介绍 K230_CanMV 播放器模块 API，旨在支持 MP4 格式文件的播放。该模块能够同时播放音频与视频，音频格式支持 G.711A/U，视频格式支持 H.264/H.265 编码。
 
-## API 介绍
+## API 参考
 
 该模块提供了 `Player` 类，包含以下方法：
 
@@ -20,20 +20,20 @@
 player = Player(display_type = Display.VIRT,display_to_ide = True)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称        | 描述                          | 输入/输出 | 说明 |
-|-----------------|-------------------------------|-----------| --- |
-| display_type     | 显示设备类型                 | 输入      |     |
-| display_to_ide   | 是否同时输出到 IDE 虚拟屏    | 输入      |     |
+| 参数名称 | 描述 |
+| --- | --- |
+| display_type | 显示设备类型 |
+| display_to_ide | 是否同时输出到 IDE 虚拟屏 |
 
-**返回值**  
+**返回值**
 
-| 返回值        | 描述                |
-|---------------|---------------------|
-| Player 对象   | 创建的 Player 实例  |
+| 返回值 | 描述 |
+| --- | --- |
+| Player 对象 | 创建的 Player 实例 |
 
-**示例**  
+**示例**
 
 ```python
 player = Player(Display.VIRT)
@@ -47,7 +47,7 @@ player = Player(Display.LT9611)
 
 加载指定文件，目前版本仅支持 MP4 格式文件。
 
-**语法**  
+**语法**
 
 ```python
 player = Player()
@@ -56,17 +56,15 @@ Player.load(filename = "test.mp4")
 
 **参数**
 
-| 参数名称        | 描述                     | 输入/输出 |
-|-----------------|--------------------------|-----------|
-| filename        | 文件名称                 | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| filename | 文件名称 |
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
-**注意事项**  
+**注意事项**
 
 当前版本仅支持播放 MP4 格式文件。
 
@@ -76,7 +74,7 @@ Player.load(filename = "test.mp4")
 
 开始播放音视频内容。
 
-**语法**  
+**语法**
 
 ```python
 player = Player()
@@ -85,13 +83,11 @@ player.start()
 
 **参数**
 
-无
+无。
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 ### Player.pause
 
@@ -99,7 +95,7 @@ player.start()
 
 暂停当前播放。
 
-**语法**  
+**语法**
 
 ```python
 player = Player()
@@ -108,13 +104,11 @@ player.pause()
 
 **参数**
 
-无
+无。
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 ### Player.resume
 
@@ -122,7 +116,7 @@ player.pause()
 
 恢复播放。
 
-**语法**  
+**语法**
 
 ```python
 player = Player()
@@ -131,13 +125,11 @@ player.resume()
 
 **参数**
 
-无
+无。
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 ### Player.stop
 
@@ -145,7 +137,7 @@ player.resume()
 
 停止播放。
 
-**语法**  
+**语法**
 
 ```python
 player = Player()
@@ -154,13 +146,11 @@ player.stop()
 
 **参数**
 
-无
+无。
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 ### Player.destroy_mp4
 
@@ -168,7 +158,7 @@ player.stop()
 
 销毁 mp4 播放器
 
-**语法**  
+**语法**
 
 ```python
 Player.destroy_mp4()
@@ -176,13 +166,11 @@ Player.destroy_mp4()
 
 **参数**
 
-无
+无。
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 ### Player.set_event_callback
 
@@ -190,7 +178,7 @@ Player.destroy_mp4()
 
 设置播放事件的回调函数。
 
-**语法**  
+**语法**
 
 ```python
 def player_event(event, data):
@@ -200,19 +188,17 @@ player = Player()
 player.set_event_callback(callback=player_event)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述            | 输入/输出 |
-|----------|-----------------|-----------|
-| callback | 回调函数名称    | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| callback | 回调函数名称 |
 
-**返回值**  
+**返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
-## 数据结构描述
+## 数据类型与常量
 
 ### play_event_type
 
@@ -220,14 +206,14 @@ player.set_event_callback(callback=player_event)
 
 定义了播放事件的类型。
 
-**成员**  
+**成员**
 
-| 成员名称                      | 描述     |
-|-------------------------------|----------|
-| K_PLAYER_EVENT_EOF            | 播放结束 |
-| K_PLAYER_EVENT_PROGRESS        | 播放进度 |
+| 成员名称 | 描述 |
+| --- | --- |
+| K_PLAYER_EVENT_EOF | 播放结束 |
+| K_PLAYER_EVENT_PROGRESS | 播放进度 |
 
-## 示例程序
+## 使用示例
 
 ### 例程 1
 
@@ -251,7 +237,7 @@ def play_mp4_test(filename):
     # player = Player(Display.ST7701)
     # 使用 HDMI 作为输出显示
     # player = Player(Display.LT9611)
-    
+
     player.load(filename)
     player.set_event_callback(player_event)
     player.start()

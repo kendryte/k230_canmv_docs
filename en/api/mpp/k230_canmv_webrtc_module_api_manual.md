@@ -1,12 +1,12 @@
-# `webrtc` Module API Manual
+# WebRTC Communication (`webrtc`) API Reference
 
 ## Overview
 
-`webrtc` is CanMV's native MicroPython wrapper for libpeer. It provides background protocol worker threads that handle ICE, DTLS-SRTP, and RTP; the Python application is responsible for HTTP/other signaling, video encoding, and media sending.
+`webrtc` is CanMV's native MicroPython wrapper around libpeer. It provides a background protocol worker thread that handles ICE, DTLS-SRTP, and RTP; the Python application is responsible for HTTP/other signaling, video encoding, and media sending.
 
-The module is controlled by `CONFIG_ENABLE_MODULE_WEBRTC`, enabled by default and depends on libpeer. Each MicroPython runtime can create at most one `PeerConnection` at a time; creating another one while an existing connection has not been closed will raise `OSError(EBUSY)`.
+The module is controlled by `CONFIG_ENABLE_MODULE_WEBRTC`, is enabled by default, and depends on libpeer. Each MicroPython runtime can create only one `PeerConnection` at a time; creating another while an existing connection has not been closed raises `OSError(EBUSY)`.
 
-An accompanying LAN camera example can be found at [WebRTC Camera](../../example/media/webrtc.md).
+The accompanying LAN camera example can be found in [WebRTC Camera](../../example/media/webrtc.md).
 
 ## Constants
 
@@ -21,30 +21,36 @@ An accompanying LAN camera example can be found at [WebRTC Camera](../../example
 
 | Constant | Meaning |
 | :-- | :-- |
-| `CODEC_NONE` | Do not enable the corresponding media type |
+| `CODEC_NONE` | The corresponding media type is disabled |
 | `CODEC_H264` | H.264 video |
 | `CODEC_H265` | H.265 video |
 | `CODEC_OPUS` | Opus audio payload |
 | `CODEC_PCMA` | G.711 A-law audio payload |
 | `CODEC_PCMU` | G.711 u-law audio payload |
 
-Setting the audio codec type does not automatically encode PCM to Opus/PCMA/PCMU; the data passed to `send_audio()` must already be encoded.
+Setting the audio codec type does not automatically encode PCM as Opus/PCMA/PCMU; the data passed to `send_audio()` must already be encoded.
 
 ### Connection States
 
 | Constant | Meaning |
 | :-- | :-- |
 | `STATE_CLOSED` | Closed |
-| `STATE_NEW` | Created, SDP negotiation not yet completed |
-| `STATE_CHECKING` | ICE connectivity checks in progress |
-| `STATE_CONNECTED` | ICE connected, DTLS handshake in progress |
-| `STATE_COMPLETED` | DTLS-SRTP completed, ready to send media |
+| `STATE_NEW` | Created, but SDP negotiation has not been completed |
+| `STATE_CHECKING` | ICE connectivity checks are in progress |
+| `STATE_CONNECTED` | ICE is connected and the DTLS handshake is in progress |
+| `STATE_COMPLETED` | DTLS-SRTP is complete and media can be sent |
 | `STATE_FAILED` | ICE or DTLS failed |
 | `STATE_DISCONNECTED` | Connection interrupted |
 
-## `PeerConnection`
+## API Reference
 
-### Constructor
+### PeerConnection
+
+#### Constructor
+
+**Description**
+
+**Syntax**
 
 ```python
 import webrtc
@@ -59,18 +65,20 @@ peer = webrtc.PeerConnection(
 )
 ```
 
-| Parameter | Meaning | Default |
-| :-- | :-- | :-- |
-| `video_codec` | `CODEC_NONE`, `CODEC_H264`, or `CODEC_H265` | `CODEC_H265` |
-| `audio_codec` | `CODEC_NONE`, `CODEC_OPUS`, `CODEC_PCMA`, or `CODEC_PCMU` | `CODEC_NONE` |
-| `audio_sample_rate` | Audio sample rate, must be greater than 0 | `48000` |
-| `ice_server` | Optional STUN/TURN server address | `None` |
-| `ice_username` | Optional ICE server username | `None` |
-| `ice_credential` | Optional ICE server credential | `None` |
+**Parameters**
 
-After construction completes, the module starts a background protocol thread. LAN video typically does not need to configure `ice_server`.
+| Parameter Name | Description |
+| --- | --- |
+| `video_codec` | `CODEC_NONE`, `CODEC_H264`, or `CODEC_H265`; default: `CODEC_H265` |
+| `audio_codec` | `CODEC_NONE`, `CODEC_OPUS`, `CODEC_PCMA`, or `CODEC_PCMU`; default: `CODEC_NONE` |
+| `audio_sample_rate` | Audio sample rate; must be greater than 0; default: `48000` |
+| `ice_server` | Optional STUN/TURN server address; default: `None` |
+| `ice_username` | Optional ICE server username; default: `None` |
+| `ice_credential` | Optional ICE server credentials; default: `None` |
 
-### SDP and ICE
+After construction, the module starts a background protocol thread. LAN video usually does not require configuring `ice_server`.
+
+#### SDP and ICE
 
 ```python
 offer = peer.create_offer()
@@ -81,30 +89,30 @@ result = peer.add_ice_candidate(candidate_sdp)
 
 | Method | Description |
 | :-- | :-- |
-| `create_offer()` | Creates a local SDP Offer, returns `str`. Calling again will close the current connection and start a new Offer. |
-| `create_answer()` | Creates an SDP Answer after the remote Offer has been set, returns `str`. |
+| `create_offer()` | Creates a local SDP Offer and returns a `str`. Calling it again closes the current connection and starts a new Offer. |
+| `create_answer()` | Creates an SDP Answer after the remote Offer has been set and returns a `str`. |
 | `set_remote_description(sdp, type=SDP_TYPE_ANSWER)` | Sets the remote SDP; candidate addresses in non-trickle scenarios can be included directly in the SDP. |
-| `add_ice_candidate(candidate)` | Parses and adds a remote candidate, returns `0` on success. |
+| `add_ice_candidate(candidate)` | Parses and adds a remote candidate, returning `0` on success. |
 
-### Media Sending
+#### Media Sending
 
 ```python
 peer.send_video(venc_data, timestamp_us)
 peer.send_audio(encoded_audio, timestamp_us)
 ```
 
-| Method | Parameter | Description |
+| Method | Parameters | Description |
 | :-- | :-- | :-- |
-| `send_video(data, timestamp_us)` | Buffer, microsecond timestamp | Sends Annex-B H.264/H.265 VENC stream, returns the underlying send result. |
-| `send_audio(data, timestamp_us)` | Encoded buffer, microsecond timestamp | Sends the audio payload corresponding to `audio_codec`. |
+| `send_video(data, timestamp_us)` | Buffer, microsecond timestamp | Sends an Annex-B H.264/H.265 VENC bitstream and returns the underlying send result. |
+| `send_audio(data, timestamp_us)` | Encoded buffer, microsecond timestamp | Sends an audio payload corresponding to `audio_codec`. |
 
-Only send media after `is_connected()` returns `True`. New receivers need keyframes and encoding parameter sets: H.264 sends SPS/PPS, H.265 sends VPS/SPS/PPS, then sends I-frames.
+Send media only after `is_connected()` returns `True`. A new receiver requires a keyframe and codec parameter sets: H.264 sends SPS/PPS, H.265 sends VPS/SPS/PPS, followed by an I-frame.
 
-### State and Closing
+#### State and Closing
 
 ```python
-print(peer.state())       # integer state constant
-print(peer.state_name())  # e.g. "COMPLETED"
+print(peer.state())       # Integer state constant
+print(peer.state_name())  # For example, "COMPLETED"
 if peer.is_connected():
     pass
 peer.close()
@@ -112,38 +120,38 @@ peer.close()
 
 | Method | Description |
 | :-- | :-- |
-| `state()` | Returns the current state integer. |
+| `state()` | Returns the current state as an integer. |
 | `state_name()` | Returns the current state name. |
 | `is_connected()` | Returns `True` only when the state is `STATE_COMPLETED`. |
-| `close()` | Stops the background thread, destroys the PeerConnection and releases libpeer resources; can be called repeatedly. |
+| `close()` | Stops the background thread, destroys the PeerConnection, and releases libpeer resources; it can be called repeatedly. |
 
-`PeerConnection` is also closed when garbage collected, but the application should explicitly call `close()` in `finally`.
+`PeerConnection` is also closed when garbage collected, but the application should explicitly call `close()` in a `finally` block.
 
 ## Typical Signaling Flow
 
-Below shows the minimal board-side Offer flow. The HTTP server implementation is up to the application.
+The following shows the minimal device-side Offer flow. The implementation of the HTTP server is determined by the application.
 
 ```python
 peer = webrtc.PeerConnection(video_codec=webrtc.CODEC_H265)
 try:
     offer_sdp = peer.create_offer()
     # Return offer_sdp to the browser.
-    # After receiving answer_sdp POSTed by the browser:
+    # After receiving the answer_sdp POSTed by the browser:
     peer.set_remote_description(answer_sdp)
 
     while not peer.is_connected():
         time.sleep_ms(10)
 
-    # Send H.265 Annex-B data obtained from Encoder.GetStream().
+    # Send the H.265 Annex-B data obtained from Encoder.GetStream().
 finally:
     peer.close()
 ```
 
-A complete example also handles browser mDNS candidate addresses, early disconnection of HTTP clients, encoding parameter set caching, requesting IDR when connection is established, and network interface selection.
+The complete example also handles browser mDNS candidate addresses, premature HTTP client disconnects, encoding parameter set caching, requesting IDRs when the connection is established, and network interface selection.
 
 ## Notes
 
-- The WebRTC camera example defaults to H.265, `512 Kbit/s`, and no audio. When the browser does not support H.265, change the example's `VIDEO_CODEC` to `"h264"`.
-- This module does not create the camera, VENC, or HTTP service; the application must manage these resources itself.
-- `send_video()` will synchronize with the background protocol thread when sending. Do not call it while holding other long-running locks.
-- For public network or complex NAT scenarios, please configure STUN/TURN and implement a signaling service with authentication; the example HTTP service is only suitable for trusted LANs.
+- The WebRTC camera example uses H.265, `512 Kbit/s`, and no audio by default. When the browser does not support H.265, change `VIDEO_CODEC` in the example to `"h264"`.
+- This module does not create a camera, VENC, or HTTP service; the application must manage these resources itself.
+- `send_video()` synchronizes with the background protocol thread when sending. Do not call it while holding other long-lived locks.
+- For public networks or complex NAT scenarios, configure STUN/TURN and implement an authenticated signaling service; the example's HTTP service is suitable only for trusted LANs.

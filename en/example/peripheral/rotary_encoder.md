@@ -1,4 +1,4 @@
-# Rotary Encoder Usage Tutorial
+# Rotary Encoder Example
 
 ## What is a Rotary Encoder?
 
@@ -25,12 +25,12 @@ The following example demonstrates how to use the K230's `ENCODER` module to com
 - Reset encoder count
 - Release encoder resources
 
-### 1. Import Module and Initialize Encoder
+### Import Module and Initialize Encoder
 
 ```python
 from machine import ENCODER
 
-# Initialize encoder 0, connect CLK to pin 42, DT to pin 43, SW to pin 5
+# Initialize encoder 0, connect CLK to pin 42, DT to pin 43, and SW to pin 5
 encoder = ENCODER(id=0, pin_clk=42, pin_dt=43, pin_sw=5)
 ```
 
@@ -39,19 +39,19 @@ encoder = ENCODER(id=0, pin_clk=42, pin_dt=43, pin_sw=5)
 - `pin_dt`: Data signal pin (required)
 - `pin_sw`: Button signal pin (optional, can be set to -1 when not in use)
 
-### 2. Read Encoder Data
+### Read Encoder Data
 
 ```python
-# Blocking read, wait for encoder event
+# Blocking read, waiting for an encoder event
 data = encoder.read()
 if data:
-    print(f"Delta change: {data.delta}")
+    print(f"Incremental change: {data.delta}")
     print(f"Total count: {data.total_count}")
     print(f"Rotation direction: {data.direction}")
     print(f"Button state: {data.button_state}")
     print(f"Timestamp: {data.timestamp}")
 
-# Read with timeout (unit: milliseconds)
+# Read with a timeout (unit: milliseconds)
 data = encoder.read(timeout_ms=1000)
 if data is None:
     print("No encoder event within 1 second")
@@ -65,14 +65,14 @@ The returned data object contains the following properties:
 - `button_state`: Button state (0 released / 1 pressed)
 - `timestamp`: Event timestamp
 
-### 3. Reset Encoder Count
+### Reset Encoder Count
 
 ```python
-# Reset the encoder's total count value to 0
+# Reset the encoder's total count to 0
 encoder.reset()
 ```
 
-### 4. Release Encoder Resources
+### Release Encoder Resources
 
 ```python
 # Release encoder resources
@@ -86,7 +86,7 @@ encoder.__del__()
 The ENCODER class provides the following direction constants:
 
 | Constant | Value | Description |
-|------|----|----|
+| --- | --- | --- |
 | DIR_NONE | 0 | No rotation |
 | DIR_CW | 1 | Clockwise rotation |
 | DIR_CCW | 2 | Counterclockwise rotation |
@@ -106,32 +106,32 @@ elif data.direction == ENCODER.DIR_CCW:
 from machine import ENCODER
 import time
 
-# Initialize encoder
+# Initialize the encoder
 encoder = ENCODER(id=0, pin_clk=42, pin_dt=43, pin_sw=5)
 
 # Menu selection example
 menu_items = ["Option 1", "Option 2", "Option 3", "Option 4"]
 current_index = 0
 
-print("Rotate to select menu item, press to confirm")
+print("Rotate to select a menu item, press to confirm")
 
 while True:
-    # Read encoder event, 100ms timeout
+    # Read encoder events, 100ms timeout
     data = encoder.read(100)
-    
+
     if data:
-        # Update menu index based on rotation direction
+        # Update the menu index based on the rotation direction
         if data.direction == ENCODER.DIR_CW:
             current_index = (current_index + 1) % len(menu_items)
         elif data.direction == ENCODER.DIR_CCW:
             current_index = (current_index - 1) % len(menu_items)
-        
-        # Display current selected item
+
+        # Display the currently selected item
         print(f"Current selection: {menu_items[current_index]}")
-        
+
         # Detect button press
         if data.button_state == 1:
-            print(f"Confirmed selection: {menu_items[current_index]}")
+            print(f"Confirm selection: {menu_items[current_index]}")
             break
 
 # Clean up resources
@@ -156,7 +156,7 @@ del encoder
 
 - The rotary encoder is disabled by default. To enable it, execute `make menuconfig` and turn on the following corresponding compilation option:
 
-``` c
+```c
 > RT-Smart Configuration > RT-Thread Smart System Features
         [*] Enable Rotary Encoder Support
 ```

@@ -1,12 +1,12 @@
-# `OTP` Module API Manual
+# One-Time Programmable Storage (machine.OTP) API Reference
 
 ## Overview
 
-CanMV K230 provides the `OTP` (One-Time Programmable) class for reading chip OTP data and querying the read/write lock status of a specified address.
+CanMV K230 provides the `OTP` (One-Time Programmable, one-time programmable memory) class for reading chip OTP data and querying the read/write lock status of a specified address.
 
-The OTP object is a singleton object, and repeated calls to `OTP()` return the same instance.
+The OTP object is a singleton. Repeated calls to `OTP()` return the same instance.
 
-## API Introduction
+## API Reference
 
 The OTP class is located under the `machine` module.
 
@@ -32,75 +32,85 @@ elif lock == OTP.RW:
 
 ### Constructor
 
+**Syntax**
+
 ```python
 otp = OTP()
 ```
 
 **Parameters**
 
-None
+None.
 
 **Return Value**
 
 Returns the OTP singleton object.
 
-### `read` Method
+### read
+
+**Description**
+
+Reads byte data from the specified OTP address.
+
+**Syntax**
 
 ```python
 data = otp.read(addr, length)
 ```
 
-#### Function
-
-Reads byte data from the specified address in OTP.
-
 **Parameters**
 
-- `addr`: The starting address to read from, ranging from `0x000` to `0xFFF`, must be 4-byte aligned.
-- `length`: The read length, ranging from 1 to 1024 bytes.
+| Parameter Name | Description |
+| --- | --- |
+| `addr` | Starting address for reading, ranging from `0x000` to `0xFFF`; must be 4-byte aligned |
+| `length` | Read length, ranging from 1 to 1024 bytes |
 
 **Return Value**
 
-Returns the read OTP data, of type `bytes`.
+Returns the read OTP data as `bytes`.
 
-**Restrictions**
+**Notes**
 
-- `addr + length` cannot exceed the total OTP range.
+- `addr + length` must not exceed the total OTP range.
 - A single read cannot cross the `0x400` boundary.
 
-### `get_lock` Method
+### get_lock
+
+**Description**
+
+Queries the read/write lock status of the specified OTP address.
+
+**Syntax**
 
 ```python
 lock = otp.get_lock(addr)
 ```
 
-#### Function
-
-Query the read/write lock status of the specified OTP address.
-
 **Parameters**
 
-- `addr`: The OTP address to query, ranging from `0x000` to `0xFFF`, must be 4-byte aligned.
+| Parameter Name | Description |
+| --- | --- |
+| `addr` | OTP address to query, ranging from `0x000` to `0xFFF`; must be 4-byte aligned |
 
 **Return Value**
 
-Returns a lock status integer, which can be compared with the following constants:
+Returns the lock status as an integer, which can be compared with the following constants:
 
 | Constant | Value | Description |
-| - | - | - |
-| `OTP.NA` | 0 | No Access |
-| `OTP.RO` | 1 | Read Only |
-| `OTP.RW` | 2 | Read Write |
+| --- | --- | --- |
+| `OTP.NA` | 0 | No Access, inaccessible |
+| `OTP.RO` | 1 | Read Only, read-only |
+| `OTP.RW` | 2 | Read Write, readable and writable |
 
 ## Constants
 
 | Constant | Description |
-| - | - |
-| `OTP.NA` | OTP address is not accessible |
+| --- | --- |
+| `OTP.NA` | OTP address is inaccessible |
 | `OTP.RO` | OTP address is read-only |
 | `OTP.RW` | OTP address is readable and writable |
 
 ## Notes
 
-- OTP may store device security configuration or identity-related information. Please confirm the usage scenario before printing or saving.
-- Currently, `machine.OTP` only provides read and lock status query interfaces, and does not provide write or lock interfaces.
+- The OTP may store device security configuration or identity-related information. Before printing or saving it, please confirm the use case.
+- The current `machine.OTP` only provides interfaces for reading and querying the lock status; it does not provide interfaces for writing or locking.

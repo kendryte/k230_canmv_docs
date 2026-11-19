@@ -1,4 +1,4 @@
-# Wi-Fi Driver and Device Selection
+# Wi-Fi Driver and Device Selection Guide
 
 ## Overview
 

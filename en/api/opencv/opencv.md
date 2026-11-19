@@ -1,500 +1,618 @@
-# OpenCV API Manual
+# Computer Vision (cv2) API Reference
 
-The `cv2` module provides MicroPython bindings for the OpenCV computer vision library, supporting classical computer vision functions such as image I/O, filtering, morphology, thresholding, color space conversion, geometric transformation, drawing, contour analysis, template matching, Hough transform, histogram, corner detection, and image segmentation.
+## Overview
 
-Image data is represented using `ulab.numpy`'s `ndarray`, and can be converted to/from `image.Image` objects via the `image.Image.to_numpy_ref()` method.
+The `cv2` module provides MicroPython bindings for the OpenCV computer vision library, supporting classic computer vision functions such as image I/O, filtering, morphology, thresholding, color space conversion, geometric transformations, drawing, contour analysis, template matching, Hough transforms, histograms, corner detection, and image segmentation.
+
+Image data is represented using `ulab.numpy`'s `ndarray` and can be converted to and from `image.Image` objects via the `image.Image.to_numpy_ref()` method.
 
 ```python
 import cv2
 from ulab import numpy as np
 ```
 
-## Function List
+## API Index
 
-### imgcodecs — Image Read/Write (4 functions)
-
-| Function | Description |
-|------|------|
-| `imread` | Read image from file |
-| `imwrite` | Save image to file |
-| `imdecode` | Decode image from memory buffer |
-| `imencode` | Encode image to memory buffer |
-
-### core — Core Operations (23 functions)
+### imgcodecs — Image I/O (4)
 
 | Function | Description |
-|------|------|
+| --- | --- |
+| `imread` | Read an image from a file |
+| `imwrite` | Save an image to a file |
+| `imdecode` | Decode an image from a memory buffer |
+| `imencode` | Encode an image into a memory buffer |
+
+### core — Core Operations (23)
+
+| Function | Description |
+| --- | --- |
 | `add` | Element-wise addition |
 | `subtract` | Element-wise subtraction |
 | `multiply` | Element-wise multiplication |
 | `divide` | Element-wise division |
-| `addWeighted` | Weighted blending of two images: `alpha·src1 + beta·src2 + gamma` |
+| `addWeighted` | Weighted blend of two images: `alpha·src1 + beta·src2 + gamma` |
 | `absdiff` | Element-wise absolute difference between two images |
 | `bitwise_and` | Bitwise AND operation |
 | `bitwise_or` | Bitwise OR operation |
 | `bitwise_xor` | Bitwise XOR operation |
 | `bitwise_not` | Bitwise NOT operation |
-| `split` | Split multi-channel image into single-channel list |
-| `merge` | Merge single-channel list into multi-channel image |
-| `mean` | Calculate mean value of each channel |
-| `normalize` | Normalize image value range |
-| `compare` | Element-wise comparison of two images, returns binary mask |
-| `inRange` | Color range filtering, returns binary mask |
-| `convertScaleAbs` | Scale, take absolute value, then convert to 8-bit |
-| `minMaxLoc` | Find min/max values and their positions |
-| `LUT` | Lookup table mapping transformation |
-| `countNonZero` | Count non-zero pixels |
-| `flip` | Image flip (vertical/horizontal/diagonal) |
-| `rotate` | Image rotation (90°/180°/270°) |
-| `transpose` | Matrix transpose |
+| `split` | Split a multichannel image into a list of single-channel images |
+| `merge` | Merge a list of single-channel images into a multichannel image |
+| `mean` | Calculate the mean of each channel |
+| `normalize` | Normalize the value range of an image |
+| `compare` | Compare two images element-wise and return a binary mask |
+| `inRange` | Filter by color range and return a binary mask |
+| `convertScaleAbs` | Scale, take the absolute value, and convert to 8-bit |
+| `minMaxLoc` | Find the minimum/maximum values and their positions |
+| `LUT` | Apply a lookup table transformation |
+| `countNonZero` | Count the number of nonzero pixels |
+| `flip` | Flip an image (vertical/horizontal/diagonal) |
+| `rotate` | Rotate an image (90°/180°/270°) |
+| `transpose` | Transpose a matrix |
 
-### imgproc — Image Processing (65 functions)
+### imgproc — Image Processing (65)
 
 **Image Filtering**
 
 | Function | Description |
-|------|------|
+| --- | --- |
 | `Canny` | Canny edge detection |
 | `GaussianBlur` | Gaussian blur |
 | `blur` | Mean blur (box filter) |
 | `medianBlur` | Median blur |
-| `bilateralFilter` | Bilateral filter (edge-preserving denoising) |
+| `bilateralFilter` | Bilateral filtering (edge-preserving denoising) |
 | `boxFilter` | Box filter |
-| `filter2D` | Custom kernel convolution filter |
-| `Sobel` | Sobel edge detection (first-order derivative) |
+| `filter2D` | Filtering with a custom convolution kernel |
+| `Sobel` | Sobel edge detection (first derivative) |
 | `Scharr` | Scharr edge detection (higher precision than Sobel) |
-| `Laplacian` | Laplacian edge detection (second-order derivative) |
+| `Laplacian` | Laplacian edge detection (second derivative) |
 
 **Morphology**
 
 | Function | Description |
-|------|------|
+| --- | --- |
 | `erode` | Erosion operation |
 | `dilate` | Dilation operation |
-| `morphologyEx` | Advanced morphology (open/close/gradient/top hat/black hat) |
-| `getStructuringElement` | Get structuring element (rectangle/cross/ellipse) |
+| `morphologyEx` | Advanced morphology operations (opening/closing/gradient/top-hat/black-hat) |
+| `getStructuringElement` | Get a structuring element (rectangle/cross/ellipse) |
 
 **Thresholding**
 
 | Function | Description |
-|------|------|
-| `threshold` | Global threshold segmentation (supports OTSU / Triangle) |
-| `adaptiveThreshold` | Adaptive threshold segmentation (mean/Gaussian) |
+| --- | --- |
+| `threshold` | Global thresholding (supports OTSU / Triangle) |
+| `adaptiveThreshold` | Adaptive thresholding (mean/Gaussian) |
 
 **Color Conversion**
 
 | Function | Description |
-|------|------|
-| `cvtColor` | Color space conversion (BGR↔GRAY/HSV/LAB/YUV and 22 others) |
+| --- | --- |
+| `cvtColor` | Color space conversion (BGR↔GRAY/HSV/LAB/YUV and 23 others) |
 
-**Geometric Transformation**
-
-| Function | Description |
-|------|------|
-| `resize` | Image resizing |
-| `warpAffine` | Affine transformation |
-| `warpPerspective` | Perspective transformation |
-| `getRotationMatrix2D` | Get 2D rotation matrix |
-| `getAffineTransform` ⚠ | Compute affine transformation matrix from three point pairs |
-| `getPerspectiveTransform` ⚠ | Compute perspective transformation matrix from four point pairs |
-| `remap` | Pixel remapping |
-
-**Pyramid**
+**Geometric Transformations**
 
 | Function | Description |
-|------|------|
-| `pyrDown` | Gaussian pyramid downsampling (size halved) |
-| `pyrUp` | Gaussian pyramid upsampling (size doubled) |
+| --- | --- |
+| `resize` | Resize an image |
+| `warpAffine` | Apply an affine transformation |
+| `warpPerspective` | Apply a perspective transformation |
+| `getRotationMatrix2D` | Get a 2D rotation matrix |
+| `getAffineTransform` ⚠ | Calculate an affine transformation matrix from three pairs of points |
+| `getPerspectiveTransform` ⚠ | Calculate a perspective transformation matrix from four pairs of points |
+| `remap` | Remap pixels |
+
+**Pyramids**
+
+| Function | Description |
+| --- | --- |
+| `pyrDown` | Gaussian pyramid downsampling (dimensions halved) |
+| `pyrUp` | Gaussian pyramid upsampling (dimensions doubled) |
 
 **Drawing**
 
 | Function | Description |
-|------|------|
-| `line` | Draw line |
-| `rectangle` | Draw rectangle |
-| `circle` | Draw circle |
-| `ellipse` | Draw ellipse/arc |
+| --- | --- |
+| `line` | Draw a straight line |
+| `rectangle` | Draw a rectangle |
+| `circle` | Draw a circle |
+| `ellipse` | Draw an ellipse/arc |
 | `putText` | Draw text (supports 8 Hershey fonts) |
-| `arrowedLine` | Draw line with arrow |
-| `drawMarker` | Draw marker (cross/star/diamond and 4 others) |
-| `fillPoly` | Fill polygon |
-| `polylines` | Draw polygon outline |
-| `getTextSize` | Get text rendering size and baseline |
+| `arrowedLine` | Draw a line with an arrow |
+| `drawMarker` | Draw a marker (cross/star/diamond and 5 others) |
+| `fillPoly` | Fill a polygon |
+| `polylines` | Draw the border of a polygon |
+| `getTextSize` | Get the dimensions and baseline of rendered text |
 
 **Contours**
 
 | Function | Description |
-|------|------|
-| `findContours` | Find contours in binary image |
+| --- | --- |
+| `findContours` | Find contours in a binary image |
 | `drawContours` | Draw contours |
-| `contourArea` | Calculate contour area |
-| `arcLength` | Calculate contour perimeter |
-| `boundingRect` | Calculate bounding upright rectangle |
+| `contourArea` | Calculate the area of a contour |
+| `arcLength` | Calculate the perimeter of a contour |
+| `boundingRect` | Calculate the axis-aligned bounding rectangle |
 | `approxPolyDP` | Polygon approximation |
-| `convexHull` | Calculate convex hull (supports returning point coordinates or indices) |
-| `minAreaRect` | Minimum enclosing rotated rectangle |
+| `convexHull` | Calculate the convex hull (can return point coordinates or indices) |
+| `minAreaRect` | Minimum-area rotated bounding rectangle |
 | `minEnclosingCircle` | Minimum enclosing circle |
-| `fitEllipse` | Fit ellipse (requires ≥5 points) |
-| `fitLine` | Fit line |
-| `pointPolygonTest` | Test point and contour position relationship |
+| `fitEllipse` | Fit an ellipse (requires ≥5 points) |
+| `fitLine` | Fit a line |
+| `pointPolygonTest` | Test the positional relationship between a point and a contour |
 | `convexityDefects` | Calculate convex hull defects |
 | `matchShapes` | Shape matching (based on Hu moments) |
-| `isContourConvex` | Check if contour is convex |
+| `isContourConvex` | Determine whether a contour is convex |
 
 **Template Matching & Moments**
 
 | Function | Description |
-|------|------|
+| --- | --- |
 | `matchTemplate` | Template matching (6 matching methods) |
 | `moments` | Calculate image moments (spatial/central/normalized moments) |
 
 **Hough Transform**
 
 | Function | Description |
-|------|------|
+| --- | --- |
 | `HoughLines` | Standard Hough line detection |
-| `HoughLinesP` | Probabilistic Hough line detection (returns line segment endpoints) |
+| `HoughLinesP` | Probabilistic Hough line detection (returns segment endpoints) |
 | `HoughCircles` | Hough circle detection (gradient method) |
 
-**Histogram**
+**Histograms**
 
 | Function | Description |
-|------|------|
-| `calcHist` | Calculate image histogram |
-| `calcBackProject` | Histogram back projection |
-| `compareHist` | Histogram comparison (6 comparison methods) |
+| --- | --- |
+| `calcHist` | Calculate an image histogram |
+| `calcBackProject` | Histogram back-projection |
+| `compareHist` | Compare histograms (6 comparison methods) |
 | `equalizeHist` | Histogram equalization |
 
 **Corner Detection**
 
 | Function | Description |
-|------|------|
+| --- | --- |
 | `cornerHarris` | Harris corner detection |
 | `goodFeaturesToTrack` | Shi-Tomasi corner detection |
-| `cornerSubPix` ⚠ | Sub-pixel corner precise localization |
+| `cornerSubPix` ⚠ | Subpixel corner localization |
 
 **Segmentation**
 
 | Function | Description |
-|------|------|
+| --- | --- |
 | `watershed` | Watershed segmentation |
 | `distanceTransform` | Distance transform |
 | `floodFill` | Flood fill |
 | `grabCut` ⚠ | GrabCut foreground segmentation |
-| `connectedComponents` | Connected components labeling |
+| `connectedComponents` | Connected component labeling |
 
-### highgui — Interaction (2 functions)
+### highgui — Interaction (2)
 
 | Function | Description |
-|------|------|
-| `waitKey` | Wait for key press (supports timeout) |
-| `waitKeyEx` | Enhanced version of waitKey |
+| --- | --- |
+| `waitKey` | Wait for a key press (supports a timeout) |
+| `waitKeyEx` | Enhanced waitKey |
 
-> **Total: 94 functions**. ⚠ indicates platform limitations: `getAffineTransform` / `getPerspectiveTransform` / `grabCut` may overflow with the default 128KB thread stack; `cornerSubPix` has an incompatible `InputOutputArray` wrapper path in this OpenCV port.
+> **94 functions in total**. ⚠ indicates a platform limitation: `getAffineTransform` / `getPerspectiveTransform` / `grabCut` may overflow with the default 128KB thread stack; this ported version of OpenCV has an incompatible `InputOutputArray` wrapper path for `cornerSubPix`.
 
-## imgcodecs — Image Read/Write
+## API Reference
 
-### `imread`
+### imgcodecs — Image Reading and Writing
 
-Read an image from a file.
+#### imread
+
+**Description**
+
+Reads an image from a file.
+
+**Syntax**
 
 ```python
 img = cv2.imread(filename, flags=cv2.IMREAD_COLOR)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `filename` | `str` | Image file path, supports BMP, PNG, JPEG and other formats |
-| `flags` | `int` | Read mode (see constants table), defaults to `IMREAD_COLOR` |
+**Parameters**
 
-**Return value**: `ndarray`, returns `None` on failure.
+| Parameter Name | Description |
+| --- | --- |
+| `filename` | Type: `str`; image file path; supports BMP, PNG, JPEG, and other formats |
+| `flags` | Type: `int`; read mode (see the constants table); defaults to `IMREAD_COLOR` |
 
-Example:
+**Return Value**
+
+`ndarray`; returns `None` if reading fails.
+
+**Example**
 
 ```python
 img = cv2.imread("/sdcard/photo.jpg")
 gray = cv2.imread("/sdcard/photo.jpg", cv2.IMREAD_GRAYSCALE)
 ```
 
-### `imwrite`
+#### imwrite
 
-Save an image to a file.
+**Description**
+
+Saves an image to a file.
+
+**Syntax**
 
 ```python
 success = cv2.imwrite(filename, img)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `filename` | `str` | Save path, format is determined by extension (e.g. `.png`, `.jpg`) |
-| `img` | `ndarray` | Image array |
+**Parameters**
 
-**Return value**: `bool`, returns `True` on success.
+| Parameter Name | Description |
+| --- | --- |
+| `filename` | Type: `str`; save path; the extension determines the format (e.g., `.png`, `.jpg`) |
+| `img` | Type: `ndarray`; image array |
 
-Example:
+**Return Value**
+
+`bool`; returns `True` on success.
+
+**Example**
 
 ```python
 img = np.zeros((240, 320, 3), dtype=np.uint8)
 cv2.imwrite("/sdcard/output.png", img)
 ```
 
-### `imdecode`
+#### imdecode
 
-Decode an image from a memory buffer.
+**Description**
+
+Decodes an image from a memory buffer.
+
+**Syntax**
 
 ```python
 img = cv2.imdecode(buf, flags=cv2.IMREAD_COLOR)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `buf` | `bytes` | Byte buffer containing image data |
-| `flags` | `int` | Decode mode, same as `imread` |
+**Parameters**
 
-**Return value**: `ndarray`, returns `None` on failure.
+| Parameter Name | Description |
+| --- | --- |
+| `buf` | Type: `bytes`; byte buffer containing the image data |
+| `flags` | Type: `int`; decoding mode; same as `imread` |
 
-### `imencode`
+**Return Value**
 
-Encode an image into a memory buffer.
+`ndarray`; returns `None` if decoding fails.
+
+#### imencode
+
+**Description**
+
+Encodes an image into a memory buffer.
+
+**Syntax**
 
 ```python
 success, buf = cv2.imencode(ext, img, params=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `ext` | `str` | Image format extension, e.g. `".jpg"`, `".png"` |
-| `img` | `ndarray` | Image to be encoded |
-| `params` | `list` | Optional, encoding parameter list `[param_id, val, ...]`, e.g. `[1, 50]` for JPEG quality 50 |
+**Parameters**
 
-**Return value**: `(bool, bytes)` tuple. `success` indicates whether encoding succeeded, `buf` is the encoded byte data.
+| Parameter Name | Description |
+| --- | --- |
+| `ext` | Type: `str`; image format extension, such as `".jpg"`, `".png"` |
+| `img` | Type: `ndarray`; image to encode |
+| `params` | Type: `list`; optional list of encoding parameters `[param_id, val, ...]`; for example, `[1, 50]` indicates a JPEG quality of 50 |
 
-Example:
+**Return Value**
+
+A `(bool, bytes)` tuple. `success` indicates whether encoding succeeded, and `buf` contains the encoded byte data.
+
+**Example**
 
 ```python
 success, buf = cv2.imencode(".jpg", img, [1, 50])  # JPEG quality=50
 decoded = cv2.imdecode(buf, cv2.IMREAD_COLOR)
 ```
 
-### Image Read/Write Constants
+#### Image Reading and Writing Constants
 
 | Constant | Value | Description |
-|------|------|------|
-| `IMREAD_UNCHANGED` | -1 | Keep original format |
-| `IMREAD_GRAYSCALE` | 0 | Convert to grayscale |
-| `IMREAD_COLOR` | 1 | Convert to BGR color image |
-| `IMREAD_ANYDEPTH` | 2 | Preserve original bit depth |
-| `IMREAD_ANYCOLOR` | 4 | Preserve original number of channels |
-| `IMREAD_IGNORE_ORIENTATION` | 128 | Ignore EXIF orientation tag |
+| --- | --- | --- |
+| `IMREAD_UNCHANGED` | -1 | Preserves the original format |
+| `IMREAD_GRAYSCALE` | 0 | Converts to grayscale |
+| `IMREAD_COLOR` | 1 | Converts to BGR color |
+| `IMREAD_ANYDEPTH` | 2 | Preserves the original bit depth |
+| `IMREAD_ANYCOLOR` | 4 | Preserves the original number of channels |
+| `IMREAD_IGNORE_ORIENTATION` | 128 | Ignores EXIF orientation tags |
 
-## core — Core Operations
+### core — Core Operations
 
-### Arithmetic Operations
+#### Arithmetic Operations
 
-#### `add`
+##### add
+
+**Description**
 
 Element-wise addition of two images or an image and a scalar.
+
+**Syntax**
 
 ```python
 dst = cv2.add(src1, src2, dst=None, mask=None, dtype=-1)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `src1` | `ndarray` | First input image |
-| `src2` | `ndarray` | Second input image (or scalar ndarray) |
-| `dst` | `ndarray` | Optional, output image |
-| `mask` | `ndarray` | Optional, 8-bit single-channel mask |
-| `dtype` | `int` | Optional, output depth (-1 means same as src1) |
+**Parameters**
 
-**Return value**: `ndarray`.
+| Parameter | Description |
+| --- | --- |
+| `src1` | Type: `ndarray`; first input image |
+| `src2` | Type: `ndarray`; second input image (or scalar `ndarray`) |
+| `dst` | Type: `ndarray`; optional, output image |
+| `mask` | Type: `ndarray`; optional, 8-bit single-channel mask |
+| `dtype` | Type: `int`; optional, output depth (-1 means the same as src1) |
 
-#### `subtract`
+**Return Value**
+
+`ndarray`.
+
+##### subtract
+
+**Description**
 
 Element-wise subtraction.
+
+The parameters are the same as `add`.
+
+**Syntax**
 
 ```python
 dst = cv2.subtract(src1, src2, dst=None, mask=None, dtype=-1)
 ```
 
-Parameters same as `add`.
+##### multiply
 
-#### `multiply`
+**Description**
 
 Element-wise multiplication.
+
+**Syntax**
 
 ```python
 dst = cv2.multiply(src1, src2, dst=None, scale=None, dtype=-1)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `scale` | `float` | Optional, scale factor, default is 1.0 |
+**Parameters**
 
-#### `divide`
+| Parameter | Description |
+| --- | --- |
+| `scale` | Type: `float`; optional, scaling factor, default 1.0 |
+
+##### divide
+
+**Description**
 
 Element-wise division.
+
+**Syntax**
 
 ```python
 dst = cv2.divide(src1, src2, dst=None, scale=None, dtype=-1)
 ```
 
-#### `addWeighted`
+##### addWeighted
 
-Weighted blending of two images.
+**Description**
+
+Weighted blend of two images.
+
+Calculation formula: `dst = alpha * src1 + beta * src2 + gamma`
+
+**Syntax**
 
 ```python
 dst = cv2.addWeighted(src1, alpha, src2, beta, gamma, dst=None, dtype=-1)
 ```
 
-Formula: `dst = alpha * src1 + beta * src2 + gamma`
+**Parameters**
 
-| Parameter | Type | Description |
-|------|------|------|
-| `src1` | `ndarray` | First input |
-| `alpha` | `float` | Weight of the first input |
-| `src2` | `ndarray` | Second input |
-| `beta` | `float` | Weight of the second input |
-| `gamma` | `float` | Scalar added to each sum |
+| Parameter | Description |
+| --- | --- |
+| `src1` | Type: `ndarray`; first input |
+| `alpha` | Type: `float`; weight of the first input |
+| `src2` | Type: `ndarray`; second input |
+| `beta` | Type: `float`; weight of the second input |
+| `gamma` | Type: `float`; scalar added to each sum |
 
 ```python
 result = cv2.addWeighted(img1, 0.7, img2, 0.3, 0)
 ```
 
-#### `absdiff`
+##### absdiff
 
-Computes the element-wise absolute difference between two images.
+**Description**
+
+Calculates the element-wise absolute difference between two images.
+
+**Syntax**
 
 ```python
 dst = cv2.absdiff(src1, src2, dst=None)
 ```
 
-### Bitwise Operations
+#### Bitwise Operations
 
-#### `bitwise_and`
+##### bitwise_and
+
+**Syntax**
 
 ```python
 dst = cv2.bitwise_and(src1, src2, dst=None, mask=None)
 ```
 
-#### `bitwise_or`
+##### bitwise_or
+
+**Syntax**
 
 ```python
 dst = cv2.bitwise_or(src1, src2, dst=None, mask=None)
 ```
 
-#### `bitwise_xor`
+##### bitwise_xor
+
+**Syntax**
 
 ```python
 dst = cv2.bitwise_xor(src1, src2, dst=None, mask=None)
 ```
 
-#### `bitwise_not`
+##### bitwise_not
+
+**Syntax**
 
 ```python
 dst = cv2.bitwise_not(src, dst=None, mask=None)
 ```
 
-### Channel Operations
+#### Channel Operations
 
-#### `split`
+##### split
 
-Splits a multi-channel image into a list of single channels.
+**Description**
+
+Splits a multi-channel image into a list of single-channel images.
+
+**Syntax**
 
 ```python
 channels = cv2.split(m)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `m` | `ndarray` | Multi-channel input image |
+**Parameters**
 
-**Return value**: `list[ndarray]`, each element is one channel.
+| Parameter Name | Description |
+| --- | --- |
+| `m` | Type: `ndarray`; multi-channel input image |
+
+**Return Value**
+
+`list[ndarray]`, with each element representing one channel.
 
 ```python
-b, g, r = cv2.split(img)  # Split into B, G, R three channels
+b, g, r = cv2.split(img)  # Split into B, G, and R channels
 ```
 
-#### `merge`
+##### merge
 
-Merges a list of single channels into a multi-channel image.
+**Description**
+
+Merges a list of single-channel images into a multi-channel image.
+
+**Syntax**
 
 ```python
 merged = cv2.merge(mv)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `mv` | `list[ndarray]` | List of single-channel ndarrays |
+**Parameters**
 
-**Return value**: `ndarray`, the merged multi-channel image.
+| Parameter Name | Description |
+| --- | --- |
+| `mv` | Type: `list[ndarray]`; list of single-channel ndarrays |
+
+**Return Value**
+
+`ndarray`, the merged multi-channel image.
 
 ```python
 merged = cv2.merge([b_channel, g_channel, r_channel])
 ```
 
-### Statistics and Normalization
+#### Statistics and Normalization
 
-#### `mean`
+##### mean
 
-Compute the image mean.
+**Description**
+
+Calculates the mean value of an image.
+
+**Syntax**
 
 ```python
 mean_vals = cv2.mean(src, mask=None)
 ```
 
-**Return value**: `list[float]`, mean of each channel.
+**Return Value**
 
-#### `normalize`
+`list[float]`, the mean value of each channel.
 
-Normalize the image value range.
+##### normalize
+
+**Description**
+
+Normalizes the value range of an image.
+
+**Syntax**
 
 ```python
 dst = cv2.normalize(src, dst=None, alpha=None, beta=None, norm_type=cv2.NORM_L2, dtype=-1, mask=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `alpha` | `float` | Minimum value for range normalization, or target value for norm normalization |
-| `beta` | `float` | Maximum value for range normalization (effective when `NORM_MINMAX`) |
-| `norm_type` | `int` | Normalization type (see constants table) |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `alpha` | Type: `float`; the minimum value when performing range normalization, or the target value when performing norm normalization |
+| `beta` | Type: `float`; the maximum value when performing range normalization (effective with `NORM_MINMAX`) |
+| `norm_type` | Type: `int`; normalization type (see the constants table) |
 
 ```python
 normed = cv2.normalize(src, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX)
 ```
 
-#### `compare`
+##### compare
 
-Compare two images element-wise.
+**Description**
+
+Compares two images element by element.
+
+**Syntax**
 
 ```python
 dst = cv2.compare(src1, src2, cmpop)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `cmpop` | `int` | Comparison operation type (see constants table) |
+**Parameters**
 
-**Return value**: `ndarray` (dtype=`uint8`), matching positions are 255, non-matching are 0.
+| Parameter Name | Description |
+| --- | --- |
+| `cmpop` | Type: `int`; comparison operation type (see the constants table) |
+
+**Return Value**
+
+`ndarray` (dtype=`uint8`), with 255 for matching positions and 0 for non-matching positions.
 
 ```python
 mask = cv2.compare(img, threshold_val, cv2.CMP_GT)
 ```
 
-### Other core functions
+#### Other core Functions
 
-#### `inRange`
+##### inRange
 
-Color range filter.
+**Description**
+
+Color range filtering.
+
+**Syntax**
 
 ```python
 dst = cv2.inRange(src, lowerb, upperb, dst=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `lowerb` | `ndarray` | Lower bound value (consistent with src channel count) |
-| `upperb` | `ndarray` | Upper bound value |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `lowerb` | Type: `ndarray`; lower bound value (consistent with the number of channels in src) |
+| `upperb` | Type: `ndarray`; upper bound value |
 
 ```python
 hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
@@ -503,320 +621,436 @@ hi = np.array([10, 255, 255], dtype=np.uint8)
 mask = cv2.inRange(hsv, lo, hi)
 ```
 
-#### `convertScaleAbs`
+##### convertScaleAbs
 
-Scale and take absolute value, then convert to 8-bit.
+**Description**
+
+Scale, take the absolute value, and convert to 8-bit.
+
+`dst = saturate_cast<uchar>(|alpha * src + beta|)`
+
+**Syntax**
 
 ```python
 dst = cv2.convertScaleAbs(src, dst=None, alpha=None, beta=None)
 ```
 
-`dst = saturate_cast<uchar>(|alpha * src + beta|)`
+##### minMaxLoc
 
-#### `minMaxLoc`
+**Description**
 
-Find the minimum value, maximum value, and their positions.
+Find the minimum value, maximum value, and their locations.
+
+**Syntax**
 
 ```python
 minVal, maxVal, minLoc, maxLoc = cv2.minMaxLoc(src, mask=None)
 ```
 
-**Return value**: `(float, float, (int,int), (int,int))`
+**Return Value**
 
-#### `LUT`
+`(float, float, (int,int), (int,int))`
+
+##### LUT
+
+**Description**
 
 Look-up table mapping transformation.
+
+**Syntax**
 
 ```python
 dst = cv2.LUT(src, lut, dst=None)
 ```
 
-#### `countNonZero`
+##### countNonZero
 
-Count the number of non-zero pixels.
+**Description**
+
+Count the number of nonzero pixels.
+
+**Syntax**
 
 ```python
 count = cv2.countNonZero(src)
 ```
 
-#### `flip`
+##### flip
+
+**Description**
 
 Image flipping.
+
+| `flipCode` | Effect |
+| --- | --- |
+| 0 | Flip vertically |
+| 1 | Flip horizontally |
+| -1 | Flip diagonally |
+
+**Syntax**
 
 ```python
 dst = cv2.flip(src, flipCode, dst=None)
 ```
 
-| `flipCode` | Effect |
-|-----------|------|
-| 0 | Vertical flip |
-| 1 | Horizontal flip |
-| -1 | Diagonal flip |
+##### rotate
 
-#### `rotate`
+**Description**
 
 Image rotation.
+
+For `rotateCode` values, see the rotation constants table.
+
+**Syntax**
 
 ```python
 dst = cv2.rotate(src, rotateCode, dst=None)
 ```
 
-See the rotation constants table for `rotateCode` values.
+##### transpose
 
-#### `transpose`
+**Description**
 
-Matrix transpose.
+Matrix transposition.
+
+**Syntax**
 
 ```python
 dst = cv2.transpose(src, dst=None)
 ```
 
-### core Constants
+#### core Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `ROTATE_90_CLOCKWISE` | 0 | Rotate 90° clockwise |
 | `ROTATE_180` | 1 | Rotate 180° |
 | `ROTATE_90_COUNTERCLOCKWISE` | 2 | Rotate 90° counterclockwise |
-| `CMP_EQ` | 0 | Equal |
+| `CMP_EQ` | 0 | Equal to |
 | `CMP_GT` | 1 | Greater than |
-| `CMP_GE` | 2 | Greater than or equal |
+| `CMP_GE` | 2 | Greater than or equal to |
 | `CMP_LT` | 3 | Less than |
-| `CMP_LE` | 4 | Less than or equal |
-| `CMP_NE` | 5 | Not equal |
+| `CMP_LE` | 4 | Less than or equal to |
+| `CMP_NE` | 5 | Not equal to |
 | `NORM_INF` | 1 | Infinity norm |
 | `NORM_L1` | 2 | L1 norm |
 | `NORM_L2` | 4 | L2 norm |
-| `NORM_MINMAX` | 32 | Min-max normalization |
+| `NORM_MINMAX` | 32 | Range normalization |
 
-## imgproc — Image Processing
+### imgproc — Image Processing
 
-### Image Filtering
+#### Image Filtering
 
-#### `Canny`
+##### Canny
+
+**Description**
 
 Canny edge detection.
+
+**Syntax**
 
 ```python
 edges = cv2.Canny(image, threshold1, threshold2, edges=None, apertureSize=3, L2gradient=False)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `image` | `ndarray` | Input (single-channel grayscale image) |
-| `threshold1` | `float` | Low threshold |
-| `threshold2` | `float` | High threshold |
-| `apertureSize` | `int` | Sobel kernel size, default 3 |
-| `L2gradient` | `bool` | Whether to use L2 norm |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `image` | Type: `ndarray`; input (single-channel grayscale image) |
+| `threshold1` | Type: `float`; low threshold |
+| `threshold2` | Type: `float`; high threshold |
+| `apertureSize` | Type: `int`; Sobel kernel size, default 3 |
+| `L2gradient` | Type: `bool`; whether to use the L2 norm |
 
 ```python
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 edges = cv2.Canny(gray, 80, 200)
 ```
 
-#### `GaussianBlur`
+##### GaussianBlur
+
+**Description**
 
 Gaussian blur.
+
+**Syntax**
 
 ```python
 dst = cv2.GaussianBlur(src, ksize, sigmaX, dst=None, sigmaY=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `ksize` | `tuple(int,int)` | Kernel size, e.g. `(5, 5)`, must be odd |
-| `sigmaX` | `float` | Standard deviation in X direction |
+**Parameters**
 
-#### `blur`
+| Parameter Name | Description |
+| --- | --- |
+| `ksize` | Type: `tuple(int,int)`; kernel size, e.g., `(5, 5)`; must be odd |
+| `sigmaX` | Type: `float`; standard deviation in the X direction |
+
+##### blur
+
+**Description**
 
 Mean blur (box filter).
+
+**Syntax**
 
 ```python
 dst = cv2.blur(src, ksize, dst=None, anchor=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-#### `medianBlur`
+##### medianBlur
+
+**Description**
 
 Median blur.
+
+`ksize` must be odd, e.g., 5.
+
+**Syntax**
 
 ```python
 dst = cv2.medianBlur(src, ksize, dst=None)
 ```
 
-`ksize` must be odd, e.g. 5.
+##### bilateralFilter
 
-#### `bilateralFilter`
+**Description**
 
-Bilateral filter (edge-preserving denoising).
+Bilateral filtering (edge-preserving denoising).
+
+**Syntax**
 
 ```python
 dst = cv2.bilateralFilter(src, d, sigmaColor, sigmaSpace, dst=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `d` | `int` | Diameter of pixel neighborhood |
-| `sigmaColor` | `float` | Standard deviation in color space |
-| `sigmaSpace` | `float` | Standard deviation in coordinate space |
+**Parameters**
 
-#### `boxFilter`
+| Parameter Name | Description |
+| --- | --- |
+| `d` | Type: `int`; diameter of the pixel neighborhood |
+| `sigmaColor` | Type: `float`; standard deviation in color space |
+| `sigmaSpace` | Type: `float`; standard deviation in coordinate space |
+
+##### boxFilter
+
+**Description**
 
 Box filter.
+
+**Syntax**
 
 ```python
 dst = cv2.boxFilter(src, ddepth, ksize, dst=None, anchor=None, normalize=True, borderType=cv2.BORDER_DEFAULT)
 ```
 
-#### `filter2D`
+##### filter2D
 
-Custom convolution kernel filter.
+**Description**
+
+Custom convolution kernel filtering.
+
+**Syntax**
 
 ```python
 dst = cv2.filter2D(src, ddepth, kernel, dst=None, anchor=None, delta=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `ddepth` | `int` | Output depth (-1 means same as input) |
-| `kernel` | `ndarray` | Convolution kernel |
-| `delta` | `float` | Optional offset added to each pixel |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `ddepth` | Type: `int`; output depth (-1 indicates the same as the input) |
+| `kernel` | Type: `ndarray`; convolution kernel |
+| `delta` | Type: `float`; optional offset added to each pixel |
 
 ```python
 kernel = np.ones((3, 3), dtype=np.float) / 9.0
 result = cv2.filter2D(img, -1, kernel)
 ```
 
-#### `Sobel`
+##### Sobel
+
+**Description**
 
 Sobel edge detection.
+
+**Syntax**
 
 ```python
 dst = cv2.Sobel(src, ddepth, dx, dy, dst=None, ksize=3, scale=None, delta=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `dx` | `int` | Order of the derivative in X direction |
-| `dy` | `int` | Order of the derivative in Y direction |
-| `ksize` | `int` | Kernel size (1/3/5/7) |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `dx` | Type: `int`; derivative order in the X direction |
+| `dy` | Type: `int`; derivative order in the Y direction |
+| `ksize` | Type: `int`; kernel size (1/3/5/7) |
 
 ```python
 grad_x = cv2.Sobel(gray, cv2.CV_8U, 1, 0, ksize=3)
 grad_y = cv2.Sobel(gray, cv2.CV_8U, 0, 1, ksize=3)
 ```
 
-#### `Scharr`
+##### Scharr
 
-Scharr edge detection (higher accuracy than Sobel).
+**Description**
+
+Scharr edge detection (higher precision than Sobel).
+
+**Syntax**
 
 ```python
 dst = cv2.Scharr(src, ddepth, dx, dy, dst=None, scale=None, delta=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-#### `Laplacian`
+##### Laplacian
+
+**Description**
 
 Laplacian edge detection.
+
+**Syntax**
 
 ```python
 dst = cv2.Laplacian(src, ddepth, dst=None, ksize=1, scale=None, delta=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-### Morphological Operations
+#### Morphological Operations
 
-#### `erode`
+##### erode
 
-Erosion operation.
+**Description**
+
+Eroding operation.
+
+**Syntax**
 
 ```python
 dst = cv2.erode(src, kernel, dst=None, anchor=None, iterations=1, borderType=cv2.BORDER_CONSTANT)
 ```
 
-#### `dilate`
+##### dilate
+
+**Description**
 
 Dilation operation.
+
+**Syntax**
 
 ```python
 dst = cv2.dilate(src, kernel, dst=None, anchor=None, iterations=1, borderType=cv2.BORDER_CONSTANT)
 ```
 
-#### `morphologyEx`
+##### morphologyEx
+
+**Description**
 
 Advanced morphological operation.
 
-```python
-dst = cv2.morphologyEx(src, op, kernel, dst=None, anchor=None, iterations=1, borderType=cv2.BORDER_CONSTANT)
-```
-
-See the morphological constants table for `op` values.
+For the possible values of `op`, see the table of morphological constants.
 
 ```python
 kernel = np.ones((3, 3), dtype=np.uint8)
 opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
 ```
 
-#### `getStructuringElement`
+**Syntax**
 
-Get structuring element.
+```python
+dst = cv2.morphologyEx(src, op, kernel, dst=None, anchor=None, iterations=1, borderType=cv2.BORDER_CONSTANT)
+```
+
+##### getStructuringElement
+
+**Description**
+
+Gets a structuring element.
+
+**Syntax**
 
 ```python
 kernel = cv2.getStructuringElement(shape, ksize, anchor=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `shape` | `int` | Shape (`MORPH_RECT`/`MORPH_CROSS`/`MORPH_ELLIPSE`) |
-| `ksize` | `tuple` | Size, e.g. `(5, 5)` |
+**Parameters**
 
-### Threshold Processing
+| Parameter Name | Description |
+| --- | --- |
+| `shape` | Type: `int`; shape (`MORPH_RECT`/`MORPH_CROSS`/`MORPH_ELLIPSE`) |
+| `ksize` | Type: `tuple`; size, such as `(5, 5)` |
 
-#### `threshold`
+#### Threshold Processing
+
+##### threshold
+
+**Description**
 
 Global threshold segmentation.
+
+**Syntax**
 
 ```python
 retval, dst = cv2.threshold(src, thresh, maxval, type, dst=None)
 ```
 
-**Return value**: `(float, ndarray)` — The actual threshold used and the output image.
+**Return Value**
+
+`(float, ndarray)` — The actual threshold used and the output image.
 
 ```python
 ret, binary = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)
 ret, otsu   = cv2.threshold(gray, 0, 255, cv2.THRESH_OTSU)
 ```
 
-#### `adaptiveThreshold`
+##### adaptiveThreshold
+
+**Description**
 
 Adaptive threshold segmentation.
+
+**Syntax**
 
 ```python
 dst = cv2.adaptiveThreshold(src, maxValue, adaptiveMethod, thresholdType, blockSize, C, dst=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `adaptiveMethod` | `int` | `ADAPTIVE_THRESH_MEAN_C` or `ADAPTIVE_THRESH_GAUSSIAN_C` |
-| `blockSize` | `int` | Neighborhood size (odd number) |
-| `C` | `float` | Constant subtracted from the mean/weighted mean |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `adaptiveMethod` | Type: `int`; `ADAPTIVE_THRESH_MEAN_C` or `ADAPTIVE_THRESH_GAUSSIAN_C` |
+| `blockSize` | Type: `int`; neighborhood size (odd number) |
+| `C` | Type: `float`; constant subtracted from the mean/weighted mean |
 
 ```python
 result = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                 cv2.THRESH_BINARY, 11, 2)
 ```
 
-### Color Space Conversion
+#### Color Space Conversion
 
-#### `cvtColor`
+##### cvtColor
+
+**Description**
 
 Color space conversion.
+
+**Syntax**
 
 ```python
 dst = cv2.cvtColor(src, code, dst=None, dstCn=0)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `code` | `int` | Conversion code (see color conversion constants table) |
-| `dstCn` | `int` | Target number of channels (0 means automatic) |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `code` | Type: `int`; conversion code (see the Color Conversion Constants table) |
+| `dstCn` | Type: `int`; target number of channels (0 means automatic) |
 
 ```python
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -825,225 +1059,303 @@ rgb  = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 lab  = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
 ```
 
-### Geometric Transformations
+#### Geometric Transformations
 
-#### `resize`
+##### resize
+
+**Description**
 
 Image resizing.
+
+**Syntax**
 
 ```python
 dst = cv2.resize(src, dsize, dst=None, fx=None, fy=None, interpolation=cv2.INTER_LINEAR)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `dsize` | `tuple(int,int)` | Target size `(w, h)` |
-| `fx` | `float` | Optional, X-direction scaling factor |
-| `fy` | `float` | Optional, Y-direction scaling factor |
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `dsize` | Type: `tuple(int,int)`; target size `(w, h)` |
+| `fx` | Type: `float`; optional, X-axis scaling factor |
+| `fy` | Type: `float`; optional, Y-axis scaling factor |
 
 ```python
 small = cv2.resize(img, (160, 120))
 ```
 
-#### `warpAffine`
+##### warpAffine
+
+**Description**
 
 Affine transformation.
+
+`M` is a 2x3 transformation matrix.
+
+**Syntax**
 
 ```python
 dst = cv2.warpAffine(src, M, dsize, dst=None, flags=cv2.INTER_LINEAR,
                      borderMode=cv2.BORDER_CONSTANT, borderValue=None)
 ```
 
-`M` is a 2x3 transformation matrix.
+##### warpPerspective
 
-#### `warpPerspective`
+**Description**
 
 Perspective transformation.
+
+`M` is a 3x3 transformation matrix.
+
+> **Note**: `getPerspectiveTransform` / `getAffineTransform` internally use matrix-solving routines that consume a significant amount of stack space and may trigger a stack overflow with the default 128KB thread stack. It is recommended to call them from the main REPL thread or increase the thread stack size.
+
+**Syntax**
 
 ```python
 dst = cv2.warpPerspective(src, M, dsize, dst=None, flags=cv2.INTER_LINEAR,
                           borderMode=cv2.BORDER_CONSTANT, borderValue=None)
 ```
 
-`M` is a 3x3 transformation matrix.
+##### getRotationMatrix2D
 
-> **Note**: `getPerspectiveTransform` / `getAffineTransform` consume a significant amount of stack space during internal matrix solving, which may trigger stack overflow on the default 128KB thread stack. It is recommended to call them from the main REPL thread or increase the thread stack size.
+**Description**
 
-#### `getRotationMatrix2D`
+Obtains a 2D rotation matrix.
 
-Get a 2D rotation matrix.
+**Syntax**
 
 ```python
 M = cv2.getRotationMatrix2D(center, angle, scale)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `center` | `tuple(int,int)` | Rotation center |
-| `angle` | `float` | Rotation angle (in degrees, positive is counterclockwise) |
-| `scale` | `float` | Scaling factor |
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `center` | Type: `tuple(int,int)`; rotation center |
+| `angle` | Type: `float`; rotation angle (in degrees, positive values indicate counterclockwise rotation) |
+| `scale` | Type: `float`; scaling factor |
 
 ```python
 M = cv2.getRotationMatrix2D((160, 120), 45, 1.0)
 rotated = cv2.warpAffine(img, M, (320, 240))
 ```
 
-#### `getAffineTransform` ⚠
+##### getAffineTransform ⚠
 
-Computes a 2x3 affine transformation matrix from three pairs of points.
+**Description**
+
+Calculates a 2x3 affine transformation matrix from three pairs of points.
+
+**Syntax**
 
 ```python
 M = cv2.getAffineTransform(src, dst)
 ```
 
+**Parameters**
+
 `src` and `dst` are 3x2 point-set matrices.
 
-#### `getPerspectiveTransform` ⚠
+##### getPerspectiveTransform ⚠
 
-Computes a 3x3 perspective transformation matrix from four pairs of points.
+**Description**
+
+Calculates a 3x3 perspective transformation matrix from four pairs of points.
+
+**Syntax**
 
 ```python
 M = cv2.getPerspectiveTransform(src, dst, solveMethod=cv2.DECOMP_LU)
 ```
 
+**Parameters**
+
 `src` and `dst` are 4x2 point-set matrices.
 
-#### `remap`
+##### remap
+
+**Description**
 
 Pixel remapping.
+
+**Syntax**
 
 ```python
 dst = cv2.remap(src, map1, map2, interpolation, dst=None,
                 borderMode=cv2.BORDER_CONSTANT, borderValue=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `map1` | `ndarray` | X coordinate mapping table |
-| `map2` | `ndarray` | Y coordinate mapping table |
-| `interpolation` | `int` | Interpolation method (see interpolation constants table) |
+**Parameters**
 
-### Image Pyramid
+| Parameter | Description |
+| --- | --- |
+| `map1` | Type: `ndarray`; X-coordinate mapping table |
+| `map2` | Type: `ndarray`; Y-coordinate mapping table |
+| `interpolation` | Type: `int`; interpolation method (see the interpolation constants table) |
 
-#### `pyrDown`
+#### Image Pyramid
+
+##### pyrDown
+
+**Description**
 
 Gaussian pyramid downsampling.
+
+The image dimensions are halved.
+
+**Syntax**
 
 ```python
 dst = cv2.pyrDown(src, dst=None, dstsize=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-Image size is halved.
+##### pyrUp
 
-#### `pyrUp`
+**Description**
 
 Gaussian pyramid upsampling.
+
+The image dimensions are doubled.
+
+**Syntax**
 
 ```python
 dst = cv2.pyrUp(src, dst=None, dstsize=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-Image size is doubled.
+#### Drawing Functions
 
-### Drawing Functions
+All drawing functions directly modify the input image and return it, supporting chained calls.
 
-All drawing functions modify the input image in-place and return it, supporting chained calls.
+##### line
 
-#### `line`
+**Description**
 
 Draws a straight line.
+
+**Syntax**
 
 ```python
 img = cv2.line(img, pt1, pt2, color, thickness=1, lineType=cv2.LINE_8, shift=0)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `pt1` | `tuple(int,int)` | Starting point |
-| `pt2` | `tuple(int,int)` | Ending point |
-| `color` | `tuple` | Color, BGR tuple such as `(0, 255, 0)` |
+**Parameters**
 
-#### `rectangle`
+| Parameter Name | Description |
+| --- | --- |
+| `pt1` | Type: `tuple(int,int)`；starting point |
+| `pt2` | Type: `tuple(int,int)`；ending point |
+| `color` | Type: `tuple`；color, BGR tuple such as `(0, 255, 0)` |
+
+##### rectangle
+
+**Description**
 
 Draws a rectangle.
+
+When `thickness=-1`, the rectangle is filled.
+
+```python
+cv2.rectangle(img, (10, 10), (80, 60), (0, 0, 255), -1)  # Fill a red rectangle
+```
+
+**Syntax**
 
 ```python
 img = cv2.rectangle(img, pt1, pt2, color, thickness=1, lineType=cv2.LINE_8, shift=0)
 ```
 
-When `thickness=-1`, the rectangle is filled.
+##### circle
 
-```python
-cv2.rectangle(img, (10, 10), (80, 60), (0, 0, 255), -1)  # Fill red rectangle
-```
-
-#### `circle`
+**Description**
 
 Draws a circle.
+
+**Syntax**
 
 ```python
 img = cv2.circle(img, center, radius, color, thickness=1, lineType=cv2.LINE_8, shift=0)
 ```
 
-#### `ellipse`
+##### ellipse
+
+**Description**
 
 Draws an ellipse/arc.
+
+**Syntax**
 
 ```python
 img = cv2.ellipse(img, center, axes, angle, startAngle, endAngle, color,
                   thickness=1, lineType=cv2.LINE_8, shift=0)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `center` | `tuple` | Center of the ellipse |
-| `axes` | `tuple` | Half-axis lengths `(a, b)` |
-| `angle` | `float` | Rotation angle |
-| `startAngle` | `float` | Starting angle |
-| `endAngle` | `float` | Ending angle |
+**Parameters**
 
-#### `putText`
+| Parameter Name | Description |
+| --- | --- |
+| `center` | Type: `tuple`；center of the ellipse |
+| `axes` | Type: `tuple`；semi-axis lengths `(a, b)` |
+| `angle` | Type: `float`；rotation angle |
+| `startAngle` | Type: `float`；start angle |
+| `endAngle` | Type: `float`；end angle |
+
+##### putText
+
+**Description**
 
 Draws text.
+
+**Syntax**
 
 ```python
 img = cv2.putText(img, text, org, fontFace, fontScale, color,
                   thickness=1, lineType=cv2.LINE_8, bottomLeftOrigin=False)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `text` | `str` | Text content |
-| `org` | `tuple` | Position of the bottom-left corner of the text |
-| `fontFace` | `int` | Font (see font constants table) |
-| `fontScale` | `float` | Font scale factor |
+**Parameters**
 
-#### `arrowedLine`
+| Parameter Name | Description |
+| --- | --- |
+| `text` | Type: `str`；text content |
+| `org` | Type: `tuple`；bottom-left position of the text |
+| `fontFace` | Type: `int`；font (see the font constants table) |
+| `fontScale` | Type: `float`；font scaling factor |
+
+##### arrowedLine
+
+**Description**
 
 Draws a line segment with an arrow.
+
+**Syntax**
 
 ```python
 img = cv2.arrowedLine(img, pt1, pt2, color, thickness=1, line_type=cv2.LINE_8, shift=0, tipLength=None)
 ```
 
-#### `drawMarker`
+##### drawMarker
+
+**Description**
 
 Draws a marker point.
+
+See the marker constants table for `markerType`.
+
+**Syntax**
 
 ```python
 img = cv2.drawMarker(img, position, color, markerType=cv2.MARKER_CROSS,
                      markerSize=20, thickness=1, line_type=cv2.LINE_8)
 ```
 
-See marker constants table for `markerType`.
+##### fillPoly
 
-#### `fillPoly`
+**Description**
 
 Fills a polygon.
-
-```python
-img = cv2.fillPoly(img, pts, color, lineType=cv2.LINE_8, shift=0, offset=None)
-```
 
 `pts` is a list of contour points, where each contour is an Nx2 ndarray.
 
@@ -1052,203 +1364,291 @@ tri = np.array([[20, 20], [80, 20], [50, 80]], dtype=np.float)
 cv2.fillPoly(img, [tri], (0, 255, 0))
 ```
 
-#### `polylines`
+**Syntax**
 
-Draws polygon outlines.
+```python
+img = cv2.fillPoly(img, pts, color, lineType=cv2.LINE_8, shift=0, offset=None)
+```
+
+##### polylines
+
+**Description**
+
+Draws a polygon outline.
+
+**Syntax**
 
 ```python
 img = cv2.polylines(img, pts, isClosed, color, thickness=1, lineType=cv2.LINE_8, shift=0)
 ```
 
-#### `getTextSize`
+##### getTextSize
 
-Gets the rendered text size.
+**Description**
+
+Gets the rendered dimensions of text.
+
+**Syntax**
 
 ```python
 size, baseline = cv2.getTextSize(text, fontFace, fontScale, thickness)
 ```
 
-**Return value**: `((width, height), baseline)`
+**Return Value**
 
-### Contour Analysis
+`((width, height), baseline)`
 
-#### `findContours`
+#### Contour Analysis
 
-Find contours in a binary image.
+##### findContours
+
+**Description**
+
+Finds contours in a binary image.
+
+**Syntax**
 
 ```python
 contours, hierarchy = cv2.findContours(image, mode, method, contours=None, hierarchy=None, offset=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `mode` | `int` | Contour retrieval mode (`RETR_EXTERNAL`/`RETR_LIST`/`RETR_CCOMP`/`RETR_TREE`) |
-| `method` | `int` | Contour approximation method (`CHAIN_APPROX_SIMPLE`/`CHAIN_APPROX_NONE` etc.) |
+**Parameters**
 
-**Return value**: `(list[ndarray], ndarray)` — list of contours and hierarchy.
+| Parameter | Description |
+| --- | --- |
+| `mode` | Type: `int`; contour retrieval mode (`RETR_EXTERNAL`/`RETR_LIST`/`RETR_CCOMP`/`RETR_TREE`) |
+| `method` | Type: `int`; contour approximation method (`CHAIN_APPROX_SIMPLE`/`CHAIN_APPROX_NONE`, etc.) |
 
-#### `drawContours`
+**Return Value**
 
-Draw contours.
+`(list[ndarray], ndarray)` — List of contours and hierarchy.
+
+##### drawContours
+
+**Description**
+
+Draws contours.
+
+When `contourIdx=-1`, all contours are drawn.
+
+**Syntax**
 
 ```python
 img = cv2.drawContours(image, contours, contourIdx, color, thickness=1,
                        lineType=cv2.LINE_8, hierarchy=None, maxLevel=INT_MAX, offset=None)
 ```
 
-When `contourIdx=-1`, all contours are drawn.
+##### contourArea
 
-#### `contourArea`
+**Description**
 
-Calculate the contour area.
+Calculates the contour area.
+
+**Syntax**
 
 ```python
 area = cv2.contourArea(contour, oriented=False)
 ```
 
-#### `arcLength`
+##### arcLength
 
-Calculate the contour perimeter.
+**Description**
+
+Calculates the contour perimeter.
+
+**Syntax**
 
 ```python
 perimeter = cv2.arcLength(curve, closed)
 ```
 
-#### `boundingRect`
+##### boundingRect
 
-Calculate the bounding upright rectangle.
+**Description**
+
+Calculates the upright bounding rectangle.
+
+**Syntax**
 
 ```python
 x, y, w, h = cv2.boundingRect(array)
 ```
 
-#### `approxPolyDP`
+##### approxPolyDP
+
+**Description**
 
 Polygon approximation.
+
+`epsilon` is usually set to `0.02 * cv2.arcLength(curve, True)`.
+
+**Syntax**
 
 ```python
 approx = cv2.approxPolyDP(curve, epsilon, closed)
 ```
 
-`epsilon` is usually set to `0.02 * cv2.arcLength(curve, True)`.
+##### convexHull
 
-#### `convexHull`
+**Description**
 
-Compute the convex hull.
+Calculates the convex hull.
+
+**Syntax**
 
 ```python
 hull = cv2.convexHull(points, hull=None, clockwise=False, returnPoints=True)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `returnPoints` | `bool` | `True` returns point coordinates; `False` returns point indices of the contour (used for `convexityDefects`) |
+**Parameters**
 
-#### `minAreaRect`
+| Parameter | Description |
+| --- | --- |
+| `returnPoints` | Type: `bool`; `True` returns point coordinates; `False` returns point indices of the contour (used for `convexityDefects`) |
 
-Minimum enclosing rotated rectangle.
+##### minAreaRect
+
+**Description**
+
+Minimum-area rotated bounding rectangle.
+
+**Syntax**
 
 ```python
 center, size, angle = cv2.minAreaRect(points)
 ```
 
-**Return value**: `((cx, cy), (w, h), angle)` — center, size, rotation angle.
+**Return Value**
 
-#### `minEnclosingCircle`
+`((cx, cy), (w, h), angle)` — Center, size, and rotation angle.
+
+##### minEnclosingCircle
+
+**Description**
 
 Minimum enclosing circle.
+
+**Syntax**
 
 ```python
 center, radius = cv2.minEnclosingCircle(points)
 ```
 
-#### `fitEllipse`
+##### fitEllipse
 
-Fit an ellipse.
+**Description**
+
+Fits an ellipse.
+
+> At least 5 points are required as input.
+
+**Syntax**
 
 ```python
 center, size, angle = cv2.fitEllipse(points)
 ```
 
-> At least 5 points are required as input.
+##### fitLine
 
-#### `fitLine`
+**Description**
 
-Fit a line.
+Fits a line.
+
+**Syntax**
 
 ```python
 line = cv2.fitLine(points, distType, param, reps, aeps)
 ```
 
-**Return value**: `(vx, vy, x0, y0)` — unit direction vector + a point on the line.
+**Return Value**
 
-#### `pointPolygonTest`
+`(vx, vy, x0, y0)` — Unit direction vector + a point on the line.
 
-Test the positional relationship between a point and a contour.
+##### pointPolygonTest
+
+**Description**
+
+Tests the positional relationship between a point and a contour.
+
+| `measureDist` | Behavior |
+| --- | --- |
+| `True` | Returns the signed shortest distance |
+| `False` | Returns +1 (inside), 0 (on the edge), or -1 (outside) |
+
+**Syntax**
 
 ```python
 dist = cv2.pointPolygonTest(contour, pt, measureDist)
 ```
 
-| `measureDist` | Behavior |
-|--------------|------|
-| `True` | Returns signed shortest distance |
-| `False` | Returns +1 (inside), 0 (on edge), -1 (outside) |
+##### convexityDefects
 
-#### `convexityDefects`
+**Description**
 
-Compute convexity defects.
+Calculates convex hull defects.
+
+`convexhull` must be a 1D index array (i.e., the output of `convexHull(..., returnPoints=False)`).
+
+**Syntax**
 
 ```python
 defects = cv2.convexityDefects(contour, convexhull)
 ```
 
-`convexhull` must be a 1D index array (i.e., the output of `convexHull(..., returnPoints=False)`).
+##### matchShapes
 
-#### `matchShapes`
+**Description**
 
 Shape matching (based on Hu moments).
+
+**Syntax**
 
 ```python
 score = cv2.matchShapes(contour1, contour2, method, parameter)
 ```
 
-#### `isContourConvex`
+##### isContourConvex
 
-Determine whether a contour is convex.
+**Description**
+
+Determines whether a contour is convex.
+
+Returns `bool`.
+
+**Syntax**
 
 ```python
 result = cv2.isContourConvex(contour)
 ```
 
-Returns `bool`.
+#### Template Matching
 
-### Template Matching
+##### matchTemplate
 
-#### `matchTemplate`
+**Description**
 
 Template matching.
 
-```python
-result = cv2.matchTemplate(image, templ, method, result=None, mask=None)
-```
-
-See the `TM_*` constants table for optional values of `method`.
+For the optional values of `method`, see the `TM_*` constants table.
 
 ```python
 result = cv2.matchTemplate(img, templ, cv2.TM_CCOEFF_NORMED)
 _, max_val, _, max_loc = cv2.minMaxLoc(result)
 ```
 
-### Image Moments
-
-#### `moments`
-
-Computes image moments.
+**Syntax**
 
 ```python
-m = cv2.moments(array, binaryImage=False)
+result = cv2.matchTemplate(image, templ, method, result=None, mask=None)
 ```
+
+#### Image Moments
+
+##### moments
+
+**Description**
+
+Calculates image moments.
 
 Returns a `dict` containing spatial moments (`m00`, `m10`, ...), central moments (`mu20`, ...), and normalized central moments (`nu20`, ...).
 
@@ -1258,29 +1658,47 @@ cx = m['m10'] / m['m00']  # Centroid X
 cy = m['m01'] / m['m00']  # Centroid Y
 ```
 
-### Hough Transform
+**Syntax**
 
-#### `HoughLines`
+```python
+m = cv2.moments(array, binaryImage=False)
+```
+
+#### Hough Transform
+
+##### HoughLines
+
+**Description**
 
 Standard Hough line detection.
+
+**Syntax**
 
 ```python
 lines = cv2.HoughLines(image, rho, theta, threshold, lines=None,
                        srn=None, stn=None, min_theta=None, max_theta=None)
 ```
 
-**Return value**: Nx2 ndarray, each row is `(rho, theta)`.
+**Return Value**
 
-#### `HoughLinesP`
+Nx2 ndarray, with each row being `(rho, theta)`.
+
+##### HoughLinesP
+
+**Description**
 
 Probabilistic Hough line detection (line segments).
+
+**Syntax**
 
 ```python
 lines = cv2.HoughLinesP(image, rho, theta, threshold, lines=None,
                         minLineLength=None, maxLineGap=None)
 ```
 
-**Return value**: Nx4 ndarray, each row is `(x1, y1, x2, y2)`.
+**Return Value**
+
+Nx4 ndarray, with each row being `(x1, y1, x2, y2)`.
 
 ```python
 lines = cv2.HoughLinesP(edges, 1, np.pi/180, 50, minLineLength=30)
@@ -1288,210 +1706,292 @@ for i in range(lines.shape[0]):
     x1, y1, x2, y2 = lines[i, 0], lines[i, 1], lines[i, 2], lines[i, 3]
 ```
 
-#### `HoughCircles`
+##### HoughCircles
+
+**Description**
 
 Hough circle detection.
+
+**Syntax**
 
 ```python
 circles = cv2.HoughCircles(image, method, dp, minDist, circles=None,
                            param1=None, param2=None, minRadius=0, maxRadius=0)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `method` | `int` | Detection method (3 = `HOUGH_GRADIENT`) |
-| `dp` | `float` | Inverse ratio of accumulator resolution to image resolution |
-| `minDist` | `float` | Minimum distance between circle centers |
-| `param1` | `float` | Canny high threshold, default 100 |
-| `param2` | `float` | Circle center accumulator threshold, default 100 |
-| `minRadius` | `int` | Minimum radius |
-| `maxRadius` | `int` | Maximum radius |
+**Parameters**
 
-**Return value**: Nx3 ndarray, each row is `(cx, cy, r)`.
+| Parameter Name | Description |
+| --- | --- |
+| `method` | Type: `int`; detection method (3 = `HOUGH_GRADIENT`) |
+| `dp` | Type: `float`; inverse ratio of the accumulator resolution to the image resolution |
+| `minDist` | Type: `float`; minimum distance between circle centers |
+| `param1` | Type: `float`; Canny high threshold, default 100 |
+| `param2` | Type: `float`; circle center accumulator threshold, default 100 |
+| `minRadius` | Type: `int`; minimum radius |
+| `maxRadius` | Type: `int`; maximum radius |
 
-### Histogram
+**Return Value**
 
-#### `calcHist`
+Nx3 ndarray, with each row being `(cx, cy, r)`.
 
-Computes the image histogram.
+#### Histogram
+
+##### calcHist
+
+**Description**
+
+Computes the histogram of an image.
+
+**Syntax**
 
 ```python
 hist = cv2.calcHist(images, channels, mask, histSize, ranges)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `images` | `list[ndarray]` | Input image list |
-| `channels` | `list[int]` | List of channel indices to compute |
-| `mask` | `ndarray` or `None` | Optional 8-bit single-channel mask |
-| `histSize` | `list[int]` | Number of bins for each dimension |
-| `ranges` | `list[float]` | Value range for each dimension (flattened list) |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `images` | Type: `list[ndarray]`; list of input images |
+| `channels` | Type: `list[int]`; list of channel indices to calculate |
+| `mask` | Type: `ndarray` or `None`; optional 8-bit single-channel mask |
+| `histSize` | Type: `list[int]`; number of bins in each dimension |
+| `ranges` | Type: `list[float]`; value range of each dimension (flattened list) |
 
 ```python
 hist = cv2.calcHist([img], [0], None, [32], [0, 256])
 ```
 
-#### `calcBackProject`
+##### calcBackProject
 
-Histogram back projection.
+**Description**
+
+Histogram backprojection.
+
+Used to find regions in an image that match a histogram.
+
+**Syntax**
 
 ```python
 dst = cv2.calcBackProject(images, channels, hist, dst=None, ranges, scale=None)
 ```
 
-Used to find regions in an image that match a histogram.
+##### compareHist
 
-#### `compareHist`
+**Description**
 
-Histogram comparison.
+Compares two histograms.
+
+See the `HISTCMP_*` constant table for the possible values of `method`.
+
+**Syntax**
 
 ```python
 score = cv2.compareHist(H1, H2, method)
 ```
 
-See the `HISTCMP_*` constants table for `method` values.
+##### equalizeHist
 
-#### `equalizeHist`
+**Description**
 
-Histogram equalization.
+Equalizes the histogram.
+
+**Syntax**
 
 ```python
 dst = cv2.equalizeHist(src, dst=None)
 ```
 
-### Corner Detection
+#### Corner Detection
 
-#### `cornerHarris`
+##### cornerHarris
+
+**Description**
 
 Harris corner detection.
+
+**Syntax**
 
 ```python
 dst = cv2.cornerHarris(src, blockSize, ksize, k, dst=None, borderType=cv2.BORDER_DEFAULT)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `blockSize` | `int` | Neighborhood size for corner detection |
-| `ksize` | `int` | Sobel aperture size |
-| `k` | `float` | Harris detector free parameter (typically 0.04-0.06) |
+**Parameters**
 
-#### `goodFeaturesToTrack`
+| Parameter Name | Description |
+| --- | --- |
+| `blockSize` | Type: `int`; neighborhood size for corner detection |
+| `ksize` | Type: `int`; Sobel aperture size |
+| `k` | Type: `float`; free parameter of the Harris detector (typically 0.04-0.06) |
+
+##### goodFeaturesToTrack
+
+**Description**
 
 Shi-Tomasi corner detection.
+
+**Syntax**
 
 ```python
 corners = cv2.goodFeaturesToTrack(image, maxCorners, qualityLevel, minDistance,
                                   mask=None, blockSize=3, useHarrisDetector=False, k=None)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `maxCorners` | `int` | Maximum number of corners |
-| `qualityLevel` | `float` | Quality threshold (0.01-0.1) |
-| `minDistance` | `float` | Minimum Euclidean distance between corners |
-| `blockSize` | `int` | Window size for gradient computation |
+**Parameters**
 
-**Return value**: Nx2 ndarray, each row is `(x, y)` (float coordinates).
+| Parameter Name | Description |
+| --- | --- |
+| `maxCorners` | Type: `int`; maximum number of corners |
+| `qualityLevel` | Type: `float`; quality threshold (0.01-0.1) |
+| `minDistance` | Type: `float`; minimum Euclidean distance between corners |
+| `blockSize` | Type: `int`; window size for gradient computation |
 
-#### `cornerSubPix` ⚠
+**Return Value**
 
-Sub-pixel accurate corner localization.
+Nx2 ndarray, with each row containing `(x, y)` (float coordinates).
+
+##### cornerSubPix ⚠
+
+**Description**
+
+Precise subpixel corner localization.
+
+**Syntax**
 
 ```python
 refined = cv2.cornerSubPix(image, corners, winSize, zeroZone, criteria)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `corners` | `ndarray` | Initial corner coordinates (e.g., output of `goodFeaturesToTrack`) |
-| `winSize` | `tuple` | Half-width of the search window |
-| `zeroZone` | `tuple` | Half-width of the dead zone |
-| `criteria` | `tuple` | Termination criteria `(type, maxCount, epsilon)`, e.g., `(3, 30, 0.001)` |
+**Parameters**
 
-> **Platform limitation**: The `InputOutputArray(std::vector<Point2f>&)` wrapping path of this ported OpenCV is inconsistent with the standard version, and calls will trigger a `count >= 0` assertion failure. For real-time detection scenarios, please use `goodFeaturesToTrack` instead.
+| Parameter Name | Description |
+| --- | --- |
+| `corners` | Type: `ndarray`; initial corner coordinates (such as the output of `goodFeaturesToTrack`) |
+| `winSize` | Type: `tuple`; half-width of the search window |
+| `zeroZone` | Type: `tuple`; half-width of the dead zone |
+| `criteria` | Type: `tuple`; termination conditions `(type, maxCount, epsilon)`, such as `(3, 30, 0.001)` |
 
-### Image Segmentation
+> **Platform limitation**: The `InputOutputArray(std::vector<Point2f>&)` wrapper path in this ported version of OpenCV is inconsistent with the standard version, and calling it will trigger a `count >= 0` assertion failure. Use `goodFeaturesToTrack` instead for real-time detection scenarios.
 
-#### `watershed`
+#### Image Segmentation
+
+##### watershed
+
+**Description**
 
 Watershed segmentation.
+
+**Syntax**
 
 ```python
 markers = cv2.watershed(image, markers)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `image` | `ndarray` | 3-channel 8-bit input image |
-| `markers` | `ndarray` | int32 marker image (input/output parameter) |
+**Parameters**
 
-#### `distanceTransform`
+| Parameter Name | Description |
+| --- | --- |
+| `image` | Type: `ndarray`; 3-channel 8-bit input image |
+| `markers` | Type: `ndarray`; int32 marker map (input/output parameter) |
+
+##### distanceTransform
+
+**Description**
 
 Distance transform.
+
+**Syntax**
 
 ```python
 dst = cv2.distanceTransform(src, distanceType, maskSize, dst=None, dstType=cv2.CV_32F, labelType=cv2.DIST_LABEL_CCOMP)
 ```
 
-| Parameter | Type | Description |
-|------|------|------|
-| `distanceType` | `int` | Distance type (`DIST_L1`/`DIST_L2`/`DIST_C`) |
-| `maskSize` | `int` | Distance transform mask size (3 or 5) |
+**Parameters**
 
-#### `floodFill`
+| Parameter Name | Description |
+| --- | --- |
+| `distanceType` | Type: `int`; distance type (`DIST_L1`/`DIST_L2`/`DIST_C`) |
+| `maskSize` | Type: `int`; distance transform mask size (3 or 5) |
+
+##### floodFill
+
+**Description**
 
 Flood fill.
+
+**Syntax**
 
 ```python
 filled, rect = cv2.floodFill(image, mask, seedPoint, newVal, loDiff=None, upDiff=None, flags=4)
 ```
 
-**Return value**: `(ndarray, (x, y, w, h))` — filled image and filled region bounding box.
+**Return Value**
+
+`(ndarray, (x, y, w, h))` — Filled image and bounding box of the filled region.
 
 ```python
 filled, rect = cv2.floodFill(img, None, (50, 50), (0, 255, 0))
 ```
 
-#### `grabCut` ⚠
+##### grabCut ⚠
+
+**Description**
 
 GrabCut foreground segmentation.
+
+**Syntax**
 
 ```python
 mask, bgd, fgd = cv2.grabCut(img, mask, rect, bgdModel, fgdModel, iterCount, mode=cv2.GC_INIT_WITH_RECT)
 ```
 
-> **Note**: The internal GMM iteration stack consumption is relatively large, and may overflow under the default 128KB thread stack. It is recommended to increase the stack or call it from the main REPL thread.
+> **Note**: The internal GMM iteration stack consumes substantial memory and may overflow with the default 128KB thread stack. It is recommended to increase the stack size or call this from the main REPL thread.
 
-#### `connectedComponents`
+##### connectedComponents
 
-Connected components labeling.
+**Description**
+
+Connected component labeling.
+
+**Syntax**
 
 ```python
 nlabels, labels = cv2.connectedComponents(image, labels=None, connectivity=8, ltype=cv2.CV_32S)
 ```
 
-**Return value**: `(int, ndarray)` — number of labels and marker image.
+**Return Value**
 
-## highgui — Interaction
+`(int, ndarray)` — Number of labels and label map.
 
-### `waitKey`
+### highgui — Interaction
 
-Wait for a key press.
+#### waitKey
+
+**Description**
+
+Waits for a key press.
+
+| `delay` | Behavior |
+| --- | --- |
+| 0 | Wait indefinitely |
+| >0 | Wait for `delay` milliseconds and then time out, returning -1 |
+
+On K230 MicroPython, reads input from the serial REPL.
+
+**Syntax**
 
 ```python
 key = cv2.waitKey(delay=0)
 ```
 
-| `delay` | Behavior |
-|--------|------|
-| 0 | Wait indefinitely |
-| >0 | Wait up to `delay` milliseconds, then return -1 on timeout |
+#### waitKeyEx
 
-On the K230 MicroPython, input is read from the serial REPL.
+**Description**
 
-### `waitKeyEx`
+An enhanced version of `waitKey` with the same behavior as `waitKey`.
 
-Enhanced version of `waitKey`, behaves the same as `waitKey`.
+**Syntax**
 
 ```python
 key = cv2.waitKeyEx(delay=0)
@@ -1502,15 +2002,15 @@ key = cv2.waitKeyEx(delay=0)
 ### Morphology Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `MORPH_ERODE` | 0 | Erosion |
 | `MORPH_DILATE` | 1 | Dilation |
 | `MORPH_OPEN` | 2 | Opening |
 | `MORPH_CLOSE` | 3 | Closing |
-| `MORPH_GRADIENT` | 4 | Morphological Gradient |
-| `MORPH_TOPHAT` | 5 | Top Hat |
-| `MORPH_BLACKHAT` | 6 | Black Hat |
-| `MORPH_HITMISS` | 7 | Hit-or-Miss |
+| `MORPH_GRADIENT` | 4 | Morphological gradient |
+| `MORPH_TOPHAT` | 5 | Top hat |
+| `MORPH_BLACKHAT` | 6 | Black hat |
+| `MORPH_HITMISS` | 7 | Hit-or-miss transform |
 | `MORPH_RECT` | 0 | Rectangular structuring element |
 | `MORPH_CROSS` | 1 | Cross-shaped structuring element |
 | `MORPH_ELLIPSE` | 2 | Elliptical structuring element |
@@ -1518,26 +2018,26 @@ key = cv2.waitKeyEx(delay=0)
 ### Threshold Constants
 
 | Constant | Value | Description |
-|------|------|------|
-| `THRESH_BINARY` | 0 | Binary |
-| `THRESH_BINARY_INV` | 1 | Inverse Binary |
-| `THRESH_TRUNC` | 2 | Truncate |
-| `THRESH_TOZERO` | 3 | To Zero |
-| `THRESH_TOZERO_INV` | 4 | To Zero Inverted |
+| --- | --- | --- |
+| `THRESH_BINARY` | 0 | Binary thresholding |
+| `THRESH_BINARY_INV` | 1 | Inverse binary thresholding |
+| `THRESH_TRUNC` | 2 | Truncation |
+| `THRESH_TOZERO` | 3 | To zero |
+| `THRESH_TOZERO_INV` | 4 | Inverse to zero |
 | `THRESH_OTSU` | 8 | OTSU (can be combined with the above) |
 | `THRESH_TRIANGLE` | 16 | Triangle method |
 
 ### Adaptive Threshold Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `ADAPTIVE_THRESH_MEAN_C` | 0 | Mean method |
 | `ADAPTIVE_THRESH_GAUSSIAN_C` | 1 | Gaussian method |
 
 ### Border Constants
 
 | Constant | Value |
-|------|------|
+| --- | --- |
 | `BORDER_CONSTANT` | 0 |
 | `BORDER_REPLICATE` | 1 |
 | `BORDER_REFLECT` | 2 |
@@ -1550,7 +2050,7 @@ key = cv2.waitKeyEx(delay=0)
 ### Interpolation Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `INTER_NEAREST` | 0 | Nearest neighbor |
 | `INTER_LINEAR` | 1 | Bilinear (default) |
 | `INTER_CUBIC` | 2 | Bicubic |
@@ -1564,9 +2064,9 @@ key = cv2.waitKeyEx(delay=0)
 ### Color Conversion Constants
 
 | Constant | Value | Description |
-|------|------|------|
-| `COLOR_BGR2GRAY` | 6 | BGR → Grayscale |
-| `COLOR_RGB2GRAY` | 7 | RGB → Grayscale |
+| --- | --- | --- |
+| `COLOR_BGR2GRAY` | 6 | BGR → grayscale |
+| `COLOR_RGB2GRAY` | 7 | RGB → grayscale |
 | `COLOR_GRAY2BGR` | 8 | Grayscale → BGR |
 | `COLOR_GRAY2RGB` | 8 | Grayscale → RGB |
 | `COLOR_BGR2RGB` | 4 | BGR ↔ RGB |
@@ -1592,7 +2092,7 @@ key = cv2.waitKeyEx(delay=0)
 ### Font Constants
 
 | Constant | Value |
-|------|------|
+| --- | --- |
 | `FONT_HERSHEY_SIMPLEX` | 0 |
 | `FONT_HERSHEY_PLAIN` | 1 |
 | `FONT_HERSHEY_DUPLEX` | 2 |
@@ -1606,22 +2106,22 @@ key = cv2.waitKeyEx(delay=0)
 ### Line Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `LINE_4` | 4 | 4-connected line |
 | `LINE_8` | 8 | 8-connected line |
 | `LINE_AA` | 16 | Anti-aliased line |
-| `FILLED` | -1 | Filled (used for thickness parameter) |
+| `FILLED` | -1 | Filled (for the thickness parameter) |
 
 ### Contour Constants
 
 | Constant | Value | Description |
-|------|------|------|
-| `RETR_EXTERNAL` | 0 | Only detect the outermost contours |
+| --- | --- | --- |
+| `RETR_EXTERNAL` | 0 | Detect only the outermost contour |
 | `RETR_LIST` | 1 | Detect all contours |
 | `RETR_CCOMP` | 2 | Two-level hierarchy |
 | `RETR_TREE` | 3 | Full hierarchy tree |
 | `RETR_FLOODFILL` | 4 | Flood fill |
-| `CHAIN_APPROX_NONE` | 1 | Save all contour points |
+| `CHAIN_APPROX_NONE` | 1 | Store all contour points |
 | `CHAIN_APPROX_SIMPLE` | 2 | Compress and retain endpoints |
 | `CHAIN_APPROX_TC89_L1` | 3 | Teh-Chin chain L1 |
 | `CHAIN_APPROX_TC89_KCOS` | 4 | Teh-Chin chain kCos |
@@ -1629,7 +2129,7 @@ key = cv2.waitKeyEx(delay=0)
 ### Shape Matching Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `CONTOURS_MATCH_I1` | 1 | Method 1 |
 | `CONTOURS_MATCH_I2` | 2 | Method 2 |
 | `CONTOURS_MATCH_I3` | 3 | Method 3 |
@@ -1637,9 +2137,9 @@ key = cv2.waitKeyEx(delay=0)
 ### Connected Components Constants
 
 | Constant | Value | Description |
-|------|------|------|
-| `CONNECTED_4` | 4 | 4-connected |
-| `CONNECTED_8` | 8 | 8-connected |
+| --- | --- | --- |
+| `CONNECTED_4` | 4 | 4-connectivity |
+| `CONNECTED_8` | 8 | 8-connectivity |
 | `CCL_DEFAULT` | -1 | Default algorithm |
 | `CCL_WU` | 0 | Wu |
 | `CCL_GRANA` | 1 | Grana |
@@ -1651,10 +2151,10 @@ key = cv2.waitKeyEx(delay=0)
 ### Distance Transform Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `DIST_L1` | 1 | Manhattan distance |
 | `DIST_L2` | 2 | Euclidean distance |
-| `DIST_C` | 3 | Chebyshev distance |
+| `DIST_C` | 3 | Chessboard distance |
 | `DIST_L12` | 4 | L1-L2 hybrid |
 | `DIST_FAIR` | 5 | Fair |
 | `DIST_WELSCH` | 6 | Welsch |
@@ -1665,7 +2165,7 @@ key = cv2.waitKeyEx(delay=0)
 ### Template Matching Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `TM_SQDIFF` | 0 | Squared difference |
 | `TM_SQDIFF_NORMED` | 1 | Normalized squared difference |
 | `TM_CCORR` | 2 | Correlation |
@@ -1676,7 +2176,7 @@ key = cv2.waitKeyEx(delay=0)
 ### Marker Type Constants
 
 | Constant | Value |
-|------|------|
+| --- | --- |
 | `MARKER_CROSS` | 0 |
 | `MARKER_TILTED_CROSS` | 1 |
 | `MARKER_STAR` | 2 |
@@ -1688,19 +2188,19 @@ key = cv2.waitKeyEx(delay=0)
 ### Histogram Comparison Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `HISTCMP_CORREL` | 0 | Correlation |
 | `HISTCMP_CHISQR` | 1 | Chi-square |
 | `HISTCMP_INTERSECT` | 2 | Intersection |
 | `HISTCMP_BHATTACHARYYA` | 3 | Bhattacharyya |
 | `HISTCMP_HELLINGER` | 3 | Hellinger (same as Bhattacharyya) |
-| `HISTCMP_CHISQR_ALT` | 4 | Alternative Chi-square |
+| `HISTCMP_CHISQR_ALT` | 4 | Alternative chi-square |
 | `HISTCMP_KL_DIV` | 5 | KL divergence |
 
 ### GrabCut Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `GC_BGD` | 0 | Definite background |
 | `GC_FGD` | 1 | Definite foreground |
 | `GC_PR_BGD` | 2 | Probable background |
@@ -1708,19 +2208,19 @@ key = cv2.waitKeyEx(delay=0)
 | `GC_INIT_WITH_RECT` | 0 | Rectangle initialization |
 | `GC_INIT_WITH_MASK` | 1 | Mask initialization |
 | `GC_EVAL` | 2 | Evaluation mode |
-| `GC_EVAL_FREEZE_MODEL` | 3 | Freeze model evaluation |
+| `GC_EVAL_FREEZE_MODEL` | 3 | Frozen-model evaluation |
 
 ### Termination Criteria Constants
 
 | Constant | Value | Description |
-|------|------|------|
+| --- | --- | --- |
 | `TERM_CRITERIA_COUNT` | 1 | Iteration count |
-| `TERM_CRITERIA_EPS` | 2 | Precision |
+| `TERM_CRITERIA_EPS` | 2 | Accuracy |
 | `TERM_CRITERIA_MAX_ITER` | 1 | Maximum iterations (same as COUNT) |
 
 ## Usage Examples
 
-### Complete Workflow: Read, Process, Save
+### Full workflow: reading, processing, and saving
 
 ```python
 import cv2
@@ -1746,7 +2246,7 @@ for cnt in contours:
 cv2.imwrite("/sdcard/output.jpg", result)
 ```
 
-### Image Arithmetic Blending
+### Image arithmetic blending
 
 ```python
 img1 = cv2.imread("/sdcard/img1.jpg")
@@ -1755,7 +2255,7 @@ blended = cv2.addWeighted(img1, 0.6, img2, 0.4, 0)
 cv2.imwrite("/sdcard/blended.jpg", blended)
 ```
 
-### Color Segmentation (inRange)
+### Color segmentation (inRange)
 
 ```python
 hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
@@ -1765,7 +2265,7 @@ mask = cv2.inRange(hsv, green_lo, green_hi)
 result = cv2.bitwise_and(img, img, mask=mask)
 ```
 
-### Histogram Analysis
+### Histogram analysis
 
 ```python
 hist = cv2.calcHist([img], [0], None, [256], [0, 256])
@@ -1773,9 +2273,9 @@ hist2 = cv2.calcHist([img2], [0], None, [256], [0, 256])
 score = cv2.compareHist(hist, hist2, cv2.HISTCMP_CORREL)
 ```
 
-### Real-time Camera Detection
+### Real-time camera detection
 
-Capture frames from the camera, convert to numpy, and process in real-time with OpenCV. An image resolution of 320x240 is recommended for higher frame rates.
+Capture frames from the camera, convert them to numpy, and process them in real time using OpenCV. An image resolution of 320x240 is recommended to achieve a higher frame rate.
 
 ```python
 import time, gc
@@ -1788,7 +2288,7 @@ from ulab import numpy as np
 sensor = Sensor(width=1280, height=960, fps=90)
 sensor.reset()
 sensor.set_framesize(width=320, height=240)
-sensor.set_pixformat(Sensor.RGB888)    # OpenCV 需 RGB888
+sensor.set_pixformat(Sensor.RGB888)    # OpenCV requires RGB888
 sensor.run()
 
 Display.init(Display.ST7701, width=800, height=480, to_ide=True)
@@ -1796,7 +2296,7 @@ Display.init(Display.ST7701, width=800, height=480, to_ide=True)
 try:
     while True:
         img = sensor.snapshot()            # image.Image
-        img_np = img.to_numpy_ref()        # 共享内存转 ndarray
+        img_np = img.to_numpy_ref()        # Convert shared memory to ndarray
 
         gray = cv2.cvtColor(img_np, cv2.COLOR_BGR2GRAY)
         edges = cv2.Canny(gray, 60, 150)
@@ -1809,10 +2309,12 @@ try:
                 cv2.line(img_np, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 0), 2)
 
         gc.collect()
-        Display.show_image(img)  # 直接显示 (OpenCV 已修改共享内存)
+        Display.show_image(img)  # Display directly (OpenCV has modified the shared memory)
 finally:
     sensor.stop()
     Display.deinit()
 ```
 
-> More real-time detection examples are located in the development board firmware at `/sdcard/examples/24-OpenCV/`, corresponding to the SDK source directory `src/canmv/resources/examples/24-OpenCV/`, with the filename pattern `demo_camera_*.py`.
+> More real-time detection examples can be found in the development board firmware's `/sdcard/examples/24-OpenCV/`, corresponding to the SDK
+> source directory `src/canmv/resources/examples/24-OpenCV/`, with filenames
+> `demo_camera_*.py`.

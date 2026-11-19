@@ -1,4 +1,4 @@
-# Advanced - Custom Firmware
+# Custom Firmware Compilation Guide
 
 ```{note}
 This chapter introduces how to develop on K230 CanMV. If you do not have custom requirements, you may skip this chapter.
@@ -49,43 +49,43 @@ After installation, run `k230 pull` to pull the Docker image (the first time dep
 ### Quick Start
 
 ```bash
-# 1) Create a working directory
+# 1) 创建工作目录
 mkdir -p ~/canmv_k230 && cd ~/canmv_k230
 
-# 2) Pull the docker image
+# 2) 拉取 docker 镜像
 k230 pull
 
-# 3) Download toolchains (only need to run once for the first time)
+# 3) 下载工具链（仅需首次执行一次）
 k230 download-toolchains TC1 TC3
 
-# 4) Download code (repo is built into the container, host SSH key is auto-mounted)
-# Download from Gitee (recommended for users in China, requires SSH key)
+# 4) 下载代码（容器内置 repo，自动挂载宿主 SSH 密钥）
+# 从 Gitee 下载（推荐国内用户，需 SSH 密钥）
 k230 repo init -u git@gitee.com:canmv-k230/manifest.git --repo-url=git@gitee.com:canmv-k230/git-repo.git
 
-# Download from GitHub (international users)
+# 从 GitHub 下载（国际用户）
 # k230 repo init -u https://github.com/canmv-k230/manifest --repo-url=https://github.com/canmv-k230/git-repo.git --repo-branch stable
 
 k230 repo sync -j$(nproc)
 
-# 5) Select board configuration and build
-k230 make list-def                      # View all board configurations
-k230 make k230_canmv_01studio_defconfig # Select target board
+# 5) 选择板级配置并编译
+k230 make list-def                      # 查看所有板级配置
+k230 make k230_canmv_01studio_defconfig # 选择目标板子
 k230 make
 
-# 6) View output images
+# 6) 查看输出镜像
 ls -lh output/k230_canmv_01studio_defconfig/images/
 ```
 
 ### Common Commands
 
 ```bash
-k230 list-toolchains                  # View available toolchain list
-k230 make                             # Build (incremental build)
-k230 make list-def                    # View all board configurations
-k230 make menuconfig                  # Interactive configuration
-k230 bash                             # Enter container terminal
-k230 repo sync -j$(nproc)             # Update code
-k230 pull                             # Update k230-builder image
+k230 list-toolchains                  # 查看可用工具链列表
+k230 make                             # 编译（增量构建）
+k230 make list-def                    # 查看所有板级配置
+k230 make menuconfig                  # 交互式配置
+k230 bash                             # 进入容器终端
+k230 repo sync -j$(nproc)             # 更新代码
+k230 pull                             # 更新 k230-builder 镜像
 ```
 
 ### Git and SSH
@@ -159,20 +159,20 @@ source ~/.bashrc
 ```bash
 mkdir -p ~/canmv_k230 && cd ~/canmv_k230
 
-# Download from Gitee (recommended for users in China, requires SSH key)
+# 从 Gitee 下载（推荐国内用户，需 SSH 密钥）
 repo init -u git@gitee.com:canmv-k230/manifest.git \
   --repo-url=git@gitee.com:canmv-k230/git-repo.git
 
-# Download from GitHub (international users)
+# 从 GitHub 下载（国际用户）
 # repo init -u https://github.com/canmv-k230/manifest \
 #   --repo-url=https://github.com/canmv-k230/git-repo.git --repo-branch stable
 
 repo sync -j $(nproc)
 
-# Download toolchain (only once for the first time)
+# 下载工具链（首次一次）
 make dl_toolchain
 
-# Select board-level configuration and compile
+# 选择板级配置并编译
 make k230_canmv_01studio_defconfig
 time make
 ```
@@ -194,44 +194,46 @@ Common files:
 
 ```text
 canmv_k230/
-├── boards/          # Board Support Package (BSP)
-├── configs/         # defconfig configuration entries
-├── output/          # Build output (organized by defconfig)
+├── boards/          # 板级支持包（BSP）
+├── configs/         # defconfig 配置入口
+├── output/          # 编译输出（按 defconfig 分目录）
 ├── src/
-│   ├── applications # User-defined applications
-│   ├── canmv/       # CanMV components
-│   ├── opensbi/     # OpenSBI (secondary bootloader)
-│   ├── rtsmart/     # RT-Smart kernel, drivers, MPP
+│   ├── applications # 用户自定义应用
+│   ├── canmv/       # CanMV 组件
+│   ├── opensbi/     # OpenSBI（二级引导）
+│   ├── rtsmart/     # RT-Smart 内核、驱动、MPP
 │   └── uboot/       # U-Boot
-└── tools/           # Build scripts, kconfig, etc.
+└── tools/           # 构建脚本、kconfig 等
 ```
 
 ### Key Directories
 
 | Directory | Description |
-|------|------|
+| --- | --- |
 | `output/<defconfig>/images/` | Final flashable image |
 | `configs/` | Default configuration templates (run `make list-def` to view all) |
 | `src/canmv/` | CanMV component source code |
 | `src/applications/` | User-defined application entry |
 
-## Frequently Asked Questions
+---
+
+## Troubleshooting
 
 ### `k230` command not found
 
-Run `source ~/.bashrc` or re-login to the terminal. Make sure `~/.local/bin` is in `$PATH`.
+Run `source ~/.bashrc` or re-login to the terminal. Verify that `~/.local/bin` is in `$PATH`.
 
-### `repo sync` failed
+### `repo sync` fails
 
-1. Check the network connection; domestic users should use the Gitee mirror
+1. Check your network connection; users in China should use the Gitee repository
 2. Retry: `k230 repo sync -j4 --fail-fast`
-3. Make sure the Gitee SSH key is configured and the corresponding private key exists under `~/.ssh`
+3. Verify that the Gitee SSH key is configured and the corresponding private key exists under `~/.ssh`
 
-### Toolchain download failed
+### Toolchain download fails
 
 The toolchain is stored in the Docker volume `k230_toolchains`. The first download is large; when the network is unstable, you can download in batches:
 
 ```bash
-k230 download-toolchains TC1     # Download TC1 first
-k230 download-toolchains TC3     # Then download TC3
+k230 download-toolchains TC1     # 先下 TC1
+k230 download-toolchains TC3     # 再下 TC3
 ```

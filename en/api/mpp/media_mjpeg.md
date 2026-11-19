@@ -1,4 +1,4 @@
-# `MJPEGEncoder` Module API Manual
+# MJPEG Encoding (media.mjpeg) API Reference
 
 ## Overview
 
@@ -41,45 +41,57 @@ finally:
     sensor.stop()
 ```
 
-`alignment=12` means the Sensor aligns each image plane to $2^{12}=4096$ bytes. The physical address of the VENC input plane must satisfy this requirement, especially at resolutions such as 1920×1080 where the image plane size is not a multiple of 4096.
+`alignment=12` tells the sensor to align each image plane to a $2^{12}=4096$-byte boundary. The physical addresses of the encoder's input planes must meet this constraint, especially at resolutions such as 1920x1080, where the plane size is not a multiple of 4096 bytes.
 
 ## API Reference
 
-### `MJPEGEncoder()`
+### MJPEGEncoder
+
+**Description**
 
 Creates an MJPEG encoder object. The VENC channel is not occupied during construction; hardware resources are created on demand during the first encoding.
+
+**Syntax**
 
 ```python
 encoder = MJPEGEncoder(quality=90)
 ```
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `quality` | `int` | `90` | JPEG encoding quality, ranging from 1 to 99; larger values typically produce higher image quality and larger output data size |
+**Parameters**
 
-A `ValueError` is raised when `quality` is outside the valid range.
+| Parameter Name | Description |
+| --- | --- |
+| `quality` | Type: `int`; default value: `90`; JPEG encoding quality, range 1～99; higher values generally result in better image quality and larger output data |
 
-### `MJPEGEncoder.encode()`
+When `quality` Drop when beyond range `ValueError`.
+
+### MJPEGEncoder.encode
+
+**Description**
 
 Encodes a frame of image into complete JPEG file data.
+
+**Syntax**
 
 ```python
 jpeg = encoder.encode(input, timeout_ms=1000)
 ```
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `input` | `image.Image`, `py_video_frame`, or `py_video_frame_info` | None | The image or video frame to be encoded |
-| `timeout_ms` | `int` | `1000` | Timeout for VENC sending frame and retrieving encoded stream, in milliseconds; `-1` means blocking wait |
+**Parameters**
+
+| Parameter Name | Description |
+| --- | --- |
+| `input` | Type: `image.Image`, `py_video_frame`, or `py_video_frame_info`; default: none; image or video frame to be encoded |
+| `timeout_ms` | Type: `int`; default: `1000`; timeout for VENC to send frames and obtain the bitstream, in milliseconds; `-1` means to wait indefinitely |
 
 **Return Value**
 
 Returns a `bytes` object containing a single complete JPEG image, which can be directly written to a `.jpg` file, sent via socket, or embedded into an HTTP MJPEG multipart data stream.
 
-#### Supported `image.Image` Formats
+#### Supported image.Image Format
 
 | Image Format | Pre-encoding Processing |
-|---|---|
+| --- | --- |
 | `BINARY`, `GRAYSCALE`, `RGB565` | Convert to RGB888 planar format |
 | `RGB888`, `BGR888`, `RGBP888`, `BGRP888` | Convert or arrange to RGB888 planar format |
 | `ARGB8888`, `ABGR8888`, `RGBA8888`, `BGRA8888` | Arrange in the 32-bit pixel order supported by VENC |
@@ -130,30 +142,38 @@ frame = sensor.snapshot(dump_frame=True)
 
 Encoding must complete before the frame is recycled by the Sensor. Typically, `encoder.encode(frame)` should be called immediately before obtaining the next frame.
 
-### `MJPEGEncoder.close()`
+### MJPEGEncoder.close
+
+**Description**
 
 Stops and destroys the VENC channel, and releases the VB buffer pool created by the encoder.
+
+This method can be called repeatedly. After being closed, the object cannot be used again to perform encoding.
+
+**Syntax**
 
 ```python
 encoder.close()
 ```
 
-This method can be called repeatedly. After being closed, the object cannot be used again to perform encoding.
+### MJPEGEncoder.is_closed
 
-### `MJPEGEncoder.is_closed()`
+**Description**
 
 Returns whether the encoder has been closed.
+
+The return type is `bool`.
+
+**Syntax**
 
 ```python
 closed = encoder.is_closed()
 ```
 
-The return type is `bool`.
-
 ## Read-only Properties
 
 | Property | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `quality` | `int` | JPEG quality set when the encoder was constructed |
 | `width` | `int` | Image width of the current VENC channel; 0 before the first encoding |
 | `height` | `int` | Image height of the current VENC channel; 0 before the first encoding |
@@ -170,7 +190,7 @@ The return type is `bool`.
 ## Exceptions
 
 | Exception | Common Cause |
-|---|---|
+| --- | --- |
 | `ValueError` | Invalid quality or timeout parameters, unsupported input format, invalid image dimensions, video frame is not a VB buffer, or unaligned plane address |
 | `MemoryError` | Unable to allocate memory for JPEG return data |
 | `RuntimeError` | VENC channel, VB buffer pool, sending frame, or obtaining stream failure |

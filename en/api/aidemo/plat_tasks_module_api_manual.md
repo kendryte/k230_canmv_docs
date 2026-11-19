@@ -1,4 +1,4 @@
-# `PlatTasks` Module API Manual
+# AI Task Wrappers (PlatTasks) API Reference
 
 ## Overview
 
@@ -7,7 +7,7 @@
 All classes inherit from [`AIBase`](./aibase_module_api_manual.md), so they all have basic capabilities such as `run`, `config_preprocess`, `deinit`, and uniformly implement three methods: `postprocess`, `draw_result`, and `get_cur_result`.
 
 | Class | Corresponding Platform Task | Post-processing Dependency |
-|----|--------------|------------|
+| --- | --- | --- |
 | `ClassificationApp` | Image classification | softmax |
 | `DetectionApp` | Image detection | `aicube` native module |
 | `SegmentationApp` | Semantic segmentation | `aicube` native module |
@@ -16,7 +16,7 @@ All classes inherit from [`AIBase`](./aibase_module_api_manual.md), so they all 
 | `MetricLearningApp` | Metric learning (self-learning) | Cosine similarity comparison |
 | `MultiLabelClassificationApp` | Multi-label classification | sigmoid |
 
-```{admonition} Hint
+```{admonition} Message
 :class: note
 The corresponding examples are located in the development board's `CanMV/sdcard/examples/19-CloudPlatScripts` directory. Each type of task provides two scripts: `deploy_*_image.py` (single image inference) and `deploy_*_video.py` (video stream inference). For the complete deployment process, see [Cloud Training Platform Model Deployment](../../example/ai/cloudplat_deploy.md).
 ```
@@ -29,21 +29,23 @@ The corresponding examples are located in the development board's `CanMV/sdcard/
 
 Except for `OCRDetectionApp` and `OCRRecognitionApp`, the constructors of each class include the following parameters:
 
-| Parameter Name | Description | Notes | Type |
-|----------|------|------|------|
-| mode | Inference mode | `'image'` means inferring a single image, `'video'` means inferring a real-time camera video stream. This parameter affects the drawing target of `draw_result` | str |
-| kmodel_path | kmodel path | The path of the kmodel on the development board from the deployment package | str |
-| labels | Category label list | From the deployment package configuration file | list[str] |
-| model_input_size | Model input resolution | The input resolution specified during training, from the deployment package configuration file | list[int] |
-| confidence_threshold | Confidence threshold | Results below this value are discarded | float [0~1] |
-| rgb888p_size | Inference frame resolution | The image resolution fed into AI | list[int] |
-| display_size | Display resolution | Set when `mode='video'`. It is recommended to pass the return value of `PipeLine.get_display_size()` | list[int] |
-| debug_mode | Debug mode | 0 means no timing, 1 means timing | int [0/1] |
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| mode | Inference mode; `'image'` for inferring a single image, `'video'` for inferring a real-time camera video stream. This parameter affects the drawing target of `draw_result`; type: str |
+| kmodel_path | kmodel path; the path of the kmodel on the development board in the deployment package; type: str |
+| labels | Class label list; comes from the configuration file in the deployment package; type: list[str] |
+| model_input_size | Model input resolution; the input resolution specified during training, from the configuration file in the deployment package; type: list[int] |
+| confidence_threshold | Confidence threshold; results below this value are discarded; type: float [0~1] |
+| rgb888p_size | Inference frame resolution; the image resolution fed into AI; type: list[int] |
+| display_size | Display resolution; set when `mode='video'`; it is recommended to pass the return value of `PipeLine.get_display_size()`; type: list[int] |
+| debug_mode | Debug mode; 0 means no timing, 1 means timing; type: int [0/1] |
 
 ### Common Methods
 
 | Method | Description |
-|------|------|
+| --- | --- |
 | `config_preprocess(input_image_size=None)` | Configure AI2D preprocessing. When `input_image_size` is `None`, the `rgb888p_size` from construction is used |
 | `run(input_np)` | Inherited from `AIBase`, completes the full "preprocessing → inference → post-processing" flow, and returns the post-processing result |
 | `postprocess(results)` | Post-processing, the return value is a dict with different fields for each class, see below for details |
@@ -51,7 +53,7 @@ Except for `OCRDetectionApp` and `OCRRecognitionApp`, the constructors of each c
 | `get_cur_result()` | Get the result of the most recent `postprocess`. The content is the same as the return value of `postprocess`. Suitable for fetching results in places other than drawing (such as reporting, linked control) |
 | `deinit()` | Release native resources such as kmodel and AI2D. Must be called before exit |
 
-## API Introduction
+## API Reference
 
 ### ClassificationApp
 
@@ -77,24 +79,24 @@ See [Common Constructor Parameters](#common-constructor-params), where `confiden
 
 The constructor returns a `ClassificationApp` instance. `postprocess` returns a dict:
 
-| Key | Type | Description |
-|----|------|------|
+| Key | Return Value | Description |
+| --- | --- | --- |
 | label | str | The category name of the classification result |
 | score | float | The corresponding score |
 
-```{admonition} Hint
+```{admonition} Message
 :class: note
 This class automatically switches its computation method based on the length of `labels`:
 
 - **Number of classes > 2**: Applies softmax to the model output and takes the maximum. Only when the score **exceeds** `confidence_threshold` is a result returned; otherwise `label` is an empty string and `score` is `0.0`.
-- **Number of classes = 2**: Treated as binary classification. Applies sigmoid to the model output. When the score exceeds the threshold, returns `labels[1]` along with that score; otherwise returns `labels[0]` along with `1 - score`. Therefore, in binary classification, a non-empty `label` is **always** returned.
+- **Category = 2**: Disaggregate the model in two and make sigmoids for model output. Returns when the score exceeds the xreshold `labels[1]` and that score, otherwise return `labels[0]` and `1 - Scores`. Therefore, category II **Always.** Returns a non-empty `label`.
 ```
 
 ### DetectionApp
 
 **Description**
 
-Object detection task. The platform generates models with three different detection heads based on the training configuration. This class automatically selects the corresponding `aicube` post-processing interface through `model_type`.
+Target detection task. The platform will generate models of three different testheads based on the training configuration, and this category will pass. `model_type` Automatically select the corresponding `aicube` Reprocessing interface.
 
 **Syntax**
 
@@ -112,18 +114,18 @@ app = DetectionApp(mode="video", kmodel_path="best.kmodel", labels=labels,
 
 In addition to [Common Constructor Parameters](#common-constructor-params), it also includes:
 
-| Parameter Name | Description | Notes | Type |
-|----------|------|------|------|
-| anchors | Anchor box size list | When `model_type='AnchorBaseDet'`, **must contain 18 values**, otherwise an exception is raised. Taken from the deployment package configuration file | list |
-| model_type | Detection head type | Optional values are `'AnchorBaseDet'`, `'AnchorFreeDet'`, `'GFLDet'`, taken from the deployment package configuration file; do not change arbitrarily | str |
-| nms_threshold | NMS threshold | Non-maximum suppression threshold, defaults to 0.25 | float [0~1] |
+| Parameter | Description |
+| --- | --- |
+| anchors | anchor size list;`model_type='AnchorBaseDet'` while **18 values must be given**, If you do not, the anomaly will be dropped. From the deployment package configuration file; type:list |
+| model_type | detection header types;optional `'AnchorBaseDet'`, `'AnchorFreeDet'`, `'GFLDet'`, from the deployment package configuration file, do not change at will; type: str |
+| nms_threshold | NMS threshold; non-extreme inhibition threshold, default 0.25; type: float [0~1] |
 
 **Return Values**
 
 The constructor returns a `DetectionApp` instance. `postprocess` returns a dict:
 
-| Key | Type | Description |
-|----|------|------|
+| Key | Return Value | Description |
+| --- | --- | --- |
 | boxes | ndarray | List of detection boxes, each box is `[x1, y1, x2, y2]`, coordinates based on `rgb888p_size` |
 | scores | ndarray | Confidence corresponding to each box |
 | idx | ndarray | Class index corresponding to each box, can be used to index `labels` |
@@ -152,13 +154,13 @@ All are [Common Constructor Parameters](#common-constructor-params), where `mode
 
 The constructor returns a `SegmentationApp` instance. `postprocess` returns a dict:
 
-| Key | Type | Description |
-|----|------|------|
+| Key | Return Value | Description |
+| --- | --- | --- |
 | mask | image.Image | Mask image with the same resolution as `display_size`. When `mode='video'`, it is in ARGB8888 format and can be directly overlaid on OSD; when `mode='image'`, it is in RGB888 format |
 
 ```{admonition} Note
 :class: warning
-The `input_np` parameter of `postprocess` is retained only for interface compatibility and is not actually used. The method internally reads the output from the previous inference step.
+`postprocess` It's... `input_np` The parameters are kept only for the compatibility of the interfaces, are not actually used, and the method is internally read from the output of the preceding reasoning.
 ```
 
 ### OCRDetectionApp
@@ -182,17 +184,17 @@ app = OCRDetectionApp(mode="video", kmodel_path="ocr_det.kmodel",
 
 Does not include `labels` and `confidence_threshold`; the rest are the same as [Common Constructor Parameters](#common-constructor-params), with additional:
 
-| Parameter Name | Description | Notes | Type |
-|----------|------|------|------|
-| mask_threshold | Text region binarization threshold | Threshold for probability map binarization, defaults to 0.5 | float [0~1] |
-| box_threshold | Text box confidence threshold | Text boxes with confidence lower than this value are discarded, defaults to 0.5 | float [0~1] |
+| Parameter | Description |
+| --- | --- |
+| mask_threshold | Text region binarization threshold; threshold for binarizing the probability map, default 0.5; type: float [0~1] |
+| box_threshold | Text box confidence threshold; text boxes below this value are discarded, default 0.5; type: float [0~1] |
 
 **Return Values**
 
 The constructor returns an `OCRDetectionApp` instance. `postprocess` returns a dict:
 
-| Key | Type | Description |
-|----|------|------|
+| Key | Return Value | Description |
+| --- | --- | --- |
 | boxes | list | Each element contains 8 coordinate values `[p1_x, p1_y, p2_x, p2_y, p3_x, p3_y, p4_x, p4_y]`, which are the top-left, top-right, bottom-right, and bottom-left corners of the text box in sequence, coordinates based on `rgb888p_size` |
 | crop_images | list | Cropped images (HWC layout arrays) corresponding one-to-one with `boxes`, can be directly fed into `OCRRecognitionApp` |
 
@@ -223,22 +225,22 @@ app = OCRRecognitionApp(mode="video", kmodel_path="ocr_rec.kmodel",
 
 Does not include `labels` and `confidence_threshold`; the rest are the same as [Common Constructor Parameters](#common-constructor-params), with additional:
 
-| Parameter Name | Description | Notes | Type |
-|----------|------|------|------|
-| ocr_dict | Character dictionary | From the dictionary file in the deployment package, **the last element is treated as the CTC blank symbol** | list[str] |
+| Parameter | Description |
+| --- | --- |
+| ocr_dict | Character dictionary; dictionary file from the deployment package, **the last element is treated as the blank symbol for CTC**; type: list[str] |
 
 **Return Values**
 
 The constructor returns an `OCRRecognitionApp` instance. `postprocess` returns a dict:
 
-| Key | Type | Description |
-|----|------|------|
+| Key | Return Value | Description |
+| --- | --- | --- |
 | text | str | Recognized text content |
 
 **Proprietary Methods**
 
 | Method | Description |
-|------|------|
+| --- | --- |
 | `print_result(osd_img, res)` | Prints the recognized text. When `mode='video'`, also clears the OSD |
 | `draw_result(osd_img, det_boxes, ocr_texts)` | Has a different signature from other classes; requires both detection boxes and recognized text to be passed in, used to draw detection + recognition results together |
 
@@ -256,7 +258,7 @@ from libs.PlatTasks import MetricLearningApp
 app = MetricLearningApp(mode="video", kmodel_path="best.kmodel",
                         model_input_size=[224,224], confidence_threshold=0.5,
                         rgb888p_size=[224,224], display_size=display_size, debug_mode=0)
-# Register reference images to build the feature database
+# Register reference images and build the feature database
 app.load_image("/sdcard/examples/utils/db_img/apple.jpg", "apple")
 app.load_image("/sdcard/examples/utils/db_img/banana.jpg", "banana")
 ```
@@ -264,20 +266,20 @@ app.load_image("/sdcard/examples/utils/db_img/banana.jpg", "banana")
 **Proprietary Methods**
 
 | Method | Description |
-|------|------|
+| --- | --- |
 | `load_image(image_path, label)` | Extracts features from the image and stores them in the feature database with `label` as the tag. The preprocessing configuration is temporarily switched internally and automatically restored after the call, so it can be invoked at any time |
 | `compute_similar(embedding)` | Searches the feature database for the vector with the highest cosine similarity to `embedding`, returns `(index, similarity)`. Returns `(-1, 0.0)` when the feature database is empty or no valid match exists |
 
 **Parameters**
 
-Does not include `labels` (categories come from the feature database); the rest are [Common Constructor Parameters](#common-constructor-params), where `confidence_threshold` is the cosine similarity threshold, defaulting to 0.5.
+Does not include `labels` (Category from Features Library), with the remainder [Common Constructor Parameters](#common-constructor-params), Of which `confidence_threshold` is cosine similarity threshold, default 0.5.
 
 **Return Values**
 
 The constructor returns a `MetricLearningApp` instance. `postprocess` returns a dict:
 
-| Key | Type | Description |
-|----|------|------|
+| Key | Return Value | Description |
+| --- | --- | --- |
 | label | str | The matched label. Empty string when the feature database is empty, no match is found, or similarity is below the threshold |
 | score | float | Cosine similarity |
 
@@ -304,18 +306,18 @@ app = MultiLabelClassificationApp(mode="video", kmodel_path="best.kmodel", label
 
 **Parameters**
 
-All are [Common Constructor Parameters](#common-constructor-params), where `confidence_threshold` is the threshold for independent binary classification of each category, defaulting to 0.5.
+All [Common Constructor Parameters](#common-constructor-params), Of these, `confidence_threshold` is the determination of the independent II classification for each category threshold, default 0.5.
 
 **Return Values**
 
 The constructor returns a `MultiLabelClassificationApp` instance. `postprocess` returns a dict:
 
-| Key | Type | Description |
-|----|------|------|
+| Key | Return Value | Description |
+| --- | --- | --- |
 | labels | list[str] | Category names whose sigmoid scores exceed `confidence_threshold` |
 | scores | list[float] | Scores corresponding one-to-one with `labels` |
 
-## Example Program
+## Example Usage
 
 Below is a general framework for video stream inference, using image classification as an example:
 
@@ -326,7 +328,7 @@ from libs.Utils import *
 import os, ujson, gc
 
 if __name__ == "__main__":
-    # Read parameters from the deployment package configuration file
+    # Read parameters from the configuration file of the deployment package
     deploy_conf = read_json("/sdcard/mp_deployment_source/deploy_config.json")
     kmodel_path = "/sdcard/mp_deployment_source/best.kmodel"
     labels = deploy_conf["categories"]

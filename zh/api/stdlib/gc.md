@@ -1,45 +1,57 @@
-# `gc` – 内存管理 API 手册
+# 垃圾回收与内存管理（gc）API 参考
+
+## 概述
 
 该模块实现了部分 CPython 内存管理模块的功能子集。有关详细信息，请参阅 CPython 原始文档：[gc](https://docs.python.org/3.5/library/gc.html#module-gc)。
 
 在 `K230` 上，新增了以下接口来获取 `RT-Smart` 系统的内存信息：
 
-- `sys_totoal`: 系统内存大小
+- `sys_total`: 系统内存大小
 - `sys_heap`: 用于内核应用的内存管理。
 - `sys_page`: 用于用户应用的内存管理。
 - `sys_mmz`: 用于多媒体驱动内存管理，适用于 `Sensor`、`Display` 等模块。
 
-## 函数
+## API 参考
 
-### `enable`
+### enable
+
+**描述**
+
+启用自动垃圾回收机制。
+
+**语法**
 
 ```python
 gc.enable()
 ```
 
-启用自动垃圾回收机制。
+### disable
 
-### `disable`
+**描述**
+
+禁用自动垃圾回收机制。在禁用状态下，仍可进行堆内存的分配，并且可以通过手动调用 `gc.collect()` 来执行垃圾回收。
+
+**语法**
 
 ```python
 gc.disable()
 ```
 
-禁用自动垃圾回收机制。在禁用状态下，仍可进行堆内存的分配，并且可以通过手动调用 `gc.collect()` 来执行垃圾回收。
+### collect
 
-### `collect`
+**描述**
+
+手动运行垃圾回收过程，回收不再使用的内存。
+
+**语法**
 
 ```python
 gc.collect()
 ```
 
-手动运行垃圾回收过程，回收不再使用的内存。
+### mem_alloc
 
-### `mem_alloc`
-
-```python
-gc.mem_alloc()
-```
+**描述**
 
 返回当前已分配的堆内存字节数。
 
@@ -47,11 +59,15 @@ gc.mem_alloc()
 此功能为 MicroPython 的扩展功能，CPython 并不包含此方法。
 ```
 
-### `mem_free`
+**语法**
 
 ```python
-gc.mem_free()
+gc.mem_alloc()
 ```
+
+### mem_free
+
+**描述**
 
 返回当前可用的堆内存字节数。如果堆剩余的内存数量无法确定，则返回 `-1`。
 
@@ -59,11 +75,15 @@ gc.mem_free()
 此功能为 MicroPython 的扩展功能，CPython 并不包含此方法。
 ```
 
-### `threshold`
+**语法**
 
 ```python
-gc.threshold([amount])
+gc.mem_free()
 ```
+
+### threshold
+
+**描述**
 
 设置或查询垃圾回收的分配阈值。当堆内存不足时，通常会触发垃圾回收。如果设置了阈值，则在总共分配了超过设定值的字节后，也会触发垃圾回收。`amount` 参数通常小于整个堆的大小，目的是在堆耗尽之前提前触发回收，减少内存碎片。此值的效果因应用而异，最佳值需要根据应用场景调整。
 
@@ -73,34 +93,56 @@ gc.threshold([amount])
 此函数为 MicroPython 的扩展。CPython 中有类似的 `set_threshold()` 函数，但由于垃圾回收机制的不同，其签名和语义有所差异。
 ```
 
-### `sys_total`
+**语法**
+
+```python
+gc.threshold([amount])
+```
+
+### sys_total
+
+**描述**
+
+查询系统内存大小，单位为字节（Bytes）
+
+**语法**
 
 ```python
 gc.sys_total()
 ```
 
-查询系统内存大小，单位为字节（Bytes）
+### sys_heap
 
-### `sys_heap`
+**描述**
+
+查询系统 `heap` 内存的使用情况，返回一个包含 3 个元素的元组，分别表示 `total`（总内存）、`used`（已用内存）和 `free`（可用内存），单位为字节（Byte）。
+
+**语法**
 
 ```python
 gc.sys_heap()
 ```
 
-查询系统 `heap` 内存的使用情况，返回一个包含 3 个元素的元组，分别表示 `total`（总内存）、`used`（已用内存）和 `free`（可用内存），单位为字节（Byte）。
+### sys_page
 
-### `sys_page`
+**描述**
+
+查询系统 `page` 内存的使用情况，返回一个包含 3 个元素的元组，分别表示 `total`（总内存）、`used`（已用内存）和 `free`（可用内存），单位为字节（Byte）。
+
+**语法**
 
 ```python
 gc.sys_page()
 ```
 
-查询系统 `page` 内存的使用情况，返回一个包含 3 个元素的元组，分别表示 `total`（总内存）、`used`（已用内存）和 `free`（可用内存），单位为字节（Byte）。
+### sys_mmz
 
-### `sys_mmz`
+**描述**
+
+查询系统 `mmz` 内存的使用情况，返回一个包含 3 个元素的元组，分别表示 `total`（总内存）、`used`（已用内存）和 `free`（可用内存），单位为字节（Byte）。
+
+**语法**
 
 ```python
 gc.sys_mmz()
 ```
-
-查询系统 `mmz` 内存的使用情况，返回一个包含 3 个元素的元组，分别表示 `total`（总内存）、`used`（已用内存）和 `free`（可用内存），单位为字节（Byte）。

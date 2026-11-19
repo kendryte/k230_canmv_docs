@@ -1,4 +1,4 @@
-# `Ucryptolib` Module API Manual
+# AES Encryption and Decryption (cryptolib/ucryptolib) API Reference
 
 ## Overview
 
@@ -6,11 +6,11 @@ The `Ucryptolib` library provides the following encryption and decryption functi
 
 ***For related information, please refer to MicroPython's [cryptolib official documentation](https://docs.micropython.org/en/latest/library/cryptolib.html).***
 
-## API Introduction
+## API Reference
 
 The `Ucryptolib` library provides the `aes` class, which implements encryption (`encrypt`) and decryption (`decrypt`) operations.
 
-### Class `aes`
+### Class aes
 
 #### Constructor
 
@@ -35,7 +35,7 @@ ucryptolib.aes(key, mode[, IV])
   - `6` for Counter mode (CTR).
 - **IV** : Initialization vector for `CBC` mode. For counter mode, `IV` is the initial value of the counter.
 
-#### encrypt Method
+#### encrypt
 
 **Description**
 
@@ -47,7 +47,7 @@ Encrypts `in_buf`. If `out_buf` is not given, the result is returned as a newly 
 enc = aes.encrypt(in_buf[, out_buf])
 ```
 
-#### decrypt Method
+#### decrypt
 
 **Description**
 

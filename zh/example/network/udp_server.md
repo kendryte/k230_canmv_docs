@@ -1,4 +1,4 @@
-# UDP Server 例程讲解
+# UDP 服务器示例
 
 ## 例程位置
 
@@ -24,7 +24,7 @@ NETWORK_TIMEOUT = 20
 
 ## 代码流程
 
-### 1. 联网并解析监听地址
+### 联网并解析监听地址
 
 ```python
 netif, ip = connect_network(...)
@@ -33,7 +33,7 @@ addr = socket.getaddrinfo("0.0.0.0", 8080)[0][-1]
 
 `ip` 用于打印客户端应访问的地址，`0.0.0.0` 则让服务监听所有当前 IPv4 接口。
 
-### 2. 创建并绑定 UDP Socket
+### 创建并绑定 UDP Socket
 
 ```python
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -46,7 +46,7 @@ s.settimeout(0)
 - `SO_REUSEADDR` 便于重启脚本后重新绑定端口。
 - `settimeout(0)` 将 Socket 设为非阻塞模式。
 
-### 3. 接收数据报
+### 接收数据报
 
 ```python
 data, peer_addr = s.recvfrom(800)
@@ -56,7 +56,7 @@ data, peer_addr = s.recvfrom(800)
 连接也能把响应发回正确的客户端。脚本在进入循环前等待 1 秒；为避免非阻塞读取在
 暂无数据时立即报错，测试端应在服务启动后及时发送数据。
 
-### 4. 回复发送端
+### 回复发送端
 
 ```python
 s.sendto(b"%s have recv count=%d " % (data, counter), peer_addr)

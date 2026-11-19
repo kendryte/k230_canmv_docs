@@ -1,4 +1,4 @@
-# `webrtc` 模块 API 手册
+# WebRTC 通信（webrtc）API 参考
 
 ## 概述
 
@@ -42,9 +42,15 @@
 | `STATE_FAILED` | ICE 或 DTLS 失败 |
 | `STATE_DISCONNECTED` | 连接中断 |
 
-## `PeerConnection`
+## API 参考
 
-### 构造函数
+### PeerConnection
+
+#### 构造函数
+
+**描述**
+
+**语法**
 
 ```python
 import webrtc
@@ -59,18 +65,20 @@ peer = webrtc.PeerConnection(
 )
 ```
 
-| 参数 | 含义 | 默认值 |
-| :-- | :-- | :-- |
-| `video_codec` | `CODEC_NONE`、`CODEC_H264` 或 `CODEC_H265` | `CODEC_H265` |
-| `audio_codec` | `CODEC_NONE`、`CODEC_OPUS`、`CODEC_PCMA` 或 `CODEC_PCMU` | `CODEC_NONE` |
-| `audio_sample_rate` | 音频采样率，必须大于 0 | `48000` |
-| `ice_server` | 可选 STUN/TURN 服务地址 | `None` |
-| `ice_username` | 可选 ICE 服务用户名 | `None` |
-| `ice_credential` | 可选 ICE 服务凭据 | `None` |
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| `video_codec` | `CODEC_NONE`、`CODEC_H264` 或 `CODEC_H265`；默认值：`CODEC_H265` |
+| `audio_codec` | `CODEC_NONE`、`CODEC_OPUS`、`CODEC_PCMA` 或 `CODEC_PCMU`；默认值：`CODEC_NONE` |
+| `audio_sample_rate` | 音频采样率，必须大于 0；默认值：`48000` |
+| `ice_server` | 可选 STUN/TURN 服务地址；默认值：`None` |
+| `ice_username` | 可选 ICE 服务用户名；默认值：`None` |
+| `ice_credential` | 可选 ICE 服务凭据；默认值：`None` |
 
 构造完成后，模块会启动后台协议线程。局域网视频通常不需要配置 `ice_server`。
 
-### SDP 和 ICE
+#### SDP 和 ICE
 
 ```python
 offer = peer.create_offer()
@@ -86,7 +94,7 @@ result = peer.add_ice_candidate(candidate_sdp)
 | `set_remote_description(sdp, type=SDP_TYPE_ANSWER)` | 设置远端 SDP；非 trickle 场景的候选地址可直接包含在 SDP 中。 |
 | `add_ice_candidate(candidate)` | 解析并添加一个远端候选，成功返回 `0`。 |
 
-### 媒体发送
+#### 媒体发送
 
 ```python
 peer.send_video(venc_data, timestamp_us)
@@ -100,7 +108,7 @@ peer.send_audio(encoded_audio, timestamp_us)
 
 仅在 `is_connected()` 返回 `True` 后发送媒体。新接收端需要关键帧和编码参数集：H.264 发送 SPS/PPS，H.265 发送 VPS/SPS/PPS，然后发送 I 帧。
 
-### 状态和关闭
+#### 状态和关闭
 
 ```python
 print(peer.state())       # 整数状态常量

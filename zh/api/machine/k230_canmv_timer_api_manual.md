@@ -1,4 +1,4 @@
-# `Timer` 模块 API 手册
+# 定时器（machine.Timer）API 参考
 
 ## 概述
 
@@ -11,7 +11,7 @@
 
 `period` 的单位为毫秒，最小值为 5 ms。
 
-## 示例代码
+## 使用示例
 
 以下示例使用 `hard=False`，因此回调可以安全地执行 `print()`。周期回调通过计数器判断是否已经执行 3 次，而不是在恰好 3 秒后立即调用 `deinit()`。
 
@@ -47,36 +47,46 @@ while ticks < 3:
 tim.deinit()
 ```
 
-## 构造函数
+## API 参考
+
+### 构造函数
+
+**描述**
+
+创建定时器对象。除 `index` 外的参数也可在 [`init`](#init) 中设置。
+
+**语法**
 
 ```python
 timer = Timer(index, mode=Timer.PERIODIC, freq=-1, period=-1, callback=None, *, hard=True)
 ```
 
-创建定时器对象。除 `index` 外的参数也可在 [`init`](#timer-init) 中设置。
-
 **参数**
 
-| 参数 | 说明 |
+| 参数名称 | 描述 |
 | --- | --- |
-| `index` | 定时器编号。`-1` 为软件定时器；`0` 至 `5` 为硬件定时器。 |
-| `mode` | 运行模式：`Timer.ONE_SHOT` 为单次模式，`Timer.PERIODIC` 为周期模式。默认值为 `Timer.PERIODIC`。 |
-| `freq` | 定时频率，正整数，单位为 Hz。设置该参数时优先于 `period`；实际周期按 `1000 // freq` 毫秒计算。 |
-| `period` | 定时时间，正整数，单位为毫秒。当未设置 `freq` 时使用，且必须不小于 5 ms。 |
-| `callback` | 超时回调函数。必须是可调用对象，接收一个 `Timer` 参数。 |
-| `hard` | 仅关键字参数，布尔值，默认 `True`。控制 Python 回调的执行上下文，详见[回调执行方式](#timer-callback-context)。 |
+| `index` | 定时器编号。`-1` 为软件定时器；`0` 至 `5` 为硬件定时器 |
+| `mode` | 运行模式：`Timer.ONE_SHOT` 为单次模式，`Timer.PERIODIC` 为周期模式。默认值为 `Timer.PERIODIC` |
+| `freq` | 定时频率，正整数，单位为 Hz。设置该参数时优先于 `period`；实际周期按 `1000 // freq` 毫秒计算 |
+| `period` | 定时时间，正整数，单位为毫秒。当未设置 `freq` 时使用，且必须不小于 5 ms |
+| `callback` | 超时回调函数。必须是可调用对象，接收一个 `Timer` 参数 |
+| `hard` | 仅关键字参数，布尔值，默认 `True`。控制 Python 回调的执行上下文，详见[回调执行方式](#timer-callback-context) |
 
 一个定时器编号同一时刻只能由一个 `Timer` 对象使用。`Timer(-1)` 只有一个软件定时器实例；再次创建相同编号的 `Timer` 会返回已有对象。
 
 <a id="timer-init"></a>
 
-## `init` 方法
+### init
+
+**描述**
+
+配置并启动定时器。对正在运行的定时器再次调用 `init()` 会停止原来的配置并应用新配置。
+
+**语法**
 
 ```python
 Timer.init(mode=Timer.PERIODIC, freq=-1, period=-1, callback=None, *, hard=True)
 ```
-
-配置并启动定时器。对正在运行的定时器再次调用 `init()` 会停止原来的配置并应用新配置。
 
 **参数**
 
@@ -88,7 +98,7 @@ Timer.init(mode=Timer.PERIODIC, freq=-1, period=-1, callback=None, *, hard=True)
 
 <a id="timer-callback-context"></a>
 
-## 回调执行方式
+### 回调执行方式
 
 `hard` 与 `index` 相互独立。例如，`Timer(-1, ..., hard=True)` 仍在定时器中断上下文调用 Python 回调；`Timer(0, ..., hard=False)` 虽由硬件定时器到期，但 Python 回调会被延后到普通 Python 上下文执行。
 
@@ -99,19 +109,23 @@ Timer.init(mode=Timer.PERIODIC, freq=-1, period=-1, callback=None, *, hard=True)
 
 当 `hard=False` 时，同一个定时器在已有回调等待执行期间最多保留一个待执行回调。若定时器到期速度高于 Python 处理速度，多个到期事件可能合并，或因调度队列已满而丢失。因此不要用 `hard=False` 的回调次数作为严格的硬实时计数。
 
-## 定时精度和等待方式
+### 定时精度和等待方式
 
 软件定时器受系统调度影响，硬件定时器的 Python 回调也会受 `hard` 选择和解释器负载影响。`time.sleep()` 只保证主程序至少等待相应时长，不保证边界时刻的回调已经执行。
 
 例如，周期为 1 Hz 时，在 `time.sleep(3)` 后立即调用 `deinit()`，第三个到期事件可能正处于等待调度或尚未送达的状态，因而不会执行。需要准确等待回调次数时，应使用计数器、标志位或事件同步；仅用于观察输出时，可在预期时长后留出少量余量。
 
-## `deinit` 方法
+### deinit
+
+**描述**
+
+停止定时器并释放其资源。调用后，该对象不能再次调用 `init()`；需要重新创建对应编号的 `Timer` 对象。
+
+**语法**
 
 ```python
 Timer.deinit()
 ```
-
-停止定时器并释放其资源。调用后，该对象不能再次调用 `init()`；需要重新创建对应编号的 `Timer` 对象。
 
 **参数**
 

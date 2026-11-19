@@ -1,18 +1,18 @@
-# `VENC` Module API Manual
+# Video Encoding (media.vencoder) API Reference
 
 ## Overview
 
 This manual provides detailed information on the APIs of the K230_CanMV VENC module. Developers can use these APIs to perform video encoding and generate bitstreams at different resolutions and encoding formats. The VENC module needs to be used in conjunction with the camera module to implement encoding functionality.
 
-## API Overview
+## API Reference
 
 The VENC module provides the `Encoder` class, which contains the following methods:
 
-### Encoder.**init**
+### `Encoder.__init__`
 
 **Description**
 
-Constructor used to initialize the encoder instance.
+Constructor used to initialize the decoder instance.
 
 **Syntax**
 
@@ -22,17 +22,15 @@ encoder = Encoder()
 
 **Parameters**
 
-| Parameter Name | Description    | Input/Output |
-|----------|----------------|----------|
-| None     |||
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| Encoder object |  Encoder object   |
+| Return Value | Description |
+| --- | --- |
+| Encoder object | Encoder object |
 
-### `Encoder.SetOutBufs`
+### Encoder.SetOutBufs
 
 **Description**
 
@@ -46,23 +44,21 @@ Encoder.SetOutBufs(buf_num, width, height)
 
 **Parameters**
 
-| Parameter Name | Description         | Input/Output |
-|----------|----------------|-----------|
-| buf_num  | Number of output buffers | Input      |
-| width    | Width of encoded image   | Input      |
-| height   | Height of encoded image  | Input      |
+| Parameter | Description |
+| --- | --- |
+| buf_num | Number of output buffers |
+| width | Width of encoded image |
+| height | Height of encoded image |
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
 **Notes**
 
 **`Must be called before Encoder.Create()`**
 
-### `Encoder.Create`
+### Encoder.Create
 
 **Description**
 
@@ -76,21 +72,19 @@ Encoder.Create(chnAttr)
 
 **Parameters**
 
-| Parameter Name | Description               | Input/Output |
-|-----------|--------------------|-----------|
-| chnAttr   | Encoding channel attribute structure | Input      |
+| Parameter | Description |
+| --- | --- |
+| chnAttr | Encoded Channel Properties Structure |
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
 **Notes**
 
 The encoding channel number is automatically requested during `Create`, and can be obtained via `encoder.chn`. The channel is automatically released upon `Destroy`.
 
-### `Encoder.Start`
+### Encoder.Start
 
 **Description**
 
@@ -104,17 +98,13 @@ Encoder.Start()
 
 **Parameters**
 
-| Parameter Name | Description         | Input/Output |
-|----------|--------------|-----------|
-| None |||
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-### `Encoder.RequestIDR`
+### Encoder.RequestIDR
 
 **Description**
 
@@ -133,7 +123,7 @@ None.
 **Return Value**
 
 | Return Value | Description |
-|--------|------|
+| --- | --- |
 | None | Returns no value on a successful request; throws `OSError` if the underlying request fails. |
 
 **Notes**
@@ -142,7 +132,7 @@ None.
 - The request takes effect asynchronously; the call itself does not return encoded data.
 - If the receiving end needs to start decoding from a key frame, the H.264 SPS/PPS or H.265 VPS/SPS/PPS should also be sent.
 
-### `Encoder.SendFrame`
+### Encoder.SendFrame
 
 **Description**
 
@@ -156,22 +146,22 @@ Encoder.SendFrame(frame_info)
 
 **Parameters**
 
-| Parameter Name   | Description               | Input/Output |
-|------------|--------------------|-----------|
-| frame_info | Raw image information structure   | Input      |
+| Parameter | Description |
+| --- | --- |
+| frame_info | Raw image information structure |
 
 **Return Value**
 
-| Return Value | Description   |
-|--------|--------|
-| 0      | Success   |
-| Non-0    | Failure   |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-0 | Failure |
 
 **Notes**
 
 It can encode a complete frame of data or a variable-length data stream.
 
-### `Encoder.GetStream`
+### Encoder.GetStream
 
 **Description**
 
@@ -185,19 +175,19 @@ Encoder.GetStream(streamData, timeout=-1)
 
 **Parameters**
 
-| Parameter Name   | Description               | Input/Output |
-|------------|--------------------|-----------|
-| streamData | Encoded stream structure     | Output      |
-| timeout    | Timeout for obtaining the stream. Value range: [-1, +∞) -1: Blocking. 0: Non-blocking. Greater than 0: Timeout duration     | Input      |
+| Parameter | Description |
+| --- | --- |
+| streamData | encoding bitstream structure; input/output: output |
+| timeout | Timeout for obtaining the stream. Value range: [-1, +∞) -1: Blocking. 0: Non-blocking. Greater than 0: Timeout duration |
 
 **Return Value**
 
-| Return Value | Description   |
-|--------|--------|
-| 0      | Success   |
-| Non-0    | Failure   |
+| Return Value | Description |
+| --- | --- |
+| 0 | Success |
+| Non-0 | Failure |
 
-### `Encoder.ReleaseStream`
+### Encoder.ReleaseStream
 
 **Description**
 
@@ -211,17 +201,15 @@ Encoder.ReleaseStream(streamData)
 
 **Parameters**
 
-| Parameter Name   | Description               | Input/Output |
-|------------|--------------------|-----------|
-| streamData | Encoded stream structure     | Input      |
+| Parameter | Description |
+| --- | --- |
+| streamData | Encoded stream structure |
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-### `Encoder.Stop`
+### Encoder.Stop
 
 **Description**
 
@@ -235,17 +223,13 @@ Encoder.Stop()
 
 **Parameters**
 
-| Parameter Name | Description         | Input/Output |
-|----------|--------------|-----------|
-| None |||
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
-### `Encoder.Destroy`
+### Encoder.Destroy
 
 **Description**
 
@@ -259,29 +243,25 @@ Encoder.Destroy()
 
 **Parameters**
 
-| Parameter Name | Description         | Input/Output |
-|----------|--------------|-----------|
-| None |||
+None.
 
 **Return Value**
 
-| Return Value | Description    |
-|--------|---------|
-| None ||
+None.
 
 **Notes**
 
 `Destroy` automatically calls `kd_mpi_venc_release_chn` to release the encoding channel, and destroys the VB pool created by `SetOutBufs`. To use the encoder again, `SetOutBufs` must be called again to create a VB pool.
 
-## Data Structure Description
+## Data Types and Constants
 
-### `ChnAttrStr`
+### ChnAttrStr
 
 **Description**
 
 Encoding channel attribute structure.
 
-**Definition**
+**Syntax**
 
 ```python
 class ChnAttrStr:
@@ -299,25 +279,25 @@ class ChnAttrStr:
 
 **Members**
 
-| Member Name       | Description            |
-|----------------|-----------------|
-| payload_type   | Encoding format (h264/h265) |
-| profile        | Encoding Profile         |
-| pic_width      | Image width             |
-| pic_height     | Image height             |
-| gop_len        | Encoding GOP length        |
-| bit_rate       | Target bit rate, in Kbit/s, default `512` |
-| src_frame_rate        | Input frame rate      |
-| dst_frame_rate        | Output frame rate      |
-| mjpeg_quality_factor  | MJPEG encoding quality factor (image quality compression ratio parameter)   |
+| Member Name | Description |
+| --- | --- |
+| payload_type | Encoding format (h264/h265) |
+| profile | Encoding Profile |
+| pic_width | Image width |
+| pic_height | Image height |
+| gop_len | Encoding GOP length |
+| bit_rate | Target bit rate, in Kbit/s, default `512` |
+| src_frame_rate | Input frame rate |
+| dst_frame_rate | Output frame rate |
+| mjpeg_quality_factor | MJPEG encoding quality factor (image quality compression ratio parameter) |
 
-### `StreamData`
+### StreamData
 
 **Description**
 
 Stream structure.
 
-**Definition**
+**Syntax**
 
 ```python
 class StreamData:
@@ -332,20 +312,20 @@ class StreamData:
 
 **Members**
 
-| Member Name      | Description             |
-|---------------|-----------------|
-| data          | Stream data address     |
-| phy_addr      | Stream physical address     |
-| data_size     | Stream data size     |
-| stream_type   | Frame type           |
-| pts           | Presentation timestamp         |
-| pack_cnt      | Number of packs in the stream |
+| Member Name | Description |
+| --- | --- |
+| data | Stream data address |
+| phy_addr | Stream physical address |
+| data_size | Stream data size |
+| stream_type | Frame type |
+| pts | Presentation timestamp |
+| pack_cnt | Number of packs in the stream |
 
 **Notes**
 
-`VENC_PACK_CNT_MAX` indicates the maximum number of packs in the stream structure, currently set to 12.
+`VENC_PACK_CNT_MAX` represents the largest number of packs in the bitstream structure, currently set at 12.
 
-### `payload_type`
+### payload_type
 
 **Description**
 
@@ -353,12 +333,12 @@ Encoding format type.
 
 **Members**
 
-| Member Name               | Description           |
-|-----------------------|----------------|
-| PAYLOAD_TYPE_H264     | H.264 encoding format |
-| PAYLOAD_TYPE_H265     | H.265 encoding format |
+| Member Name | Description |
+| --- | --- |
+| PAYLOAD_TYPE_H264 | H.264 encoding format |
+| PAYLOAD_TYPE_H265 | H.265 encoding format |
 
-### `profile`
+### profile
 
 **Description**
 
@@ -366,14 +346,14 @@ Encoding Profile.
 
 **Members**
 
-| Member Name                | Description                   |
-|------------------------|------------------------|
-| H264_PROFILE_BASELINE  | H.264 Baseline Profile  |
-| H264_PROFILE_MAIN      | H.264 Main Profile      |
-| H264_PROFILE_HIGH      | H.264 High Profile      |
-| H265_PROFILE_MAIN      | H.265 Main Profile      |
+| Member Name | Description |
+| --- | --- |
+| H264_PROFILE_BASELINE | H.264 Baseline Profile |
+| H264_PROFILE_MAIN | H.264 Main Profile |
+| H264_PROFILE_HIGH | H.264 High Profile |
+| H265_PROFILE_MAIN | H.265 Main Profile |
 
-### `stream_type`
+### stream_type
 
 **Description**
 
@@ -381,13 +361,13 @@ Stream frame type.
 
 **Members**
 
-| Member Name            | Description       |
-|---------------------|------------|
-| STREAM_TYPE_HEADER   | Stream Header |
-| STREAM_TYPE_I       | I frame       |
-| STREAM_TYPE_P       | P frame       |
+| Member Name | Description |
+| --- | --- |
+| STREAM_TYPE_HEADER | Stream Header |
+| STREAM_TYPE_I | I frame |
+| STREAM_TYPE_P | P frame |
 
-## Example Programs
+## Usage Examples
 
 ### Example 1
 

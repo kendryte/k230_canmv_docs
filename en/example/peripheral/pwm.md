@@ -1,4 +1,4 @@
-# PWM Usage Tutorial
+# PWM Usage Example
 
 ## What is PWM?
 
@@ -24,50 +24,50 @@ The following example demonstrates how to use the K230's `PWM` module to perform
 - Dynamically adjust frequency and duty cycle
 - Release PWM channel resources
 
-### 1. Import Module and Initialize PWM
+### Import Module and Initialize PWM
 
 ```python
 from machine import PWM, Pin
 
-# Initialize PWM channel 0, set frequency to 1kHz, duty cycle to 50%
+# Initialize PWM channel 0, set the frequency to 1kHz and the duty cycle to 50%
 pwm0 = PWM(Pin(42), freq=1000, duty=50)
 ```
 
-- `PWM(channel number, frequency Hz, duty cycle %)`
+- `PWM (channel number, frequency Hz, duty cycle%)`
   Creates a PWM output for the specified channel, outputting a 1kHz square wave with a 50% duty cycle
 
-### 2. Dynamically Adjust Frequency and Duty Cycle
+### Dynamically Adjust Frequency and Duty Cycle
 
 ```python
-# Modify channel 0's output frequency to 2kHz
+# Modify the output frequency of channel 0 to 2kHz
 pwm0.freq(2000)
 
-# Modify duty cycle to 10%
+# Modify the duty cycle to 10%
 pwm0.duty(10)
 ```
 
 - `freq(x)`: Set output frequency (unit: Hz)
 - `duty(x)`: Set duty cycle (unit: %, range 0\~100)
 
-### 3. Release Channel Resources
+### Release Channel Resources
 
 ```python
-# Completely release channel 0, turn off output and free underlying resources
+# Fully release channel 0, disable the output, and free the underlying resources
 pwm0.deinit()
 ```
 
 - `deinit()`: Close the channel, free resources, suitable for exit scenarios or switching functions
 
-### 4. Example Output Waveform Description
+### Example Output Waveform Description
 
 Assume we set channel 0 to output a 1kHz, 50% duty cycle PWM waveform. The waveform is:
 
 ```text
 Period T = 1ms
-High level time = 0.5ms, Low level time = 0.5ms
+High-level duration = 0.5ms, low-level duration = 0.5ms
 ```
 
-```python
+```text
 |‾‾‾‾‾     ‾‾‾‾‾     ‾‾‾‾‾
 |     ‾‾‾‾‾     ‾‾‾‾‾     
 ```
@@ -76,19 +76,19 @@ If the duty cycle is adjusted to 10%, the waveform is as follows:
 
 ```text
 |‾     ‾     ‾     ‾
-|                         
+|                   
 ```
 
 ## PWM Channel Description
 
 | Channel Number | Module | Clock Sharing Group |
-|-  | - | - |
-| 0   | PWM0 | Group A |
-| 1   | PWM0 | Group A |
-| 2   | PWM0 | Group A |
-| 3   | PWM1 | Group B |
-| 4   | PWM1 | Group B |
-| 5   | PWM1 | Group B |
+| --- | --- | --- |
+| 0 | PWM0 | Group A |
+| 1 | PWM0 | Group A |
+| 2 | PWM0 | Group A |
+| 3 | PWM1 | Group B |
+| 4 | PWM1 | Group B |
+| 5 | PWM1 | Group B |
 
 > ⚠ Note: Channels in the same group share one frequency, but **the duty cycle can be set independently**
 

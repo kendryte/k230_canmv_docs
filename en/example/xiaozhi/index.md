@@ -1,4 +1,4 @@
-# Xiaozhi
+# Xiaozhi Voice Assistant Example
 
 ```{toctree}
 :maxdepth: 1

@@ -1,4 +1,4 @@
-# nncase
+# AI Inference Runtime API Manual
 
 ```{toctree}
 :maxdepth: 1

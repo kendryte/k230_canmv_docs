@@ -1,4 +1,4 @@
-# HTTP Server Example Explanation
+# HTTP Server Example
 
 ## Example Location
 
@@ -23,7 +23,7 @@ The browser and the development board must be on an interoperable network. In `w
 
 ## Code Flow
 
-### 1. Connect to Network and Obtain Service Address
+### Connect to Network and Obtain Service Address
 
 ```python
 netif, ip = connect_network(
@@ -37,7 +37,7 @@ netif, ip = connect_network(
 
 The returned `ip` is used to print the browser access address.
 
-### 2. Create Listening Socket
+### Create Listening Socket
 
 ```python
 s = socket.socket()
@@ -51,7 +51,7 @@ s.listen(5)
 - `SO_REUSEADDR` allows the port to be rebound quickly after the script restarts.
 - `listen(5)` starts listening for TCP connections; the parameter `5` is the upper limit of the queue waiting to process connections.
 
-### 3. Accept Browser Connection
+### Accept Browser Connection
 
 ```python
 while True:
@@ -67,7 +67,7 @@ while True:
 
 RT-Smart Socket's `accept()` returns `EAGAIN` when there is currently no connection. The example waits briefly and retries, while calling `os.exitpoint()` to keep the script exitable. After accepting the connection, the serial port prints the browser address, and then `read_request()` sets the client Socket to non-blocking mode.
 
-### 4. Read Complete Request Header
+### Read Complete Request Header
 
 ```python
 request = bytearray()
@@ -83,7 +83,7 @@ while len(request) < MAX_REQUEST_BYTES:
 
 The HTTP request header ends with an empty line, i.e., the byte sequence `\r\n\r\n`. A single `recv()` is not guaranteed to get the complete request, so the example appends each fragment to the `bytearray` until the request header is complete. The maximum request size is 4096 bytes, with a wait time of 2 seconds, to prevent abnormal clients from occupying the service indefinitely.
 
-### 5. Generate Device Status Page
+### Generate Device Status Page
 
 ```python
 info = network_info(netif)
@@ -95,7 +95,7 @@ system = os.uname()
 
 All dynamic values are first passed through `html_escape()` before being written into the response body, to prevent device names or request endpoint information from breaking the HTML structure.
 
-### 6. Return Response and Exit
+### Return Response and Exit
 
 ```python
 body = build_status_page(netif, client_address, counter)

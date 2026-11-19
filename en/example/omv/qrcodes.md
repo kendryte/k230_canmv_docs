@@ -1,4 +1,4 @@
-# QR Code Recognition Routine Explanation
+# QR Code Recognition Example
 
 ## Overview
 
@@ -13,7 +13,7 @@ If the recognition success rate is low, try adjusting the camera's mirror and fl
 ```
 
 ```python
-# QR Code Example
+# QR code example
 import time
 import os
 import gc
@@ -29,11 +29,11 @@ DETECT_HEIGHT = 480
 sensor = None
 
 try:
-    # Construct a Sensor object with default configuration
+    # Construct a Sensor object using the default configuration
     sensor = Sensor(width=DETECT_WIDTH, height=DETECT_HEIGHT)
-    # Reset the sensor
+    # Reset sensor
     sensor.reset()
-    # Set horizontal mirror
+    # Set horizontal mirroring
     # sensor.set_hmirror(False)
     # Set vertical flip
     # sensor.set_vflip(False)
@@ -42,11 +42,11 @@ try:
     # Set output format
     sensor.set_pixformat(Sensor.GRAYSCALE)
 
-    # Initialize the display. If the selected screen cannot be lit up, please refer to the K230_CanMV_Display module API manual in the API documentation for configuration.
-    # Use HDMI output, set to VGA
+    # Initialize the display. If the selected screen cannot light up, refer to the API manual for the K230_CanMV_Display module in the API documentation for configuration
+    # Use HDMI output and set it to VGA
     # Display.init(Display.LT9611, width=640, height=480, to_ide=True)
 
-    # Use HDMI output, set to 1080P
+    # Use HDMI output and set it to 1080P
     # Display.init(Display.LT9611, width=1920, height=1080, to_ide=True)
 
     # Use LCD output
@@ -65,7 +65,7 @@ try:
     while True:
         fps.tick()
 
-        # Check if should exit
+        # Check whether it should exit
         os.exitpoint()
         img = sensor.snapshot()
 
@@ -88,16 +88,16 @@ finally:
     # Stop sensor
     if isinstance(sensor, Sensor):
         sensor.stop()
-    # Deinitialize display
+    # Deinitialize the display
     Display.deinit()
 
     os.exitpoint(os.EXITPOINT_ENABLE_SLEEP)
     time.sleep_ms(100)
 
-    # Release media buffers
+    # Release the media buffer
     MediaManager.deinit()
 ```
 
-```{admonition} Tip
-For the specific interface definition, please refer to [find_qrcodes](../../api/openmv/image.md#find-qrcodes).
+```{admonition} Message
+For specific interface definitions, please refer to [find_qrcodes](../../api/openmv/image.md#find-qrcodes).
 ```

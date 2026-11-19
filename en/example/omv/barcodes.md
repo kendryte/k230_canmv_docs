@@ -1,4 +1,4 @@
-# Barcode Recognition Routine Explanation
+# Barcode Recognition Examples
 
 ## Overview
 
@@ -15,7 +15,7 @@ If the recognition success rate is low, try adjusting the camera's mirror and fl
 ```
 
 ```python
-# Barcode detection example
+# 条形码检测示例
 import time
 import math
 import os
@@ -26,7 +26,7 @@ from media.sensor import *
 from media.display import *
 from media.media import *
 
-# Function: Get the name of the barcode type
+# 函数: 获取条形码类型的名称
 def barcode_name(code):
     barcode_types = {
         image.EAN2: "EAN2",
@@ -46,29 +46,29 @@ def barcode_name(code):
         image.CODE93: "CODE93",
         image.CODE128: "CODE128",
     }
-    return barcode_types.get(code.type(), "Unknown Barcode")
+    return barcode_types.get(code.type(), "未知条形码")
 
-# Define image detection width and height
+# 定义图像检测宽高
 DETECT_WIDTH = 640
 DETECT_HEIGHT = 480
 
 sensor = None
 
 try:
-    # Construct Sensor object using default configuration
+    # 使用默认配置构造 Sensor 对象
     sensor = Sensor(width=DETECT_WIDTH, height=DETECT_HEIGHT)
-    # Reset sensor
+    # 重置 sensor
     sensor.reset()
-    # Set output size and format
+    # 设置输出大小和格式
     sensor.set_framesize(width=DETECT_WIDTH, height=DETECT_HEIGHT)
     sensor.set_pixformat(Sensor.GRAYSCALE)
 
-    # Initialize display
+    # 初始化显示
     Display.init(Display.VIRT, width=DETECT_WIDTH, height=DETECT_HEIGHT, fps=100)
 
-    # Initialize media manager
+    # 初始化媒体管理器
     MediaManager.init()
-    # Start sensor
+    # 启动 sensor
     sensor.run()
 
     fps = time.clock()
@@ -76,13 +76,13 @@ try:
     while True:
         fps.tick()
 
-        # Check if should exit
+        # 检查是否应该退出
         os.exitpoint()
         img = sensor.snapshot()
 
-        # Recognize barcodes in the image
+        # 识别图像中的条形码
         for code in img.find_barcodes():
-            img.draw_rectangle([v for v in code.rect()], color=(255, 0, 0))  # Draw a rectangle around the recognized barcode
+            img.draw_rectangle([v for v in code.rect()], color=(255, 0, 0))  # 在识别到的条形码周围绘制矩形
             print_args = (
                 barcode_name(code), 
                 code.payload(), 
@@ -90,27 +90,27 @@ try:
                 code.quality(), 
                 fps.fps()
             )
-            print("Barcode %s, Content \"%s\", Rotation %f (degrees), Quality %d, FPS %f" % print_args)
+            print("条形码 %s, 内容 \"%s\", 旋转 %f (度), 质量 %d, FPS %f" % print_args)
 
-        # Draw the result onto the screen
+        # 将结果绘制到屏幕上
         Display.show_image(img)
         gc.collect()
 
 except KeyboardInterrupt:
-    print("User stopped")
+    print("用户停止")
 except BaseException as e:
-    print(f"Exception '{e}'")
+    print(f"异常 '{e}'")
 finally:
-    # Stop sensor
+    # 停止 sensor
     if isinstance(sensor, Sensor):
         sensor.stop()
-    # Destroy display
+    # 销毁 display
     Display.deinit()
 
     os.exitpoint(os.EXITPOINT_ENABLE_SLEEP)
     time.sleep_ms(100)
 
-    # Release media buffers
+    # 释放媒体缓冲区
     MediaManager.deinit()
 ```
 
@@ -126,6 +126,6 @@ finally:
   - Print detailed barcode information, including type, content, rotation angle, quality, and current frame rate.
 - **Exception handling**: Catch user interruption or other exceptions to ensure the sensor stops properly and resources are released.
 
-```{admonition} Tip
-For specific interface definitions, please refer to [find_barcodes](../../api/openmv/image.md#find-barcodes).
+```{admonition} Message
+For specific interface definitions, please refer to [find_barcodes](../../api/openmv/image.md#find_barcodes).
 ```

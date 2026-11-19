@@ -1,4 +1,4 @@
-# HTTP Client Routine Explanation
+# HTTP Client Example
 
 ## Routine Location
 
@@ -23,7 +23,7 @@ The HTTP client requires internet access and proper DNS resolution. When using a
 
 ## Code Flow
 
-### 1. Connect to the Network
+### Connect to the Network
 
 ```python
 netif, _ = connect_network(
@@ -37,7 +37,7 @@ netif, _ = connect_network(
 
 `connect_network()` waits for the interface to obtain a valid IP and sets it as the default uplink interface. An exception is thrown if the network is not ready within `NETWORK_TIMEOUT` seconds, and the HTTP request will not proceed.
 
-### 2. Resolve the Server Address
+### Resolve the Server Address
 
 ```python
 ai = socket.getaddrinfo("www.baidu.com", 80)
@@ -46,7 +46,7 @@ addr = ai[0][-1]
 
 The routine retries DNS resolution up to 3 times. The `Address infos` in the serial console is the resolution result, and `Connect address` is the actual address used by this connection.
 
-### 3. Establish a TCP Connection
+### Establish a TCP Connection
 
 ```python
 s = socket.socket()
@@ -55,7 +55,7 @@ s.connect(addr)
 
 HTTP/1.0 runs on TCP, so you must first connect to the server's port `80`.
 
-### 4. Send and Receive Using the File Stream Interface
+### Send and Receive Using the File Stream Interface
 
 ```python
 s = s.makefile("rwb", 0)
@@ -65,7 +65,7 @@ print(s.read())
 
 `makefile()` wraps the Socket into a stream that can call `read()` and `write()`. After the HTTP/1.0 request is complete, the server closes the connection, so `read()` can read until the response ends.
 
-### 5. Send and Receive Using the Regular Socket Interface
+### Send and Receive Using the Regular Socket Interface
 
 ```python
 s.send(b"GET /index.html HTTP/1.0\r\n\r\n")

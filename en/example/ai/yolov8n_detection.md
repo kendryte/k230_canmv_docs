@@ -1,4 +1,4 @@
-# YOLOv8 Detection Example
+# YOLOv8n Object Detection Example
 
 ## Overview
 

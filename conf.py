@@ -26,6 +26,7 @@ root_doc = os.getenv("ROOT_DOC") or "index"
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
+    "html_anchor_refs",
     "sphinx_copybutton",
     "myst_parser",
     "sphinx.ext.mathjax",

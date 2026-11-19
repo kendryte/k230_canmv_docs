@@ -1,13 +1,13 @@
-# Multimedia Routine Explanation
+# Multimedia Application Examples
 
 ```{toctree}
 :maxdepth: 1
 
 sensor.md
 display.md
-audio.md
 video.md
-webrtc.md
+audio.md
 mjpeg.md
+webrtc.md
 lvgl.md
 ```

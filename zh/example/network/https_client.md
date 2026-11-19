@@ -1,4 +1,4 @@
-# HTTPS Client 例程讲解
+# HTTPS 客户端示例
 
 ## 例程位置
 
@@ -33,7 +33,7 @@ NETWORK_TIMEOUT = 20
 
 ## 底层 TLS 版本
 
-### 1. 解析并连接 HTTPS 端口
+### 解析并连接 HTTPS 端口
 
 ```python
 addr = usocket.getaddrinfo("www.baidu.com", 443)[0][-1]
@@ -43,7 +43,7 @@ sock.connect(addr)
 
 HTTPS 默认使用 TCP `443` 端口。此时只完成了 TCP 连接，尚未建立加密通道。
 
-### 2. 包装 TLS Socket
+### 包装 TLS Socket
 
 ```python
 ssl_sock = ussl.wrap_socket(sock, server_hostname="www.baidu.com")
@@ -52,7 +52,7 @@ ssl_sock = ussl.wrap_socket(sock, server_hostname="www.baidu.com")
 `server_hostname` 会在 TLS 握手中提供 SNI。多个网站共享同一 IP 时，服务器依靠
 SNI 选择对应证书和站点。
 
-### 3. 发送 HTTP 请求并循环读取
+### 发送 HTTP 请求并循环读取
 
 ```python
 ssl_sock.write(

@@ -1,4 +1,4 @@
-# USB HID Examples
+# USB HID Usage Example
 
 ## Overview
 
@@ -208,7 +208,7 @@ while True:
 
 ## Common Usage Suggestions
 
-### 1. Use Auto-Reconnect
+### Use Auto-Reconnect
 
 It is recommended to enable this when creating the object:
 
@@ -218,12 +218,12 @@ kbd = Keyboard(timeout_ms=1000, auto_reconnect=True)
 
 This way, after the USB HID device is unplugged, subsequent `poll()`, `read()`, `info()` calls will attempt to automatically recover.
 
-### 2. Distinguish Between Raw Keys and Parsed Characters
+### Distinguish Between Raw Keys and Parsed Characters
 
 - For shortcut keys, game controls, or raw key handling, use `events`
 - For text input, use `chars` and `text`
 
-### 3. Handle Timeout Returns
+### Handle Timeout Returns
 
 - `poll(timeout_ms)`: returns `False` on timeout
 - `read(timeout_ms)`: returns `None` on timeout

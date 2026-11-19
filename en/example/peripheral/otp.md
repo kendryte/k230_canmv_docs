@@ -1,4 +1,4 @@
-# OTP Usage Tutorial
+# OTP Usage Examples
 
 ## What is OTP?
 
@@ -9,7 +9,7 @@ OTP content is usually related to device security status, and read results may c
 ## K230 OTP Features
 
 | Feature | Description |
-| - | - |
+| --- | --- |
 | Instance model | `OTP()` returns a singleton object, multiple calls return the same instance |
 | Address range | `0x000` to `0xFFF` |
 | Address alignment | Address must be 4-byte aligned |
@@ -40,15 +40,15 @@ def lock_name(lock):
 
 otp = OTP()
 
-# OTP is a singleton object, calling OTP() again returns the same object.
+# OTP 是单例对象，再次调用 OTP() 会返回同一个对象。
 print("same OTP object:", otp is OTP())
 
-# Read data from a 4-byte aligned OTP address.
-# Up to 1024 bytes can be read at a time, and cannot cross the 0x400 boundary.
+# 从 4 字节对齐的 OTP 地址读取数据。
+# 单次最多读取 1024 字节，且不能跨越 0x400 边界。
 data = otp.read(0x000, 32)
 print("OTP[0x000:0x020]:", binascii.hexlify(data))
 
-# Query the lock status of 4-byte aligned addresses.
+# 查询 4 字节对齐地址的锁状态。
 for addr in (0x000, 0x004, 0x400, 0xC00):
     lock = otp.get_lock(addr)
     print("OTP[0x%03x] lock: %s (%d)" % (addr, lock_name(lock), lock))
@@ -57,7 +57,7 @@ for addr in (0x000, 0x004, 0x400, 0xC00):
 ## Interface Description
 
 | Method Name | Description |
-| - | - |
+| --- | --- |
 | `OTP()` | Get the OTP singleton object |
 | `read(addr, length)` | Read byte data from the specified OTP address |
 | `get_lock(addr)` | Query the OTP lock status of the specified address |
@@ -76,10 +76,10 @@ for addr in (0x000, 0x004, 0x400, 0xC00):
 ## Lock Status Description
 
 | Constant | Value | Meaning |
-| - | - | - |
+| --- | --- | --- |
 | `OTP.NA` | 0 | No Access, not accessible |
-| `OTP.RO` | 1 | Read Only |
-| `OTP.RW` | 2 | Read Write |
+| `OTP.RO` | 1 | Read Only, read-only |
+| `OTP.RW` | 2 | Read Write, readable and writable |
 
 ## Notes
 

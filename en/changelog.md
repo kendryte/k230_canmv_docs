@@ -1,9 +1,9 @@
-# Version Notes
+# Changelog
 
 ## Version Information
 
 | Product | Version | Release Date |
-|----------|--------|----------|
+| --- | --- | --- |
 | K230 CanMV | V0.2.0 | 2023-11-23 |
 | K230 CanMV | V0.3.0 | 2023-12-28 |
 | K230 CanMV | V0.4.0 | 2024-01-26 |
@@ -26,15 +26,15 @@ None
 When performing AI development, the version correspondence between k230_sdk and nncase is shown in the table below. Please pay attention to the version correspondence when compiling images and using nncase to convert kmodel.
 
 | Canmv(micropython) Version | K230 SDK Version | nncase Version | Remarks |
-| -------------| ------------- | ----------- |  ---- |
-| 0.2.0        | 1.1.0         | 2.4.0       |  -    |
-| 0.3.0        | 1.1.0         | 2.4.0       |  -    |
-| 0.4.0        | 1.3.0         | 2.7.0       |  -    |
-| 0.5.0        | 1.4.0         | 2.8.0       |  -    |
-| 0.6.0        | 1.5.0         | 2.8.1       |  -    |
-| 0.7.0        | 1.6.0         | 2.8.3       |  -    |
-| 1.0.0        | 1.6.0         | 2.8.3       |  -    |
-| 1.1.0        | -             | 2.9.0       |  -    |
+| --- | --- | --- | --- |
+| 0.2.0 | 1.1.0 | 2.4.0 | - |
+| 0.3.0 | 1.1.0 | 2.4.0 | - |
+| 0.4.0 | 1.3.0 | 2.7.0 | - |
+| 0.5.0 | 1.4.0 | 2.8.0 | - |
+| 0.6.0 | 1.5.0 | 2.8.1 | - |
+| 0.7.0 | 1.6.0 | 2.8.3 | - |
+| 1.0.0 | 1.6.0 | 2.8.3 | - |
+| 1.1.0 | - | 2.9.0 | - |
 
 ## Version Feature Statistics
 

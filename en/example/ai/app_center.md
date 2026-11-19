@@ -1,4 +1,4 @@
-# App Center
+# App Center Guide
 
 ## Introduction
 
@@ -17,7 +17,7 @@ Key features:
 
 ## How to Run
 
-Open CanMV IDE K230, select `File(F)` -> `Open File` in the top-left corner, choose **This PC->CanMV->sdcard->examples->28-APP_CENTER->main.py**, and click the run button in the bottom-left corner of the IDE.
+Open CanMV IDE K230, select upper left corner `& File` -> `Open file`, Selection **This computer - >CanMV->sdcard->examples->28- APP_CENTER -> main.py**, Click the IDE to run a button at the lower left corner.
 
 If you want the App Center to launch automatically at boot, copy `main.py` to the root of `/sdcard` (or refer to [How to set a debugged script to auto-start](../../ai_dev_doc.md#faq-script-autostart)).
 
@@ -26,14 +26,14 @@ If you want the App Center to launch automatically at boot, copy `main.py` to th
 The App Center requires a **touch screen** for interaction. When using HDMI output without a touch device, the interface can be displayed but cannot be selected. The IDE's virtual touch is also supported—you can click directly on the IDE screen.
 ```
 
-```{admonition} Tip
+```{admonition} Message
 The App Center loads fonts from `/sdcard/examples/15-LVGL/data/font/` and icons from `/sdcard/examples/utils/icons/`. If these directories are missing, the interface will display abnormally—please make sure the image is complete.
 ```
 
 ## Built-in App List
 
 | Category | Apps |
-|------|------|
+| --- | --- |
 | Face | Face Detection, Face Registration, Face Recognition, Face Keypoints, Face Pose, Face Parsing, Face 3D Mesh, Face Liveness Detection |
 | Person | Person Detection, Person Keypoint Detection, Person Segmentation, Fall Detection |
 | Hand | Palm Detection, Palm Keypoint Classification, Dynamic Gesture Recognition |
@@ -44,12 +44,12 @@ The App Center loads fonts from `/sdcard/examples/15-LVGL/data/font/` and icons 
 | CV (OpenMV) | Edge Detection, Line Detection, Circle Detection, Rectangle Detection |
 | System | System Information, Wi-Fi Configuration |
 
-See `DEMO_REGISTRY` in `runner.py` for the full registry.
+The full registration form is shown in `runner.py` for `DEMO_REGISTRY`.
 
 ## Code Structure
 
 | File | Responsibility |
-|------|------|
+| --- | --- |
 | `main.py` | Entry point and main loop. Initializes display, LVGL, touch; drives the home page and app switching |
 | `config.py` | Global constants: display configuration, theme colors, resource paths. `DISPLAY_TYPE=None` means the screen is auto-selected based on the development board model; `main.py` backfills `DISPLAY_WIDTH/HEIGHT` with the actual resolution after `Display.init()` |
 | `center.py` | Home page icon grid and pagination |
@@ -68,7 +68,7 @@ See `DEMO_REGISTRY` in `runner.py` for the full registry.
 Every app inherits `app_contract.Application` (AI apps usually also inherit `AIBase`), and implements the following methods to be schedulable by the App Center:
 
 | Member | Description |
-|------|------|
+| --- | --- |
 | `name` | App display name |
 | `model_path` | kmodel path; the file's existence will be checked before launch |
 | `required_files` | List of other required resource files (such as anchors, dictionaries); same existence check applies |
@@ -87,11 +87,11 @@ The `Application` base class **deliberately does not involve** Sensor, Media, KP
 ### Adding Your Own App
 
 1. Create a new `demo_myapp.py`, define a class that inherits `Application` (and `AIBase` if AI inference is needed), referring to `demo_face_detect.py`.
-2. Add a line in `DEMO_REGISTRY` of `runner.py`: `"myapp": ("demo_myapp", "MyAppDemo")`.
-3. In `SHORT_MAP` of `center.py`, add a two-letter abbreviation for it (used as a placeholder when no icon file is available).
+2. Yes. `runner.py` It's... `DEMO_REGISTRY` Insert the following line: `"myapp": ("demo_myapp", "MyAppDemo")`.
+3. Yes. `center.py` It's... `SHORT_MAP` in which you can insert a two-letter acronym (for placeholders when no icon file is available).
 4. Add Chinese and English names in `i18n.py`.
 
-```{admonition} Tip
+```{admonition} Message
 App modules are **imported on demand** (`runner._load_demo` uses `__import__`), so a broken optional app will not affect the App Center itself or the loading of other apps.
 ```
 

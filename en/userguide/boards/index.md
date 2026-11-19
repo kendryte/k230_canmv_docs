@@ -1,4 +1,4 @@
-# Get Development Board
+# Board Selection Guide
 
 CanMV K230 supports development boards based on K230 and K230D chips, users can choose according to their needs
 

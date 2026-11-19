@@ -1,4 +1,4 @@
-# HTTPS Client Example Walkthrough
+# HTTPS Client Example
 
 ## Example Location
 
@@ -35,7 +35,7 @@ should also make sure the device time is correct first.
 
 ## Low-level TLS Version
 
-### 1. Resolve and Connect to the HTTPS Port
+### Resolve and Connect to the HTTPS Port
 
 ```python
 addr = usocket.getaddrinfo("www.baidu.com", 443)[0][-1]
@@ -46,7 +46,7 @@ sock.connect(addr)
 HTTPS uses TCP port `443` by default. At this point, only the TCP connection has
 been established; the encrypted channel has not yet been set up.
 
-### 2. Wrap the TLS Socket
+### Wrap the TLS Socket
 
 ```python
 ssl_sock = ussl.wrap_socket(sock, server_hostname="www.baidu.com")
@@ -56,7 +56,7 @@ ssl_sock = ussl.wrap_socket(sock, server_hostname="www.baidu.com")
 the same IP, the server relies on SNI to select the corresponding certificate and
 site.
 
-### 3. Send the HTTP Request and Read in a Loop
+### Send the HTTP Request and Read in a Loop
 
 ```python
 ssl_sock.write(

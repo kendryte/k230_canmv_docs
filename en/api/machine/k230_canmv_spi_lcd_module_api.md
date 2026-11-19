@@ -1,98 +1,126 @@
-# `SPI_LCD` Module API Manual
+# SPI Display (machine.SPI_LCD) API Reference
 
 ## Overview
 
 The `SPI_LCD` module provides interfaces for interacting with LCD displays via the SPI bus, including screen initialization, drawing, text display, and other operations.
 
-## API Introduction
+## API Reference
 
 ### Constructor
+
+**Description**
+
+Initializes a SPI_LCD object to create a connection to the specified SPI bus and pin.
+
+**Syntax**
 
 ```python
 SPI_LCD(spi: SPI, dc: Pin, cs: Pin = None, rst: Pin = None, bl: Pin = None, type: int = SPI_LCD.ST7789)
 ```
 
-Initialize a `SPI_LCD` object, creating a connection with the specified SPI bus and pins.
+**Parameters**
 
-**Parameters**:
+| Parameter Name | Description |
+| --- | --- |
+| `spi` | SPI object for communication with LCD |
+| `dc` | Data/command control pin |
+| `cs` | (optional) pin. Software is strongly recommended `CS` |
+| `rst` | (optional) resetpin |
+| `bl` | (optional) Backlight |
+| `type` | LCD type (e.g. `SPI_LCD.ST7789`) |
 
-- `spi`: SPI object, used to communicate with the LCD.
-- `dc`: Data/Command control pin.
-- `cs`: (Optional) Chip select pin. It is strongly recommended to use software `CS`.
-- `rst`: (Optional) Reset pin.
-- `bl`: (Optional) Backlight pin.
-- `type`: LCD type (e.g., `SPI_LCD.ST7789`).
-
-**Returns**:
+**Return Value**
 
 - `SPI_LCD` object.
 
-### `configure` Method
+### configure
+
+**Description**
+
+Configure the basic parameters of the LCD display.
+
+**Syntax**
 
 ```python
 lcd.configure(width, height, hmirror=False, vflip=False, bgr=False)
 ```
 
-Configure the basic parameters of the LCD display.
+**Parameters**
 
-**Parameters**:
+| Parameter Name | Description |
+| --- | --- |
+| `width` | Screen width |
+| `height` | Screen height |
+| `hmirror` | (optional) Whether to enable horizontal mirroring, default `False` |
+| `vflip` | (optional) Whether to enable vertical flipping, default `False` |
+| `bgr` | (optional) Whether to enable BGR color format. When `True`, the screen is set to `BGR565`; when `False`, the screen is set to `RGB565`, default `False` |
 
-- `width`: Screen width.
-- `height`: Screen height.
-- `hmirror`: (Optional) Whether to enable horizontal mirroring, default is `False`.
-- `vflip`: (Optional) Whether to enable vertical flipping, default is `False`.
-- `bgr`: (Optional) Whether to enable BGR color format. When `True`, the screen is set to `BGR565`; when `False`, the screen is set to `RGB565`. Default is `False`.
-
-**Returns**:
+**Return Value**
 
 - No return value.
 
-```{admonition} Note
+```{admonition} Message
 Module parameters must be configured before init.
 ```
 
-### `init` Method
+### init
+
+**Description**
+
+Initialize the LCD screen.
+
+**Syntax**
 
 ```python
 lcd.init(custom_command=False)
 ```
 
-Initialize the LCD screen.
+**Parameters**
 
-**Parameters**:
+| Parameter | Description |
+| --- | --- |
+| `custom_command` | Default to `False` will automatically send command initialization screen (HD24019C18), and if `True`, the user will need `commnand` for initialization screen |
 
-- `custom_command`: (Optional) Default is `False`, which automatically sends commands to initialize the screen (HD24019C18). If `True`, the user needs to use `command` to initialize the screen.
-
-**Returns**:
+**Return Value**
 
 - img: `Image` object, which the user can use as a buffer for image drawing operations.
 
-### `command` Method
+### command
+
+**Description**
+
+Send a command to the LCD.
+
+**Syntax**
 
 ```python
 lcd.command(cmd, data)
 ```
 
-Send a command to the LCD.
+**Parameters**
 
-**Parameters**:
+| Parameter | Description |
+| --- | --- |
+| `cmd` | Command to send |
+| `data` | Data to transmit |
 
-- `cmd`: The command to send.
-- `data`: The data to transmit.
-
-**Returns**:
+**Return Value**
 
 - No return value.
 
-### `deinit` Method
+### deinit
+
+**Description**
+
+Shut down and release the LCD display.
+
+**Syntax**
 
 ```python
 lcd.deinit()
 ```
 
-Shut down and release the LCD display.
-
-**Returns**:
+**Return Value**
 
 - No return value.
 
@@ -104,7 +132,7 @@ lcd.width()
 
 Get the width of the LCD.
 
-**Returns**:
+**Return Value**
 
 - The width value.
 
@@ -114,7 +142,7 @@ lcd.height()
 
 Get the height of the LCD.
 
-**Returns**:
+**Return Value**
 
 - The height value.
 
@@ -130,15 +158,19 @@ These methods return whether horizontal mirroring, vertical flipping, and BGR co
 
 Pass `True` or `False` as a parameter to set the property; if no parameter is passed, the current configuration is returned.
 
-#### `get_direction` Method
+#### get_direction
+
+**Description**
+
+Get the current configured direction register value, usually `0x36`.
+
+**Syntax**
 
 ```python
 lcd.get_direction()
 ```
 
-Get the current configured direction register value, usually `0x36`.
-
-**Returns**:
+**Return Value**
 
 - The value of the direction register.
 
@@ -150,11 +182,13 @@ lcd.light(value)
 
 Sets the LCD backlight brightness.
 
-**Parameters**:
+**Parameters**
 
-- `value`: Brightness value (0-100).
+| Parameter | Description |
+| --- | --- |
+| `value` | Brightness value (0-100). |
 
-**Returns**:
+**Return Value**
 
 - No return value.
 
@@ -173,14 +207,14 @@ lcd.pixel(x, y, color)
 
 Draws a pixel at the specified position.
 
-`get`, `set`, and `pixel` all operate on the `Image` returned by `init`, and `show` must be called to display it on the screen.
+`get` and `set`, `pixel` It's all about the operation. `init` Back at time `Image`, need call `show` Only show on screen
 
-**Parameters**:
+**Parameters**
 
 - `x`, `y`: Coordinates of the pixel.
 - `color`: Color of the pixel.
 
-**Returns**:
+**Return Value**
 
 - No return value.
 
@@ -192,13 +226,15 @@ lcd.fill(color)
 
 Fills the entire screen with the specified color.
 
-`fill` operates on the `Image` returned by `init`, and `show` must be called to display it on the screen.
+`fill` is an operation that returns `Image` when `init` is required to call `show` to display on screen
 
-**Parameters**:
+**Parameters**
 
-- `color`: Fill color.
+| Parameter Name | Description |
+| --- | --- |
+| `color` | Fills the colour. |
 
-**Returns**:
+**Return Value**
 
 - No return value.
 
@@ -212,13 +248,15 @@ lcd.show_image(img=None, x = 0, y = 0)
 Displays an image on the LCD.
 If `img` is not passed, the internal image buffer will be displayed.
 
-**Parameters**:
+**Parameters**
 
-- `img`: (Optional) The image object to be displayed.
-- `x`: (Optional) The starting coordinate for displaying the image.
-- `y`: (Optional) The starting coordinate for displaying the image.
+| Parameter | Description |
+| --- | --- |
+| `img` | (optional) the object of the image to be displayed. |
+| `x` | (optional) Show the starting coordinates of the image |
+| `y` | (optional) Show the starting coordinates of the image |
 
-**Returns**:
+**Return Value**
 
 - No return value.
 
@@ -226,7 +264,7 @@ If `img` is not passed, the internal image buffer will be displayed.
 
 `SPI_LCD.ST7789`: `ST7789` controller, 4-wire `SPI` interface
 
-## Example Code
+## Usage Example
 
 ### Display characters on the screen
 
@@ -236,17 +274,17 @@ from machine import FPIOA, Pin, SPI, SPI_LCD
 
 fpioa = FPIOA()
 
-# Use gpio 19 to connect to the screen cs pin
+# 使用 gpio 19 接屏幕 cs脚
 fpioa.set_function(19, FPIOA.GPIO19)
 pin_cs = Pin(19, Pin.OUT, pull=Pin.PULL_NONE, drive=15)
 pin_cs.value(1)
 
-# Use gpio 20 to connect to the screen dc pin
+# 使用 gpio 20 接屏幕 dc 脚
 fpioa.set_function(20, FPIOA.GPIO20)
 pin_dc = Pin(20, Pin.OUT, pull=Pin.PULL_NONE, drive=15)
 pin_dc.value(1)
 
-# Use gpio 44 to connect to the screen reset pin
+# 使用 gpio 44 接屏幕 reset 脚
 fpioa.set_function(44, FPIOA.GPIO44, pu = 1)
 pin_rst = Pin(44, Pin.OUT, pull=Pin.PULL_UP, drive=15)
 
@@ -273,6 +311,6 @@ img.draw_string_advanced(0,80,32, "BLUE, 你好世界~", color = (0, 0, 255))
 lcd.show()
 ```
 
-This example will display the `你好世界~` string in red, green, and blue colors on the screen
+The routine shows three colours of red and blue on the screen. `Hello, world.` String
 
 ![hello-world](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/2011bf1b1263.jpg)

@@ -1,4 +1,4 @@
-# TCP Client Example Explanation
+# TCP Client Example
 
 ## Example Location
 
@@ -28,7 +28,7 @@ Change `192.168.1.110` to the computer's IP address, and change `8080` to the TC
 
 ## Code Flow
 
-### 1. Connect to the Network
+### Connect to the Network
 
 ```python
 netif, _ = connect_network(
@@ -42,7 +42,7 @@ netif, _ = connect_network(
 
 The common network library is responsible for selecting the network interface, waiting for an IP address, and setting the default uplink, so applications do not need to hardcode the netdev name.
 
-### 2. Create the TCP Socket and Resolve the Address
+### Create the TCP Socket and Resolve the Address
 
 ```python
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
@@ -51,7 +51,7 @@ addr = socket.getaddrinfo("192.168.1.110", 8080)[0][-1]
 
 `AF_INET` selects IPv4, and `SOCK_STREAM` selects a connection-oriented, reliable, and ordered TCP byte stream. `getaddrinfo()` works for both IPv4 strings and domain names.
 
-### 3. Connect to the Server
+### Connect to the Server
 
 ```python
 s.connect(addr)
@@ -59,7 +59,7 @@ s.connect(addr)
 
 TCP must complete the connection before data can be sent. A "connection refused" usually means the destination address is reachable, but no service is listening on the corresponding port; a "connection timeout" is typically related to the address, routing, or firewall.
 
-### 4. Continuously Send Messages
+### Continuously Send Messages
 
 ```python
 for i in range(10):
@@ -68,9 +68,10 @@ for i in range(10):
     time.sleep(0.2)
 ```
 
-The example sends a message with a sequence number every `0.2` seconds. TCP is a byte stream and does not preserve message boundaries from individual `write()` calls; the example uses `\r\n` so the receiving end can conveniently display or split the data by line.
+The example sends a message with a sequence number every `0.2` seconds. TCP is a byte stream and does not preserve message boundaries from individual `write()`
+calls; the example uses `\r\n` so the receiving end can conveniently display or split the data by line.
 
-### 5. Close the Connection
+### Close the Connection
 
 After sending is complete, the script waits for 1 second, then calls `s.close()` to release the connection and prints `end`.
 

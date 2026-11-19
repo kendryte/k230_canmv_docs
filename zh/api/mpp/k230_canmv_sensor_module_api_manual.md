@@ -1,4 +1,4 @@
-# `Sensor` 模块 API 手册
+# 视频采集（media.sensor）API 参考
 
 ```{attention}
 该模块自固件版本 V0.7 起发生了较大改动，若使用 V0.7 之前的固件，请参考旧版本文档。
@@ -14,7 +14,7 @@ CanMV K230 平台的 `sensor` 模块负责图像采集与数据处理。该模�
 
 CanMV K230 的 `sensor` 模块最多支持三路图像传感器的同时接入，每一路均可独立完成图像数据的采集、捕获和处理。此外，每个视频通道可并行输出三路图像数据供后端模块进行进一步处理。实际应用中，具体支持的传感器数量、输入分辨率和输出通道数将受限于开发板的硬件配置和内存大小，因此需根据项目需求进行综合评估。
 
-## API 介绍
+## API 参考
 
 ### 构造函数
 
@@ -34,14 +34,14 @@ sensor = Sensor(id=None, width=1920, height=1080, fps=60, lane_pref=VICAP_MIPI_2
 
 **参数**
 
-| 参数名称 | 描述 | 输入/输出 | 说明 |
-|----------|------|-----------|------|
-| id | `csi` 端口，支持 `0-2`，具体端口请参考硬件原理图 | 输入 | 可选，不同型号开发板的默认值不同 |
-| width | `sensor` 最大输出图像宽度（探测提示） | 输入 | 可选，默认 `1920` |
-| height | `sensor` 最大输出图像高度（探测提示） | 输入 | 可选，默认 `1080` |
-| fps | `sensor` 最大输出图像帧率（探测提示） | 输入 | 可选，默认 `60` |
-| lane_pref | 自动探测时的 MIPI lane 偏好 | 输入 | 可选，默认 `VICAP_MIPI_2LANE`。取值见 [lane_pref](#lane-pref) |
-| type | 固定传感器类型枚举；指定后跳过自动探测 | 输入 | 可选 |
+| 参数名称 | 描述 |
+| --- | --- |
+| id | `csi` 端口，支持 `0-2`，具体端口请参考硬件原理图；可选，不同型号开发板的默认值不同 |
+| width | `sensor` 最大输出图像宽度（探测提示）；可选，默认 `1920` |
+| height | `sensor` 最大输出图像高度（探测提示）；可选，默认 `1080` |
+| fps | `sensor` 最大输出图像帧率（探测提示）；可选，默认 `60` |
+| lane_pref | 自动探测时的 MIPI lane 偏好；可选，默认 `VICAP_MIPI_2LANE`。取值见 [lane_pref](#lane_pref) |
+| type | 固定传感器类型枚举；指定后跳过自动探测；可选 |
 
 ```{note}
 `lane_pref` 取值仅为 `VICAP_MIPI_ANY` / `VICAP_MIPI_2LANE` / `VICAP_MIPI_4LANE`（0/1/2）；非法值会抛出 `ValueError`。
@@ -49,11 +49,11 @@ sensor = Sensor(id=None, width=1920, height=1080, fps=60, lane_pref=VICAP_MIPI_2
 
 **返回值**
 
-| 返回值     | 描述                  |
-|------------|-----------------------|
-| Sensor 对象 | 传感器对象            |
+| 返回值 | 描述 |
+| --- | --- |
+| Sensor 对象 | 传感器对象 |
 
-**举例**
+**示例**
 
 ```python
 from media.sensor import *
@@ -82,17 +82,13 @@ sensor.reset()
 
 **参数**
 
-| 参数名称 | 描述 | 输入/输出 |
-|----------|------|-----------|
-| 无       |      |           |
+无。
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
-**举例**
+**示例**
 
 ```python
 # 初始化 sensor 设备 0 以及传感器 OV5647
@@ -113,26 +109,24 @@ sensor.set_framesize(framesize=FRAME_SIZE_INVALID, chn=CAM_CHN_ID_0, alignment=0
 
 **参数**
 
-| 参数名称 | 描述              | 输入/输出 |
-|----------|-------------------|-----------|
-| framesize| sensor 输出图像尺寸 | 输入      |
-| chn      | sensor 输出通道号   | 输入      |
-| width    | 输出图像宽度，*kw_arg*  | 输入      |
-| height   | 输出图像高度，*kw_arg*  | 输入      |
-| crop     | 输出图像裁剪区域;<br> 当输入为 `crop`=`True` 时，从画面中心自动裁切出合适的区域;<br>当输入 `crop` 为 `(crop_x, crop_y, crop_w, crop_h)` 时, `crop_x` 和 `crop_y` 为裁剪区域的左上角坐标，`crop_w` 和 `crop_h` 为裁剪区域的宽度和高度; | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| framesize | sensor 输出图像尺寸 |
+| chn | sensor 输出通道号 |
+| width | 输出图像宽度，*kw_arg* |
+| height | 输出图像高度，*kw_arg* |
+| crop | 输出图像裁剪区域;<br> 当输入为 `crop`=`True` 时，从画面中心自动裁切出合适的区域;<br>当输入 `crop` 为 `(crop_x, crop_y, crop_w, crop_h)` 时, `crop_x` 和 `crop_y` 为裁剪区域的左上角坐标，`crop_w` 和 `crop_h` 为裁剪区域的宽度和高度; |
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 **注意事项**
 
 - 输出图像尺寸不得超过图像传感器的实际输出能力。
 - 各通道的最大输出图像尺寸受硬件限制。
 
-**举例**
+**示例**
 
 ```python
 # 配置 sensor 设备 0，输出通道 0，输出图尺寸为 640x480
@@ -156,18 +150,16 @@ sensor.set_pixformat(pix_format, chn=CAM_CHN_ID_0)
 
 **参数**
 
-| 参数名称   | 描述              | 输入/输出 |
-|------------|-------------------|-----------|
-| pix_format | 输出图像格式       | 输入      |
-| chn        | sensor 输出通道号  | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| pix_format | 输出图像格式 |
+| chn | sensor 输出通道号 |
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
-**举例**
+**示例**
 
 ```python
 # 配置 sensor 设备 0，输出通道 0，输出 NV12 格式
@@ -191,17 +183,15 @@ sensor.set_hmirror(enable)
 
 **参数**
 
-| 参数名称 | 描述                                    | 输入/输出 |
-|----------|-----------------------------------------|-----------|
-| enable   | `True` 开启水平镜像功能<br>`False` 关闭水平镜像功能 | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| enable | `True` 开启水平镜像功能<br>`False` 关闭水平镜像功能 |
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
-**举例**
+**示例**
 
 ```python
 sensor.set_hmirror(True)
@@ -221,17 +211,15 @@ sensor.set_vflip(enable)
 
 **参数**
 
-| 参数名称 | 描述                                    | 输入/输出 |
-|----------|-----------------------------------------|-----------|
-| enable   | `True` 开启垂直翻转功能<br>`False` 关闭垂直翻转功能 | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| enable | `True` 开启垂直翻转功能<br>`False` 关闭垂直翻转功能 |
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
-**举例**
+**示例**
 
 ```python
 sensor.set_vflip(True)
@@ -251,15 +239,13 @@ sensor.run()
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 **注意事项**
 
 - 当同时使用多个传感器（最多 3 个）时，仅需其中一个执行 `run` 即可。
 
-**举例**
+**示例**
 
 ```python
 # 启动 sensor 设备输出数据流
@@ -280,15 +266,13 @@ sensor.stop()
 
 **返回值**
 
-| 返回值 | 描述 |
-|--------|------|
-| 无     |      |
+无。
 
 **注意事项**
 
 - 如果同时使用多个图像传感器（最多 3 个），**每个传感器都需单独调用 `stop`**。
 
-**举例**
+**示例**
 
 ```python
 # 停止 sensor 设备 0 的数据流输出
@@ -309,20 +293,20 @@ sensor.snapshot(chn=CAM_CHN_ID_0, timeout = 1000, dump_frame = False)
 
 **参数**
 
-| 参数名称 | 描述              | 输入/输出 |
-|----------|-------------------|-----------|
-| chn      | sensor 输出通道号  | 输入      |
-| timeout  | sensor 获取一帧超时时间， 默认 1000 ms | 输入 |
-| dump_frame | 如果为 True 返回 py_video_frame_info, 否则返回 Image | 输入 |
+| 参数名称 | 描述 |
+| --- | --- |
+| chn | sensor 输出通道号 |
+| timeout | sensor 获取一帧超时时间， 默认 1000 ms |
+| dump_frame | 如果为 True 返回 py_video_frame_info, 否则返回 Image |
 
 **返回值**
 
-| 返回值    | 描述            |
-|-----------|-----------------|
-| image 对象 或 py_video_frame_info | 捕获的图像数据  |
-| 其他      | 捕获失败        |
+| 返回值 | 描述 |
+| --- | --- |
+| image 对象 或 py_video_frame_info | 捕获的图像数据 |
+| 其他 | 捕获失败 |
 
-**举例**
+**示例**
 
 ```python
 # 从 sensor 设备 0 的通道 0 捕获一帧图像数据
@@ -343,19 +327,19 @@ sensor.bind_info(x=0, y=0, chn=CAM_CHN_ID_0)
 
 **参数**
 
-| 参数名称 | 描述                   | 输入/输出 |
-|----------|------------------------|-----------|
-| x        | 绑定区域的水平起始坐标 | 输入      |
-| y        | 绑定区域的垂直起始坐标 | 输入      |
-| chn      | 传感器输出通道号       | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| x | 绑定区域的水平起始坐标 |
+| y | 绑定区域的垂直起始坐标 |
+| chn | 传感器输出通道号 |
 
 **返回值**
 
-| 返回值       | 描述                                 |
-|--------------|--------------------------------------|
-| dict 对象    | 包含通道的源信息、区域尺寸和像素格式 |
+| 返回值 | 描述 |
+| --- | --- |
+| dict 对象 | 包含通道的源信息、区域尺寸和像素格式 |
 
-**举例**
+**示例**
 
 ```python
 # 获取传感器通道0的绑定信息
@@ -365,23 +349,23 @@ print(info)  # 输出如 {'src': (0, 0, 0), 'rect': (0, 0, 640, 480), 'pix_forma
 
 ### sensor.get_hmirror
 
-**描述**  
+**描述**
 
 获取当前水平镜像功能的启用状态。
 
-**语法**  
+**语法**
 
 ```python
 sensor.get_hmirror()
 ```
 
-**返回值**  
+**返回值**
 
-| 返回值  | 描述               |
-|---------|--------------------|
-| bool    | `True` 表示启用，`False` 表示关闭 |
+| 返回值 | 描述 |
+| --- | --- |
+| bool | `True` 表示启用，`False` 表示关闭 |
 
-**举例**  
+**示例**
 
 ```python
 hmirror_enabled = sensor.get_hmirror()
@@ -390,11 +374,11 @@ print("水平镜像已启用:", hmirror_enabled)
 
 ### sensor.get_vflip
 
-**描述**  
+**描述**
 
 获取当前垂直翻转功能的启用状态。
 
-**语法**  
+**语法**
 
 ```python
 sensor.get_vflip()
@@ -402,11 +386,11 @@ sensor.get_vflip()
 
 **返回值**
 
-| 返回值  | 描述               |
-|---------|--------------------|
-| bool    | `True` 表示启用，`False` 表示关闭 |
+| 返回值 | 描述 |
+| --- | --- |
+| bool | `True` 表示启用，`False` 表示关闭 |
 
-**举例**
+**示例**
 
 ```python
 vflip_enabled = sensor.get_vflip()
@@ -415,29 +399,29 @@ print("垂直翻转已启用:", vflip_enabled)
 
 ### sensor.width
 
-**描述**  
+**描述**
 
 获取指定通道的当前输出图像宽度。
 
-**语法**  
+**语法**
 
 ```python
 sensor.width(chn=CAM_CHN_ID_0)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述              | 输入/输出 |
-|----------|-------------------|-----------|
-| chn      | 传感器输出通道号  | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| chn | 传感器输出通道号 |
 
-**返回值**  
+**返回值**
 
-| 返回值  | 描述        |
-|---------|-------------|
-| int     | 图像宽度（像素） |
+| 返回值 | 描述 |
+| --- | --- |
+| int | 图像宽度（像素） |
 
-**举例**  
+**示例**
 
 ```python
 current_width = sensor.width(chn=CAM_CHN_ID_0)
@@ -446,29 +430,29 @@ print("当前宽度:", current_width)
 
 ### sensor.height
 
-**描述**  
+**描述**
 
 获取指定通道的当前输出图像高度。
 
-**语法**  
+**语法**
 
 ```python
 sensor.height(chn=CAM_CHN_ID_0)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述              | 输入/输出 |
-|----------|-------------------|-----------|
-| chn      | 传感器输出通道号  | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| chn | 传感器输出通道号 |
 
-**返回值**  
+**返回值**
 
-| 返回值  | 描述        |
-|---------|-------------|
-| int     | 图像高度（像素） |
+| 返回值 | 描述 |
+| --- | --- |
+| int | 图像高度（像素） |
 
-**举例**  
+**示例**
 
 ```python
 current_height = sensor.height(chn=CAM_CHN_ID_0)
@@ -477,29 +461,29 @@ print("当前高度:", current_height)
 
 ### sensor.get_pixformat
 
-**描述**  
+**描述**
 
 获取指定通道的当前像素格式。
 
-**语法**  
+**语法**
 
 ```python
 sensor.get_pixformat(chn=CAM_CHN_ID_0)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述              | 输入/输出 |
-|----------|-------------------|-----------|
-| chn      | 传感器输出通道号  | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| chn | 传感器输出通道号 |
 
-**返回值**  
+**返回值**
 
-| 返回值     | 描述           |
-|------------|----------------|
-| int        | 像素格式枚举值（如 `sensor.RGB888`） |
+| 返回值 | 描述 |
+| --- | --- |
+| int | 像素格式枚举值（如 `sensor.RGB888`） |
 
-**举例**  
+**示例**
 
 ```python
 current_format = sensor.get_pixformat(chn=CAM_CHN_ID_0)
@@ -508,22 +492,23 @@ print("当前像素格式:", current_format)
 
 ### sensor.get_type
 
-**描述**  
+**描述**
+
 获取当前传感器的类型标识符。
 
-**语法**  
+**语法**
 
 ```python
 sensor.get_type()
 ```
 
-**返回值**  
+**返回值**
 
-| 返回值     | 描述           |
-|------------|----------------|
-| int        | 传感器类型枚举值 |
+| 返回值 | 描述 |
+| --- | --- |
+| int | 传感器类型枚举值 |
 
-**举例**  
+**示例**
 
 ```python
 sensor_type = sensor.get_type()
@@ -532,11 +517,11 @@ print("传感器类型:", sensor_type)
 
 ### sensor.again
 
-**描述**  
+**描述**
 
 获取或设置传感器的模拟增益值。
 
-**语法**  
+**语法**
 
 ```python
 # 获取增益
@@ -546,26 +531,26 @@ gain = sensor.again()
 sensor.again(desired_gain)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称      | 描述                 | 输入/输出 |
-|---------------|----------------------|-----------|
-| desired_gain  | 目标增益值（设置时使用），直接传入 float 类型 | 输入      |
+| 参数名称 | 描述 |
+| --- | --- |
+| desired_gain | 目标增益值（设置时使用），直接传入 float 类型 |
 
-**返回值**  
+**返回值**
 
-| 返回值        | 描述                     |
-|---------------|--------------------------|
+| 返回值 | 描述 |
+| --- | --- |
 | k_sensor_gain | 当前增益对象（获取时返回），通过 `.gain[0]` 访问增益值 |
-| bool          | 设置成功返回 `True`    |
+| bool | 设置成功返回 `True` |
 
-**注意事项**  
+**注意事项**
 
 - 仅部分 sensor 支持，如 `sc132gs`
 - 设置增益时需确保传感器已初始化且处于运行状态
 - 建议先调用 `get_again_range()` 获取增益范围
 
-**举例**  
+**示例**
 
 ```python
 # 获取当前增益
@@ -578,29 +563,34 @@ sensor.again(4.0)
 
 ### sensor.auto_focus
 
-**描述**  
+**描述**
 
-获取或设置自动对焦功能的启用状态。  
+获取或设置自动对焦功能的启用状态。
 
-**语法**  
+**语法**
 
 ```python
 Sensor.auto_focus(enable = None)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                 | 输入/输出 |
-|----------|----------|-----------|
-| enable   | 自动对焦功能的启用状态（设置时使用） | 输入     |
+| 参数名称 | 描述 |
+| --- | --- |
+| enable | 自动对焦功能的启用状态（设置时使用） |
 
-**返回值**  
+**返回值**
 
-| 返回值  | 描述               |
-|---------|----------|
-| bool    | 获取时返回当前状态：`True` 表示启用，`False` 表示关闭；<br>设置时返回操作结果：`True` 表示成功，`False` 表示失败。 |
+| 返回值 | 描述 |
+| --- | --- |
+| bool | 获取时返回当前状态：`True` 表示启用，`False` 表示关闭；<br>设置时返回操作结果：`True` 表示成功，`False` 表示失败。 |
 
-**举例**  
+**注意事项**
+
+- 仅部分 sensor 支持。
+- 自动对焦功能时需在运行之前设置。
+
+**示例**
 
 ```python
 # 获取自动对焦状态
@@ -611,34 +601,29 @@ print("sensor.auto_focus():", auto_focus_get)
 sensor.auto_focus(True)
 ```
 
-**注意事项**  
-
-- 仅部分 sensor 支持。
-- 自动对焦功能时需在运行之前设置。
-
 ### sensor.focus_caps
 
-**描述**  
+**描述**
 
 获取传感器的自动对焦功能及其范围。
 
-**语法**  
+**语法**
 
 ```python
 focus_caps_tuple = Sensor.focus_caps()
 ```
 
-**参数**  
+**参数**
 
-无
+无。
 
-**返回值**  
+**返回值**
 
-| 返回值  | 描述               |
-|---------|----------|
-| focus_caps_tuple   | 包含自动对焦功能及其范围的元组：`(isSupport, minPos, maxPos)`;<br> `isSupport` 表示是否支持自动对焦功能，`minPos` 表示最小对焦位置，`maxPos` 表示最大对焦位置。 |
+| 返回值 | 描述 |
+| --- | --- |
+| focus_caps_tuple | 包含自动对焦功能及其范围的元组：`(isSupport, minPos, maxPos)`;<br> `isSupport` 表示是否支持自动对焦功能，`minPos` 表示最小对焦位置，`maxPos` 表示最大对焦位置。 |
 
-**举例**  
+**示例**
 
 ```python
 # 获取自动对焦功能及其范围
@@ -648,29 +633,29 @@ print("focus_caps_tuple:", focus_caps_tuple)
 
 ### sensor.focus_pos
 
-**描述**  
+**描述**
 
 获取或设置传感器的当前对焦位置。
 
-**语法**  
+**语法**
 
 ```python
 focus_pos = sensor.focus_pos(pos = None)
 ```
 
-**参数**  
+**参数**
 
-| 参数名称 | 描述                 | 输入/输出 |
-|----------|----------|-----------|
-| pos      | 对焦位置（设置时使用） | 输入     |
+| 参数名称 | 描述 |
+| --- | --- |
+| pos | 对焦位置（设置时使用） |
 
-**返回值**  
+**返回值**
 
-| 返回值  | 描述               |
-|----------|----------|
+| 返回值 | 描述 |
+| --- | --- |
 | focus_pos | 获取时返回当前对焦位置；<br>设置时返回操作结果：`True` 表示成功，`False` 表示失败。 |
 
-**举例**  
+**示例**
 
 ```python
 # 获取当前对焦位置
@@ -695,16 +680,23 @@ sensor.get_exposure_time_range()
 
 **参数**
 
-无
+无。
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | `tuple` | `(max_exposure_time_us, min_exposure_time_us)` 单位为微秒（us） |
 | `None` | 如果获取失败 |
 
-**举例**
+**注意事项**
+
+- 返回值单位为微秒（us）
+- 不同传感器支持的曝光范围不同
+- 建议在设置曝光前先获取范围
+- **必须在 `sensor.run()` 之后调用**
+
+**示例**
 
 ```python
 from media.sensor import Sensor
@@ -719,15 +711,6 @@ if range:
     print(f"曝光范围：{min_exp:.2f} us - {max_exp:.2f} us")
     print(f"         ({min_exp/1000:.2f} ms - {max_exp/1000:.2f} ms)")
 ```
-
-**注意事项**
-
-- 返回值单位为微秒（us）
-- 不同传感器支持的曝光范围不同
-- 建议在设置曝光前先获取范围
-- **必须在 `sensor.run()` 之后调用**
-
----
 
 ### sensor.auto_exposure
 
@@ -747,21 +730,27 @@ sensor.auto_exposure(enable)
 
 **参数**
 
-| 参数名称 | 描述 | 输入/输出 |
-|----------|------|-----------|
-| enable | `True`: 开启自动曝光<br>`False`: 关闭自动曝光（手动模式）<br>`None` 或省略：获取当前状态 | 输入 |
+| 参数名称 | 描述 |
+| --- | --- |
+| enable | `True`: 开启自动曝光<br>`False`: 关闭自动曝光（手动模式）<br>`None` 或省略：获取当前状态 |
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | `bool` | 当前自动曝光状态（开启返回 `True`，关闭返回 `False`） |
 
 **异常**
 
 - `RuntimeError`: 如果 sensor 未初始化
 
-**举例**
+**注意事项**
+
+- **必须在 `sensor.run()` 之前调用**
+- 关闭自动曝光后才能手动设置曝光时间
+- 目前不支持在`sensor.run()`之后动态开关自动曝光
+
+**示例**
 
 ```python
 from media.sensor import Sensor
@@ -783,14 +772,6 @@ sensor.exposure(10000)  # 10ms
 sensor.run()
 ```
 
-**注意事项**
-
-- **必须在 `sensor.run()` 之前调用**
-- 关闭自动曝光后才能手动设置曝光时间
-- 目前不支持在`sensor.run()`之后动态开关自动曝光
-
----
-
 ### sensor.exposure
 
 **描述**
@@ -809,22 +790,30 @@ sensor.exposure(exposure_us)
 
 **参数**
 
-| 参数名称 | 描述 | 输入/输出 |
-|----------|------|-----------|
-| exposure_us | 曝光时间，单位微秒（us）<br>省略或 `None`: 获取当前曝光时间<br>`float`: 设置为指定曝光时间 | 输入 |
+| 参数名称 | 描述 |
+| --- | --- |
+| exposure_us | 曝光时间，单位微秒（us）<br>省略或 `None`: 获取当前曝光时间<br>`float`: 设置为指定曝光时间 |
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
-| `float` | 当前曝光时间（微秒）|
+| --- | --- |
+| `float` | 当前曝光时间（微秒） |
 | `None` | 如果失败 |
 
 **异常**
 
 - `RuntimeError`: 如果 sensor fd 无效
 
-**举例**
+**注意事项**
+
+- **必须在 `sensor.run()` 之后调用**
+- 单位统一使用微秒（us）
+- 底层自动进行秒↔微秒的转换
+- 建议先关闭自动曝光再手动设置
+- 设置值应在 `get_exposure_time_range()` 返回的范围内
+
+**示例**
 
 ```python
 from media.sensor import Sensor
@@ -855,16 +844,6 @@ if range:
     print(f"设置曝光：{mid_exp:.2f} us")
 ```
 
-**注意事项**
-
-- **必须在 `sensor.run()` 之后调用**
-- 单位统一使用微秒（us）
-- 底层自动进行秒↔微秒的转换
-- 建议先关闭自动曝光再手动设置
-- 设置值应在 `get_exposure_time_range()` 返回的范围内
-
----
-
 ### 完整示例
 
 ```python
@@ -890,7 +869,7 @@ range = sensor.get_exposure_time_range()
 if range:
     max_exp, min_exp = range
     print(f"曝光范围：{min_exp:.2f} us - {max_exp:.2f} us")
-    
+
     # 设置为中间曝光值
     mid_exp = (max_exp + min_exp) / 2
     sensor.exposure(mid_exp)
@@ -900,62 +879,62 @@ if range:
 frame_count = 0
 while True:
     img = sensor.snapshot()
-    
+
     # 每 100 帧调整一次曝光
     if frame_count % 100 == 0:
         current = sensor.exposure()
         print(f"当前曝光：{current:.2f} us")
-    
+
     frame_count += 1
 ```
 
-## 数据结构描述
+## 数据类型与常量
 
 ### frame_size
 
-| 图像帧尺寸 | 分辨率       |
-|------------|--------------|
-| QQCIF      | 88x72        |
-| QCIF       | 176x144      |
-| CIF        | 352x288      |
-| QSIF       | 176x120      |
-| SIF        | 352x240      |
-| QQVGA      | 160x120      |
-| QVGA       | 320x240      |
-| VGA        | 640x480      |
-| HQQVGA     | 120x80       |
-| HQVGA      | 240x160      |
-| HVGA       | 480x320      |
-| B64X64     | 64x64        |
-| B128X64    | 128x64       |
-| B128X128   | 128x128      |
-| B160X160   | 160x160      |
-| B320X320   | 320x320      |
-| QQVGA2     | 128x160      |
-| WVGA       | 720x480      |
-| WVGA2      | 752x480      |
-| SVGA       | 800x600      |
-| XGA        | 1024x768     |
-| WXGA       | 1280x768     |
-| SXGA       | 1280x1024    |
-| SXGAM      | 1280x960     |
-| UXGA       | 1600x1200    |
-| HD         | 1280x720     |
-| FHD        | 1920x1080    |
-| QHD        | 2560x1440    |
-| QXGA       | 2048x1536    |
-| WQXGA      | 2560x1600    |
-| WQXGA2     | 2592x1944    |
+| 图像帧尺寸 | 分辨率 |
+| --- | --- |
+| QQCIF | 88x72 |
+| QCIF | 176x144 |
+| CIF | 352x288 |
+| QSIF | 176x120 |
+| SIF | 352x240 |
+| QQVGA | 160x120 |
+| QVGA | 320x240 |
+| VGA | 640x480 |
+| HQQVGA | 120x80 |
+| HQVGA | 240x160 |
+| HVGA | 480x320 |
+| B64X64 | 64x64 |
+| B128X64 | 128x64 |
+| B128X128 | 128x128 |
+| B160X160 | 160x160 |
+| B320X320 | 320x320 |
+| QQVGA2 | 128x160 |
+| WVGA | 720x480 |
+| WVGA2 | 752x480 |
+| SVGA | 800x600 |
+| XGA | 1024x768 |
+| WXGA | 1280x768 |
+| SXGA | 1280x1024 |
+| SXGAM | 1280x960 |
+| UXGA | 1600x1200 |
+| HD | 1280x720 |
+| FHD | 1920x1080 |
+| QHD | 2560x1440 |
+| QXGA | 2048x1536 |
+| WQXGA | 2560x1600 |
+| WQXGA2 | 2592x1944 |
 
 ### pixel_format
 
-| 像素格式  | 说明         |
-|-----------|--------------|
-| RGB565    | 16 位 RGB 格式 |
-| RGB888    | 24 位 RGB 格式 |
-| RGBP888   | 分离的 24 位 RGB |
-| YUV420SP  | 半平面 YUV  |
-| GRAYSCALE | 灰度图       |
+| 像素格式 | 说明 |
+| --- | --- |
+| RGB565 | 16 位 RGB 格式 |
+| RGB888 | 24 位 RGB 格式 |
+| RGBP888 | 分离的 24 位 RGB |
+| YUV420SP | 半平面 YUV |
+| GRAYSCALE | 灰度图 |
 
 <a id="lane-pref"></a>
 
@@ -964,7 +943,7 @@ while True:
 自动探测时的 MIPI lane 偏好，定义于 `mpp.vicap`。底层 C API 通过 `kd_mpi_sensor_adapt_get_ex(config, info, lane_pref)` 显式传入；`k_vicap_probe_config` 不再包含 `lane_pref` 字段：
 
 | 常量 | 值 | 说明 |
-|------|----|------|
+| --- | --- | --- |
 | `VICAP_MIPI_ANY` | 0 | 不按 lane 过滤；同分辨率时由固件排序决定 |
 | `VICAP_MIPI_2LANE` | 1 | 匹配非 4LANE 模式（默认） |
 | `VICAP_MIPI_4LANE` | 2 | 仅匹配 4LANE 模式 |
@@ -975,11 +954,11 @@ while True:
 
 ### channel
 
-| 通道号      | 说明     |
-|-------------|----------|
-| CAM_CHN_ID_0 | 通道 0  |
-| CAM_CHN_ID_1 | 通道 1  |
-| CAM_CHN_ID_2 | 通道 2  |
+| 通道号 | 说明 |
+| --- | --- |
+| CAM_CHN_ID_0 | 通道 0 |
+| CAM_CHN_ID_1 | 通道 1 |
+| CAM_CHN_ID_2 | 通道 2 |
 | CAM_CHN_ID_MAX | 非法通道 |
 
 <a id="supported-sensor-list"></a>
@@ -989,7 +968,7 @@ while True:
 下表根据应用层 `mpi_sensor.c` 中 `sensor_info_list` 提取（与 MicroPython `Sensor.list_mode()` 同源），并用各 Sensor 的 `sensor_csi*_mode_list.c` 交叉核对。型号顺序与代码中 `#if CONFIG_MPP_ENABLE_SENSOR_*` 区块一致。
 
 | 型号 | 支持 Timing List |
-| :--- | :--- |
+| :-- | :-- |
 | IMX335 | 1920x1080@30（2LANE）、2592x1944@30（2LANE）；CSI0 另有 2592x1944@30（4LANE，需 `CONFIG_MPP_SENSOR_IMX335_ENABLE_4LANE_CONFIGURE`，并用 `lane_pref=VICAP_MIPI_4LANE`） |
 | OV5647 | 2592x1944@15、1920x1080@30、1280x960@45、1280x720@60、640x480@90、640x480@60（均为 2LANE） |
 | GC2093 | 1920x1080@30、1920x1080@60、1280x960@90、1280x720@90（均为 2LANE） |
@@ -1003,13 +982,11 @@ while True:
 | IMX290 | 1920x1080@30（2LANE） |
 
 ```{note}
-- 支持列表以代码为准，会随迭代更新；板端请用 [`Sensor.list_mode()`](#sensor-list-mode) 查看当前固件实际编入的模式。
+- 支持列表以代码为准，会随迭代更新；板端请用 [`Sensor.list_mode()`](#sensorlist_mode) 查看当前固件实际编入的模式。
 - 各开发板 defconfig 未必打开全部 `CONFIG_MPP_ENABLE_SENSOR_*`；未启用的型号不会出现在 `list_mode` 中。
 - 除注明外，上述模式在 CSI0/CSI1/CSI2 均有对应条目；**4LANE 仅 CSI0**。
-- 同分辨率同时存在 2LANE / 4LANE 时，用构造函数或 `list_mode` 的 `lane_pref` 选择，详见 [lane_pref](#lane-pref)。
+- 同分辨率同时存在 2LANE / 4LANE 时，用构造函数或 `list_mode` 的 `lane_pref` 选择，详见 [lane_pref](#lane_pref)。
 ```
-
----
 
 ### sensor.get_again_range
 
@@ -1025,12 +1002,12 @@ sensor.get_again_range()
 
 **参数**
 
-无
+无。
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | `dict` | 包含增益范围信息的字典：<br>- `min`: 最小增益<br>- `max`: 最大增益<br>- `step`: 增益步进值 |
 | `None` | 如果获取失败 |
 
@@ -1040,7 +1017,7 @@ sensor.get_again_range()
 - 必须在 `sensor.run()` 之后调用
 - 建议在设置增益前先获取范围
 
-**举例**
+**示例**
 
 ```python
 from media.sensor import Sensor
@@ -1057,7 +1034,7 @@ if gain_range:
     step = gain_range['step']
     print(f"增益范围：{min_gain:.2f} - {max_gain:.2f}")
     print(f"步进值：{step:.6f}")
-    
+
     # 设置增益为中间值
     mid_gain = (min_gain + max_gain) / 2
     sensor.again(mid_gain)
@@ -1081,15 +1058,15 @@ Sensor.list_mode(id=None, lane_pref=VICAP_MIPI_2LANE)
 
 **参数**
 
-| 参数名称 | 描述 | 输入/输出 |
-|----------|------|-----------|
-| id | CSI 总线编号（0-2），默认为板级默认传感器 | 输入 |
-| lane_pref | 与构造函数相同的 MIPI lane 探测偏好，默认 `VICAP_MIPI_2LANE`。见 [lane_pref](#lane-pref) | 输入 |
+| 参数名称 | 描述 |
+| --- | --- |
+| id | CSI 总线编号（0-2），默认为板级默认传感器 |
+| lane_pref | 与构造函数相同的 MIPI lane 探测偏好，默认 `VICAP_MIPI_2LANE`。见 [lane_pref](#lane_pref) |
 
 **返回值**
 
 | 返回值 | 描述 |
-|--------|------|
+| --- | --- |
 | `tuple` | `(sensor_name, modes)`：<br>- `sensor_name` (str): 传感器名称<br>- `modes` (list): 包含字典的列表，每个字典包含：<br>&nbsp;&nbsp;- `width`: 宽度<br>&nbsp;&nbsp;- `height`: 高度<br>&nbsp;&nbsp;- `fps`: 帧率 |
 
 **注意事项**
@@ -1099,7 +1076,7 @@ Sensor.list_mode(id=None, lane_pref=VICAP_MIPI_2LANE)
 - 不同传感器支持的模式不同
 - 存在 2LANE/4LANE 同分辨率歧义时，应传入与后续 `Sensor(...)` 一致的 `lane_pref`
 
-**举例**
+**示例**
 
 ```python
 from media.sensor import Sensor
@@ -1136,9 +1113,9 @@ sensor.set_framesize(width=1920, height=1080)
 ```shell
 Sensor Mode List (CSI 2, gc2093_csi2):
 ---------------------------------------------
-Index  Resolution      FPS   
+Index  Resolution      FPS
 ---------------------------------------------
-0      1920x1080       30    
+0      1920x1080       30
 1      1920x1080       60
 2      1280x960        90
 3      1280x720        90
@@ -1151,5 +1128,3 @@ Total: 4 modes
 2: 1280x960@90fps
 3: 1280x720@90fps
 ```
-
----

@@ -1,4 +1,4 @@
-# TCP Client 例程讲解
+# TCP 客户端示例
 
 ## 例程位置
 
@@ -29,7 +29,7 @@ ai = socket.getaddrinfo("192.168.1.110", 8080)
 
 ## 代码流程
 
-### 1. 连接网络
+### 连接网络
 
 ```python
 netif, _ = connect_network(
@@ -43,7 +43,7 @@ netif, _ = connect_network(
 
 公共网络库负责选择网卡、等待 IP 和设置默认上行，应用无需写死 netdev 名称。
 
-### 2. 创建 TCP Socket 并解析地址
+### 创建 TCP Socket 并解析地址
 
 ```python
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
@@ -53,7 +53,7 @@ addr = socket.getaddrinfo("192.168.1.110", 8080)[0][-1]
 `AF_INET` 选择 IPv4，`SOCK_STREAM` 选择有连接、可靠且有序的 TCP 字节流。
 `getaddrinfo()` 同时适用于 IPv4 字符串和域名。
 
-### 3. 连接服务端
+### 连接服务端
 
 ```python
 s.connect(addr)
@@ -62,7 +62,7 @@ s.connect(addr)
 TCP 必须完成连接后才能发送数据。连接被拒绝通常表示目标地址可达，但对应端口没有
 服务监听；连接超时通常与地址、路由或防火墙有关。
 
-### 4. 连续发送消息
+### 连续发送消息
 
 ```python
 for i in range(10):
@@ -74,7 +74,7 @@ for i in range(10):
 例程每隔 `0.2` 秒发送一条带序号的消息。TCP 是字节流，不保留单次 `write()` 的
 消息边界；示例用 `\r\n` 方便接收端按行显示或拆分数据。
 
-### 5. 关闭连接
+### 关闭连接
 
 发送完成后脚本等待 1 秒，再调用 `s.close()` 释放连接并打印 `end`。
 
