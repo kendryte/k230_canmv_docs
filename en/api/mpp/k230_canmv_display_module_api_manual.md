@@ -304,7 +304,7 @@ fps()
 
 **Description**
 
-Queries or sets the WriteBack (戍BC) functionality status. WBC is used to read back the screen display 戍, typically used for transmission to the IDE display.
+Queries or sets the WriteBack (WBC) functionality status. WBC is used to read back the screen display content, typically used for transmission to the IDE display.
 
 **Syntax**
 
@@ -316,7 +316,7 @@ writeback(enable=None)
 
 | Parameter | Description |
 | --- | --- |
-| enable戍 Sets the WBC functional status; optional, `True` for start and `False` 戍for close. Query current status is indicated without reference |
+| enable | Sets the WBC functional status; optional, `True` for start and `False` for close. Query current status is indicated without reference |
 
 **Return Value**
 
