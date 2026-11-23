@@ -666,6 +666,158 @@ print("Current focus position:", current_focus_pos)
 sensor.focus_pos(300)
 ```
 
+### sensor.ircut_apply
+
+**Description**  
+
+Gets or sets the IR-Cut mode to be used by the next `run()`. Setting it only records the request; the filter is switched during `run()`. When the mode is infrared, the ISP calibration with `-ir` for the current resolution is also loaded.
+
+**Syntax**  
+
+```python
+sensor.ircut_apply(mode=None)
+```
+
+**Parameters**  
+
+| Parameter | Description | Input/Output |
+|----------|----------|-----------|
+| mode     | `Sensor.IRCUT_COLOR` (0, color) or `Sensor.IRCUT_IR` (1, infrared). If omitted, reads the current mode | Input     |
+
+**Return Value**  
+
+| Return Value | Description |
+|---------|----------|
+| `True`  | Setting succeeded. |
+| Mode value or `None` | Before `run()`, returns the mode that has been set, or `None` if it has never been set.<br>After `run()` succeeds, returns the `IRCUT_COLOR` or `IRCUT_IR` recorded by the driver.<br>After `stop()` succeeds, the request is cleared, so reading again returns `None`. |
+
+**Example**  
+
+```python
+sensor.ircut_apply(Sensor.IRCUT_IR)   # Must be called before run()
+sensor.run()
+print(sensor.ircut_apply())            # Sensor.IRCUT_IR
+sensor.stop()
+# To use infrared again next time, call ircut_apply() once more
+```
+
+**Notes**  
+
+- It must be set before `run()`. Setting it after streaming has started raises `RuntimeError`.
+- If `mode` is neither `IRCUT_COLOR` nor `IRCUT_IR`, a `ValueError` is raised.
+- If the module has no filter, or the infrared calibration does not exist, the failure occurs during `run()`, and the pin is not switched inside `ircut_apply()`.
+- After `stop()` succeeds, this request is cleared. If `stop()` is called before streaming has ever started, the request is retained.
+
+### sensor.ircut_caps
+
+**Description**  
+
+Queries the IR-Cut wiring of this module. Do not switch the filter.
+
+**Syntax**  
+
+```python
+caps = sensor.ircut_caps()
+```
+
+**Parameters**  
+
+None
+
+**Return Value**  
+
+| Return Value  | Description               |
+|---------|----------|
+| dict    | Filter capabilities. The function still returns normally when there is no filter, with `is_support` set to `False`. |
+
+Without a filter:
+
+```python
+{"is_support": False, "type": Sensor.IRCUT_CTRL_NONE}
+```
+
+Level hold, with `type` set to `Sensor.IRCUT_CTRL_LEVEL` (1). `color_level` is the GPIO level for color mode and is inverted for infrared:
+
+```python
+{"is_support": True, "type": Sensor.IRCUT_CTRL_LEVEL, "gpio": 10, "color_level": 1}
+```
+
+Pulse, with `type` set to `Sensor.IRCUT_CTRL_PULSE` (2). After the pulse ends, both pins return to `idle_level`:
+
+```python
+{
+    "is_support": True,
+    "type": Sensor.IRCUT_CTRL_PULSE,
+    "open_gpio": 12,
+    "close_gpio": 13,
+    "pulse_ms": 200,
+    "idle_level": 0,
+}
+```
+
+**Example**  
+
+```python
+sensor.run()
+caps = sensor.ircut_caps()
+print(caps["is_support"], caps["type"])
+```
+
+**Notes**  
+
+- Must be called after `run()` succeeds. If there is no sensor fd beforehand, `RuntimeError` is raised.
+- Only the fields for the current wiring are returned.
+
+### sensor.ircut_check
+
+**Description**  
+
+Checks whether the IR-Cut should be switched this time. Returns only a recommendation; it does not actuate the filter, change the ISP calibration, or stop the stream. After multiple consecutive checks in the same direction, the caller should call `stop()`, `ircut_apply()`, and then `run()` itself.
+
+**Syntax**  
+
+```python
+suggest = sensor.ircut_check(day2night, night2day, rg_min, rg_max, bg_min, bg_max, enable=True)
+```
+
+**Parameters**  
+
+| Parameter Name | Description                 | Input/Output |
+|----------|----------|-----------|
+| day2night | Exposure-ratio threshold for switching from color to infrared, in the range `(0, 1]` | Input |
+| night2day | Exposure-ratio threshold for switching from infrared to color, in the range `(0, 1]` and less than `day2night` | Input |
+| rg_min | Lower bound of the infrared-light R/G window; must be greater than 0 | Input |
+| rg_max | Upper bound of the infrared-light R/G window; must be greater than `rg_min` | Input |
+| bg_min | Lower bound of the infrared-light B/G window; must be greater than 0 | Input |
+| bg_max | Upper bound of the infrared-light B/G window; must be greater than `bg_min` | Input |
+| enable | When `False`, the exposure is not read and `Sensor.IR_SWITCH_NONE` is returned directly. Defaults to `True` | Input |
+
+**Return Value**  
+
+| Return Value  | Description               |
+|---------|----------|
+| `Sensor.IR_SWITCH_NONE`（0） | Keep the current mode. |
+| `Sensor.IR_SWITCH_TO_IR`（1） | Recommends switching to infrared. Currently in color mode, and the exposure ratio is higher than `day2night`. |
+| `Sensor.IR_SWITCH_TO_COLOR`（2） | Recommends switching back to color. Currently in infrared mode, the exposure ratio is lower than `night2day`, and either R/G or B/G is outside the window. |
+
+**Example**  
+
+```python
+suggest = sensor.ircut_check(0.75, 0.20, 1.20, 2.50, 1.20, 2.50)
+if suggest == Sensor.IR_SWITCH_TO_IR:
+    sensor.stop()
+    sensor.reset()
+    sensor.ircut_apply(Sensor.IRCUT_IR)
+    sensor.run()
+```
+
+**Notes**  
+
+- It must be called after `run()` succeeds. The current mode is read by `ircut_apply()` and does not need to be passed in.
+- An invalid threshold raises `ValueError`. A failed call raises `RuntimeError`; in this case, there is no recommendation value.
+- The driver does not store the thresholds. `0.75` / `0.20` are only example initial values. The application itself tracks the number of consecutive occurrences and the interval between calls.
+- The infrared ISP may fix R/G and B/G at a single point that remains unchanged regardless of brightness. If the window covers this point, it cannot return to color even in bright light. The window should avoid this operating point so that the switch back depends only on the exposure ratio.
+
 ### sensor.get_exposure_time_range
 
 **Description**

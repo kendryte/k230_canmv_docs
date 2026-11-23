@@ -666,6 +666,158 @@ print("当前对焦位置:", current_focus_pos)
 sensor.focus_pos(300)
 ```
 
+### sensor.ircut_apply
+
+**描述**  
+
+获取或设置下一次 `run()` 使用的 IR-Cut 模式。设置只记下请求；`run()` 时才拨滤光片。模式为红外时，还会加载当前分辨率带 `-ir` 的 ISP 标定。
+
+**语法**  
+
+```python
+sensor.ircut_apply(mode=None)
+```
+
+**参数**  
+
+| 参数名称 | 描述                 | 输入/输出 |
+|----------|----------|-----------|
+| mode     | `Sensor.IRCUT_COLOR`（0，彩色）或 `Sensor.IRCUT_IR`（1，红外）。省略则读取当前模式 | 输入     |
+
+**返回值**  
+
+| 返回值  | 描述               |
+|---------|----------|
+| `True`  | 设置成功。 |
+| 模式值或 `None` | `run()` 之前返回已设置的模式，从未设置返回 `None`。<br>`run()` 成功后返回驱动记下的 `IRCUT_COLOR` 或 `IRCUT_IR`。<br>`stop()` 成功后请求被清掉，再读返回 `None`。 |
+
+**举例**  
+
+```python
+sensor.ircut_apply(Sensor.IRCUT_IR)   # 必须在 run() 之前
+sensor.run()
+print(sensor.ircut_apply())            # Sensor.IRCUT_IR
+sensor.stop()
+# 下次仍要红外，需要再调用一次 ircut_apply()
+```
+
+**注意事项**  
+
+- 必须在 `run()` 之前设置。已经开流后再设置会抛出 `RuntimeError`。
+- `mode` 不是 `IRCUT_COLOR` 或 `IRCUT_IR` 时抛出 `ValueError`。
+- 模组没有滤光片，或红外标定不存在时，失败发生在 `run()`，不会在 `ircut_apply()` 里拨脚。
+- `stop()` 成功后这次请求被清掉。没开过流就 `stop()` 时，请求仍保留。
+
+### sensor.ircut_caps
+
+**描述**  
+
+查询这块模组的 IR-Cut 接法。不拨动滤光片。
+
+**语法**  
+
+```python
+caps = sensor.ircut_caps()
+```
+
+**参数**  
+
+无
+
+**返回值**  
+
+| 返回值  | 描述               |
+|---------|----------|
+| dict    | 滤光片能力。没有滤光片时函数仍正常返回，`is_support` 为 `False`。 |
+
+没有滤光片：
+
+```python
+{"is_support": False, "type": Sensor.IRCUT_CTRL_NONE}
+```
+
+电平保持，`type` 为 `Sensor.IRCUT_CTRL_LEVEL`（1）。`color_level` 是彩色时的 GPIO 电平，红外取反：
+
+```python
+{"is_support": True, "type": Sensor.IRCUT_CTRL_LEVEL, "gpio": 10, "color_level": 1}
+```
+
+脉冲，`type` 为 `Sensor.IRCUT_CTRL_PULSE`（2）。脉冲结束后两只脚回到 `idle_level`：
+
+```python
+{
+    "is_support": True,
+    "type": Sensor.IRCUT_CTRL_PULSE,
+    "open_gpio": 12,
+    "close_gpio": 13,
+    "pulse_ms": 200,
+    "idle_level": 0,
+}
+```
+
+**举例**  
+
+```python
+sensor.run()
+caps = sensor.ircut_caps()
+print(caps["is_support"], caps["type"])
+```
+
+**注意事项**  
+
+- 必须在 `run()` 成功之后调用。此前没有传感器 fd，抛出 `RuntimeError`。
+- 只返回当前接法的字段。
+
+### sensor.ircut_check
+
+**描述**  
+
+查询这次要不要切换 IR-Cut。只返回建议，不拨滤光片，不改 ISP 标定，也不停流。同一方向连续多次后，由调用方自己 `stop()`、`ircut_apply()`、再 `run()`。
+
+**语法**  
+
+```python
+suggest = sensor.ircut_check(day2night, night2day, rg_min, rg_max, bg_min, bg_max, enable=True)
+```
+
+**参数**  
+
+| 参数名称 | 描述                 | 输入/输出 |
+|----------|----------|-----------|
+| day2night | 彩色转红外的曝光比例阈值，范围 `(0, 1]` | 输入 |
+| night2day | 红外转彩色的曝光比例阈值，范围 `(0, 1]`，且小于 `day2night` | 输入 |
+| rg_min | 红外灯 R/G 窗口下限，必须大于 0 | 输入 |
+| rg_max | 红外灯 R/G 窗口上限，必须大于 `rg_min` | 输入 |
+| bg_min | 红外灯 B/G 窗口下限，必须大于 0 | 输入 |
+| bg_max | 红外灯 B/G 窗口上限，必须大于 `bg_min` | 输入 |
+| enable | `False` 时不读曝光，直接返回 `Sensor.IR_SWITCH_NONE`。默认 `True` | 输入 |
+
+**返回值**  
+
+| 返回值  | 描述               |
+|---------|----------|
+| `Sensor.IR_SWITCH_NONE`（0） | 保持当前模式。 |
+| `Sensor.IR_SWITCH_TO_IR`（1） | 建议切到红外。当前为彩色，且曝光比例高于 `day2night`。 |
+| `Sensor.IR_SWITCH_TO_COLOR`（2） | 建议切回彩色。当前为红外，曝光比例低于 `night2day`，并且 R/G 或 B/G 落在窗口外。 |
+
+**举例**  
+
+```python
+suggest = sensor.ircut_check(0.75, 0.20, 1.20, 2.50, 1.20, 2.50)
+if suggest == Sensor.IR_SWITCH_TO_IR:
+    sensor.stop()
+    sensor.reset()
+    sensor.ircut_apply(Sensor.IRCUT_IR)
+    sensor.run()
+```
+
+**注意事项**  
+
+- 必须在 `run()` 成功之后调用。当前模式由 `ircut_apply()` 读出，不需要再传入。
+- 阈值非法时抛出 `ValueError`。调用失败抛出 `RuntimeError`，此时没有建议值。
+- 驱动不保存阈值。`0.75` / `0.20` 只是示例初值。连续次数和调用间隔由应用自己统计。
+- 红外 ISP 可能把 R/G、B/G 固定在一个点上，亮暗都不变。窗口若罩住这个点，亮光时也回不到彩色。窗口应避开该工作点，让回切只看曝光比例。
+
 ### sensor.get_exposure_time_range
 
 **描述**
