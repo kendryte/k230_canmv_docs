@@ -10,5 +10,6 @@ how_to_run_examples.md
 how_to_build.md
 wifi_drivers.md
 bluetooth.md
+ota.md
 how_to_use_adb.md
 ```

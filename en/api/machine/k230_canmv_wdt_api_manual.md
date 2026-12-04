@@ -2,7 +2,7 @@
 
 ## Overview
 
-The K230 integrates two WDT (Watchdog Timer) hardware modules internally, designed to ensure that the system can restart when an application crashes and enters an unrecoverable state. After the WDT is started, if the "feed dog" operation is not performed periodically during hardware runtime, the system will automatically reset after a timeout.
+The K230 has two hardware watchdog timers (WDTs). Once started, a watchdog resets the system if the application does not feed it before the timeout expires. This lets the system recover if the application hangs or crashes.
 
 ## API Reference
 
@@ -13,10 +13,10 @@ The WDT class is located in the `machine` module.
 ```python
 from machine import WDT
 
-# 实例化 WDT1，超时时间为 3 秒
+# Start WDT1 with a 3-second timeout.
 wdt1 = WDT(1, 3)
 
-# 执行喂狗操作
+# Feed the watchdog.
 wdt1.feed()
 ```
 
@@ -34,7 +34,7 @@ wdt = WDT(id=1, timeout=5, auto_close = True)
 | --- | --- |
 | `id` | WDT module number, range value [0, 1], default 1 |
 | `timeout` | Timeout in seconds (s), default 5 |
-| `auto_close` | Stop the door dog automatically when the `python` interpreter stops running and prevents the system from being restarted |
+| `auto_close` | Automatically stop the watchdog when the Python interpreter exits to prevent a watchdog reset |
 
 **Notes**
 
@@ -44,7 +44,7 @@ WDT0 is not available for the moment.
 
 **Description**
 
-Performs the feed dog operation.
+Feed the watchdog to restart its countdown.
 
 **Syntax**
 

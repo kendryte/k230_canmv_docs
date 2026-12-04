@@ -68,9 +68,7 @@ None.
 
 **Description**
 
-This function captures the calculated frequency value.
-
-This function is used to obtain the calculated frequency values.
+Returns the frequency of each FFT bin.
 
 **Syntax**
 
@@ -95,7 +93,7 @@ res = FFT.freq(points, sample_rate)
 
 **Description**
 
-This function calculates the range values of the frequency points, mainly for testing purposes, and the user can prepare a more complex band processing function in Python. This function is used to calculate the amplitude of each frequency point, mainly for testing purposes. Users can write more complex amplitude processing functions in Python on their own.
+Calculates the amplitude of each FFT bin, primarily for testing. For more advanced amplitude processing, implement your own function in Python.
 
 **Syntax**
 

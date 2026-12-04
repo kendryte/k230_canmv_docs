@@ -100,5 +100,5 @@ finally:
 - **Exception handling**: Capture user interrupts or other exceptions, ensuring the sensor stops normally and resources are released.
 
 ```{admonition} Message
-For specific interface definitions, please refer to [find_datamatrices](../../api/openmv/image.md#find-datamatrices).
+For specific interface definitions, please refer to [find_datamatrices](../../api/openmv/image.md#find_datamatrices).
 ```

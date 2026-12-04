@@ -99,5 +99,5 @@ finally:
 ```
 
 ```{admonition} Message
-For specific interface definitions, please refer to [find_qrcodes](../../api/openmv/image.md#find-qrcodes).
+For specific interface definitions, please refer to [find_qrcodes](../../api/openmv/image.md#find_qrcodes).
 ```

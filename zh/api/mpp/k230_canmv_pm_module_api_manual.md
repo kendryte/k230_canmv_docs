@@ -2,7 +2,7 @@
 
 ## 概述
 
-PM模块，或称功耗管理模块，专门用于优化和管理设备的能耗。有关PM框架的详细描述，请参阅SDK中的相关文档（[K230_PM框架使用指南.md](https://github.com/kendryte/k230_docs/blob/main/zh/01_software/board/mpp/K230_PM%E6%A1%86%E6%9E%B6%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md)）。在MicroPython环境中，PM模块封装了CPU和KPU两部分的功耗管理功能。
+PM模块，或称功耗管理模块，专门用于优化和管理设备的能耗。有关PM框架的详细描述，请参阅SDK中的相关文档（[K230_PM框架使用指南.md](https://www.kendryte.com/k230/zh/main/01_software/board/mpp/K230_PM_Usage_Guide.html)）。在MicroPython环境中，PM模块封装了CPU和KPU两部分的功耗管理功能。
 
 ## API 参考
 

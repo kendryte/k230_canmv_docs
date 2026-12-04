@@ -22,4 +22,5 @@ fft.md
 otp.md
 aes.md
 sha256.md
+ota.md
 ```

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The PM module, also known as the Power Management module, is specifically designed to optimize and manage device energy consumption. For a detailed description of the PM framework, please refer to the relevant documentation in the SDK ([K230_PM Framework User Guide.md](https://github.com/kendryte/k230_docs/blob/main/zh/01_software/board/mpp/K230_PM%E6%A1%86%E6%9E%B6%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md)). In the MicroPython environment, the PM module encapsulates the power management functions of both the CPU and KPU.
+The PM module, also known as the Power Management module, is specifically designed to optimize and manage device energy consumption. For a detailed description of the PM framework, please refer to the relevant documentation in the SDK ([K230_PM Framework User Guide.md](https://www.kendryte.com/k230/zh/main/01_software/board/mpp/K230_PM_Usage_Guide.html)). In the MicroPython environment, the PM module encapsulates the power management functions of both the CPU and KPU.
 
 ## API Reference
 

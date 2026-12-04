@@ -26,4 +26,5 @@ machine/k230_canmv_otp_api_manual.md
 extmod/k230_canmv_uctypes_api_manual.md
 extmod/k230_canmv_network_api_manual.md
 extmod/k230_canmv_socket_api_manual.md
+extmod/ota.md
 ```

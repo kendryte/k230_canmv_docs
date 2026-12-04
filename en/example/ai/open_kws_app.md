@@ -235,7 +235,7 @@ flowchart TD
 
 ### Two-Stage Decision: Why Similar Words Can Be Distinguished
 
-The first-stage score is the average level of the entire word, and the difference between similar words is diluted by averaging. "Siji-san" and "Si Nam-san" have exactly three characters in common, while "Hey Ken" is also a prefix of "Hey Kendryte", so it cannot distinguish them by itself. Therefore, add another **syllable-by-syllable check** before triggering: force-align each registered unit one by one to the audio from the most recent 1.6–2.0 s, average by syllable group, and take the **weakest syllable**.
+The first stage averages scores across the whole phrase, which can mask differences between similar phrases. For example, "Xiaozhi Tongxue" and "Xiaonan Tongxue" share three of their four Chinese characters, and "Hey Ken" is a prefix of "Hey Kendryte". Before triggering, a second stage checks **each syllable**: it aligns the enrolled units to the last 1.6–2.0 seconds of audio, averages their scores within each syllable, and uses the **lowest syllable score**.
 
 ```{mermaid}
 flowchart LR
@@ -248,7 +248,7 @@ flowchart LR
 
 - When the word is actually spoken, every syllable's score is close to 0 (log probability).
 - For a similar word that differs by one syllable, that syllable's score will be significantly lower, so it gets blocked.
-- Decision rule:`最弱音节得分 + α × (整词得分 − 阈值) > 验证阈值 + δ`.
+- Decision rule: `Lowest syllable score + α × (whole-word score − threshold) > verification threshold + δ`.
   - The verification threshold is −3.0 in Chinese and −6.0 in English; α and δ are determined by the sensitivity level.
   - The more the whole-word score exceeds the threshold, the looser the requirement on the weakest syllable, reducing missed wakes of the true word.
   - During enrollment, multiple possible unit sequences are decoded; during verification, the best-performing one is used, avoiding false misses caused by an inaccurate decode on some syllable.

@@ -214,7 +214,7 @@ The trained model needs to be converted into an onnx model or tflite model, prep
 
 After training is complete, we get an ONNX model file. However, this model cannot be run directly on the K230 using the KPU, because the KPU only supports the Kmodel format.
 
-So we're going to use a compiler called ncase to "transform" the ONNX model to Kmodel so KPU can understand and run it.
+Use the nncase compiler to convert the ONNX model to a `kmodel` for inference on the K230.
 
 Let's briefly get to know this key tool — nncase!
 
@@ -937,7 +937,7 @@ For a practical AI program, it includes not only model inference, but also image
 We first need to get an image, usually captured in real-time from a camera, or we can load a test image locally. After getting the image, we will get an Image object. On the K230 development board, you usually get the image through sensor.snapshot().
 
 **2️⃣ Construct Input Tensor (Prepare Data to Feed the Model)**
-With the image, we're going to pack it into a format that models can handle. nncase_runtime. runtime_tensor. This step is to feed the model to a standard structure.
+Convert the image to an `nncase_runtime.runtime_tensor` so it can be passed to the model in the expected format.
 
 **3️⃣ Preprocessing (ai2d Module)**
 The model has specific requirements for the input image, such as size, format, channel order, etc. In this step, we use the ai2d module to process the image tensor into the "look" the model requires.
@@ -3217,7 +3217,7 @@ AI Cube contains 5 function pages. The "Project" page mainly implements project 
 
 ##### Creating Datasets
 
-Organises the data set according to the different data set formats of the task.`Project Page` Click on the new item to view, and we provide examples of data sets for different tasks under the `example_dataset` directory; and use these examples to create examples under the `example_projects` directory.
+Organize your dataset in the format required by the task. On the Project page, select New Project to view the requirements. The `example_dataset` directory contains sample datasets for each task, and `example_projects` contains projects created from those datasets.
 
 The corresponding relationships between sample datasets and sample tasks for different tasks are as follows:
 
@@ -3232,17 +3232,17 @@ The corresponding relationships between sample datasets and sample tasks for dif
 | multilabel2000 | Multi-label Classification | Natural scenery multi-label classification scenario |
 | bottle | Anomaly Detection | Bottle mouth anomaly detection scenario |
 
-You can use the sample data set we're providing, or you can use it yourself.`New Project Interface` The corresponding task format organises your datasets. Most of the problems encountered by AICube are data problems. We have only checked the catalogue structure of the datasets, not the label information inside the data. Please process the data carefully.
+Use a sample dataset or organize your own according to the format shown for your task in the New Project dialog. AICube checks the dataset directory structure but does not validate the annotations.
 
 ##### Creating Projects
 
-Enter `Project Page` And...------- click.`New Item` buttons - - >Select Task Type - >Import Datasets - >Set Items' Storage Path - >Name of Add Items - > Created Item.
+On the Project page, select New Project. Choose the task type, import the dataset, select a location for the project, enter its name, and create the project.
 
 The new project interface is shown in the figure below:
 
 ![New Project](https://www.kendryte.com/api/imagecdn/zh/sdk/canmv_k230_sdk/attachments/6f47221812b4.jpg)
 
-Once the new project is finished, it will jump to `Image Page`, You can see the details of your dataset.`Split Pages`, You can split the data sets according to a custom scale and see the statistical information about the splits.
+After you create the project, AICube opens the Image page, where you can inspect the dataset. On the Split page, you can set your own split ratios and view statistics for each split.
 
 ##### Starting Training
 

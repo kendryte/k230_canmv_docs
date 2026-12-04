@@ -126,5 +126,5 @@ finally:
 - **Exception Handling**: Catch user interruptions or other exceptions to ensure the sensor stops normally and resources are released.
 
 ```{admonition} Message
-For specific interface definitions, please refer to [find_apriltags](../../api/openmv/image.md#find-apriltags).
+For specific interface definitions, please refer to [find_apriltags](../../api/openmv/image.md#find_apriltags).
 ```

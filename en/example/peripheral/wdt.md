@@ -22,7 +22,7 @@ Typical uses include:
 
 ## Application Example: Basic Watchdog Test
 
-The following example sets a 3-second timeout through WDT1, and simulates a "feed the dog" operation in the program to prevent the system from restarting.
+The following example starts WDT1 with a 3-second timeout and feeds it after 2 seconds to restart the countdown.
 
 ### Example Code
 
@@ -30,19 +30,19 @@ The following example sets a 3-second timeout through WDT1, and simulates a "fee
 import time
 from machine import WDT
 
-# ========== 初始化 WDT1 ==========
-wdt1 = WDT(1, 3)  # 通道 1，超时时间 3 秒
+# Start WDT1 with a 3-second timeout.
+wdt1 = WDT(1, 3)
 
-# ========== 等待 2 秒 ==========
+# Wait 2 seconds.
 time.sleep(2)
 
-# ========== 喂狗操作 ==========
-wdt1.feed()       # 重置看门狗计数器，避免触发系统复位
+# Restart the watchdog countdown.
+wdt1.feed()
 
-# ========== 再次等待 2 秒 ==========
+# Wait another 2 seconds.
 time.sleep(2)
 
-# 若不再调用 feed()，超过 3 秒后系统将自动重启
+# If the watchdog remains active, it resets the system 3 seconds after the last feed.
 ```
 
 ## Interface Description
@@ -50,7 +50,7 @@ time.sleep(2)
 | Method Name | Description |
 | --- | --- |
 | `WDT(channel, timeout)` | Create a watchdog object, with parameters being the channel number and timeout duration (in seconds) |
-| `feed()` | Feed the watchdog operation, resets the countdown counter |
+| `feed()` | Feed the watchdog to restart its countdown |
 
 ## Usage Recommendations
 
@@ -65,7 +65,7 @@ time.sleep(2)
 | Issue | Cause and Solution |
 | --- | --- |
 | Program auto-restarts after running for a while | The watchdog was not fed, and the timeout reset has been triggered |
-| Still restarts after feeding the watchdog | Feed frequency is lower than the timeout, or the call location is not in the main loop |
+| Still restarts after feeding the watchdog | Check that the time between calls to `feed()` is shorter than the timeout and that the main loop reaches the call |
 | Want to disable the watchdog | K230 currently has no disable interface; it is recommended to adapt and avoid it at the logic level |
 
 ## Further Reading
