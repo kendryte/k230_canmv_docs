@@ -10,7 +10,7 @@ OpenMV 的大部分算法只支持输入 RGB565 或者 GRAYSCALE 的图像格式
 draw.md
 image_process.md
 colortrack.md
-feature_decection.md
+feature_detection.md
 qrcodes.md
 barcodes.md
 datamatrices.md

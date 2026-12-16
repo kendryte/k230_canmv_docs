@@ -1,8 +1,8 @@
-# Explanation of Eigenvalue Detection Routines
+# Feature Detection Example
 
 ## Overview
 
-In OpenMV, `find_hog`, `find_lines`, `find_rects`, `find_features`, and `get_regression` are functions used for image processing and feature detection.
+In OpenMV, `find_hog`, `find_lines`, `find_rects`, `find_features`, and `get_regression` are some of the functions used for image processing and feature detection.
 
 CanMV supports OpenMV algorithms and can also use these functions.
 
@@ -10,7 +10,7 @@ CanMV supports OpenMV algorithms and can also use these functions.
 
 ### find_hog
 
-The `find_hog` function is used to detect objects in an image using HOG (Histogram of Oriented Gradients) feature descriptors. HOG is a commonly used feature description method for object detection.
+The `find_hog` function is used to detect objects in an image using HOG (Histogram of Oriented Gradients) feature descriptors. HOG is a feature description method commonly used for object detection.
 
 - Syntax
 
@@ -20,17 +20,17 @@ objects = img.find_hog(roi=None, threshold=0.5, min_size=(0, 0))
 
 - Parameter Explanation
 
-  - roi: Optional parameter that defines a Region of Interest. The default value is `None`, meaning detection is performed on the entire image.
+  - roi: Optional parameter that defines a Region of Interest. The default value is `None`, which means detection is performed on the entire image.
   - threshold: Confidence threshold. Only detection results with confidence greater than this value will be returned. The default value is `0.5`.
-  - min_size: Minimum size of the detected object. Specified as a tuple `(width, height)`. The default value is `(0, 0)`, meaning there is no minimum size limit.
+  - min_size: The minimum size of the detected object. Specified as a tuple of `(width, height)`. The default value is `(0, 0)`, which means there is no minimum size limit.
 
 - Return Value
 
-Returns a list of detected objects, each represented as a `Rect` object containing the position and size of the object.
+Returns a list containing the detected objects, where each object is a `Rect` object containing the position and size of the object.
 
 ### find_lines
 
-The `find_lines` function is used to detect lines in an image. This function is suitable for finding long lines in the image.
+The `find_lines` function is used to detect straight lines in an image. This function is suitable for finding long straight lines in an image.
 
 - Syntax
 
@@ -40,17 +40,17 @@ lines = img.find_lines(threshold=1000, theta_margin=20, rho_margin=20)
 
 - Parameter Explanation
 
-  - threshold: Minimum length of the line. Detected lines must exceed this length. The default value is `1000`.
-  - theta_margin: Tolerance for the angle in degrees. The default value is `20`.
-  - rho_margin: Tolerance for the distance in pixels. The default value is `20`.
+  - threshold: The minimum length of a line. The detected line must exceed this length. The default value is `1000`.
+  - theta_margin: Tolerance for the angle. The unit is degrees. The default value is `20`.
+  - rho_margin: Tolerance for the distance. The unit is pixels. The default value is `20`.
 
 - Return Value
 
-Returns a list of line information. Each line is represented as a `Line` object containing the start point, end point, length, and angle of the line.
+  Returns a list containing line information. Each line is a `Line` object containing the start point, end point, length, and angle of the line.
 
 ### find_rects
 
-The `find_rects` function is used to detect rectangular regions in an image. This function can be used to find square or rectangular objects in the image.
+The `find_rects` function is used to detect rectangular regions in an image. This function can be used to find square or rectangular objects in an image.
 
 - Syntax
 
@@ -60,12 +60,12 @@ rects = img.find_rects(threshold=2000, margin=10)
 
 - Parameter Explanation
 
-  - threshold: Minimum area of the rectangle. The default value is `2000`.
-  - margin: Tolerance for the margin of rectangle detection. The default value is `10`.
+  - threshold: The minimum area of the rectangle. The default value is `2000`.
+  - margin: The margin tolerance for rectangle detection. The default value is `10`.
 
 - Return Value
 
-Returns a list of rectangle information. Each rectangle is represented as a `Rect` object containing the coordinates and size of the rectangle.
+  Returns a list containing rectangle information. Each rectangle is a `Rect` object containing the coordinates and size of the rectangle.
 
 ### find_features
 
@@ -80,15 +80,15 @@ features = img.find_features(algorithm, threshold=10)
 - Parameter Explanation
 
   - algorithm: The feature detection algorithm to use. Common algorithms include `image.FORBIDDEN`, `image.BRIEF`, etc.
-  - threshold: Threshold for feature detection. The default value is `10`.
+  - threshold: The threshold for feature detection. The default value is `10`.
 
 - Return Value
 
-Returns a list of feature point information. Each feature point is represented as a `Feature` object containing the position and other information of the feature point.
+  Returns a list containing feature point information. Each feature point is a `Feature` object containing the position of the feature point and other information.
 
 ### get_regression
 
-The `get_regression` function is used to detect regression lines from an image, i.e., lines that fit data points. It is typically used to mark trends or directions in the data.
+The `get_regression` function is used to detect regression lines from an image, i.e., straight lines that fit the data points. It is typically used to mark the trend or direction of data.
 
 - Syntax
 
@@ -98,27 +98,27 @@ line = img.get_regression(threshold=1000, min_length=10, max_distance=5)
 
 - Parameter Explanation
 
-  - threshold: Minimum length of the line. The default value is `1000`.
-  - min_length: Minimum length of the fitted line. The default value is `10`.
-  - max_distance: Maximum allowed distance from data points to the regression line. The default value is `5`.
+  - threshold: The minimum length of the line. The default value is `1000`.
+  - min_length: The minimum length of the fitted line. The default value is `10`.
+  - max_distance: The maximum distance allowed from a data point to the regression line. The default value is `5`.
 
 - Return Value
 
-Returns a `Line` object containing the regression line information, representing the fitted line.
+  Returns a `Line` object containing the regression line information, representing the fitted line.
 
 ### Summary
 
-These functions are important tools in the OpenMV image processing library, each serving different vision tasks:
+These functions are important tools in the OpenMV image processing library, each used for different vision tasks:
 
-- `find_hog`: Detect objects based on HOG features.
-- `find_lines`: Detect lines in the image.
-- `find_rects`: Detect rectangular regions in the image.
-- `find_features`: Detect feature points in the image.
-- `get_regression`: Detect regression lines in the image.
+- `find_hog`: Detects objects based on HOG features.
+- `find_lines`: Detects straight lines in an image.
+- `find_rects`: Detects rectangular regions in an image.
+- `find_features`: Detects feature points in an image.
+- `get_regression`: Detects regression lines in an image.
 
 ## Example
 
-Here is a demo for finding lines. For more demos, please refer to the examples included in the firmware's virtual USB drive.
+Only a demo for finding line segments is listed here. For specific demos, please refer to the routines in the virtual USB drive that comes with the firmware.
 
 ```python
 # Line Detection Example
@@ -158,35 +158,35 @@ def camera_init():
     global sensor
 
     # Construct a Sensor object with default configuration
-    sensor = Sensor(width=DETECT_WIDTH, height=DETECT_HEIGHT)
-    # Reset the sensor
+    sensor = Sensor(width=DETECT_WIDTH,height=DETECT_HEIGHT)
+    # sensor reset
     sensor.reset()
-    # Set horizontal mirror
+    # set horizontal mirror
     # sensor.set_hmirror(False)
-    # Set vertical flip
+    # set vertical flip
     # sensor.set_vflip(False)
 
-    # Set the output size of channel 0
-    sensor.set_framesize(width=DETECT_WIDTH, height=DETECT_HEIGHT)
-    # Set the output format of channel 0
+    # set channel 0 output size
+    sensor.set_framesize(width=DETECT_WIDTH,height=DETECT_HEIGHT)
+    # set channel 0 output format
     sensor.set_pixformat(Sensor.GRAYSCALE)
-    # Use IDE as the display output. If the screen you selected does not light up, please refer to the API documentation of the K230_CanMV_Display module for configuration.
-    Display.init(Display.VIRT, width=DETECT_WIDTH, height=DETECT_HEIGHT, fps=100, to_ide=True)
-    # Initialize media manager
+    # use IDE as display output, if your screen cannot light up, refer to k230_canmv_display_module_api_manual in the API documentation for configuration
+    Display.init(Display.VIRT, width= DETECT_WIDTH, height = DETECT_HEIGHT,fps=100,to_ide = True)
+    # initialize MediaManager
     MediaManager.init()
-    # Start the sensor
+    # sensor starts running
     sensor.run()
 
 def camera_deinit():
     global sensor
-    # Stop the sensor
+    # sensor stops running
     sensor.stop()
-    # Destroy the display
+    # destroy display
     Display.deinit()
-    # Sleep
+    # sleep
     os.exitpoint(os.EXITPOINT_ENABLE_SLEEP)
     time.sleep_ms(100)
-    # Release media buffer
+    # release media buffers
     MediaManager.deinit()
 
 def capture_picture():
@@ -199,20 +199,20 @@ def capture_picture():
             global sensor
             img = sensor.snapshot()
 
-            # `threshold` controls the number of lines found in the image. Only lines with edge differences greater than `threshold` will be detected.
+            # `threshold` controls the number of lines found in the image. Only lines with an edge difference magnitude sum greater than `threshold` will be detected.
 
-            # More about `threshold` - Each pixel in the image contributes a magnitude value to the line.
-            # The sum of all contributions is the magnitude of the line. Then, when lines merge, their magnitudes are summed.
-            # Note that `threshold` filters out low-magnitude lines before merging. To see the magnitude of unmerged lines, set `theta_margin` and `rho_margin` to 0.
+            # More information about `threshold` - each pixel in the image contributes a magnitude value to a line.
+            # The sum of all contributions is the magnitude of the line. When lines are merged, their magnitudes are added together.
+            # Note that `threshold` filters out low-magnitude lines before merging. To view the magnitudes of unmerged lines, set `theta_margin` and `rho_margin` to 0.
 
-            # `theta_margin` and `rho_margin` control the merging of similar lines. If the theta and rho values of two lines differ by less than this margin, they will be merged.
+            # `theta_margin` and `rho_margin` control merging of similar lines. If two lines have theta and rho values that differ by less than this margin, they will be merged.
 
-            for l in img.find_lines(threshold=1000, theta_margin=25, rho_margin=25):
+            for l in img.find_lines(threshold = 1000, theta_margin = 25, rho_margin = 25):
                 if (min_degree <= l.theta()) and (l.theta() <= max_degree):
-                    img.draw_line([v for v in l.line()], color=(255, 0, 0))
+                    img.draw_line([v for v in l.line()], color = (255, 0, 0))
                     print(l)
 
-            # Draw the result on the screen
+            # draw results to screen
             Display.show_image(img)
             img = None
 

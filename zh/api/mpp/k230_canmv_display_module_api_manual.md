@@ -215,7 +215,7 @@ disable_layer(layer)
 **语法**
 
 ```python
-show_image(img, x=0, y=0, layer=Display.LAYER_OSD0, alpha=None, pixel_format=None, flag=0)
+show_image(img, x=0, y=0, layer=Display.LAYER_OSD0, alpha=None, pixel_format=None, flag=0, direct_show=False)
 ```
 
 **参数**
@@ -229,6 +229,7 @@ show_image(img, x=0, y=0, layer=Display.LAYER_OSD0, alpha=None, pixel_format=Non
 | alpha | 图层混合透明度；范围 0-255，`None` 表示使用图层原有设置 |
 | pixel_format | 图像像素格式；`None` 表示使用图像原有格式，参见 [pix_format](#pix_format) |
 | flag | 显示[标志](#flag)；默认0 |
+| direct_show | 为 `True` 时绕过 MPP 转换，直接从图像的物理地址显示。图像必须在 MMZ 区域中具有有效的物理地址和有效的内存池 ID，否则会抛出 `ValueError`。默认 `False`。 |
 
 **返回值**
 

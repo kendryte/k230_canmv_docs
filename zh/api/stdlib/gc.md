@@ -37,6 +37,22 @@ gc.enable()
 gc.disable()
 ```
 
+### isenabled
+
+**描述**
+
+如果自动垃圾回收已启用则返回 `True`，否则返回 `False`。
+
+**语法**
+
+```python
+gc.isenabled()
+```
+
+**返回值**
+
+返回一个布尔值，表示垃圾回收是否已启用。
+
 ### collect
 
 **描述**

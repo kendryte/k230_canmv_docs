@@ -1,9 +1,9 @@
-# I2C Host (machine.I2C) API Reference
+# I2C Host (`machine.I2C`) API Reference
 
 ## Overview
 
-The K230 chip is equipped with 5 I2C hardware modules internally, supporting standard 100 kb/s, fast 400 kb/s, and high-speed 3.4 Mb/s communication modes.
-In addition, K230 also implements 5 software I2C modules for users to choose from.
+The K230 chip features 5 built-in I2C hardware modules that support Standard (100 kb/s), Fast (400 kb/s), and High-speed (3.4 Mb/s) communication modes.
+In addition, K230 also implements 5 software I2C controllers for users to choose from.
 
 ## API Reference
 
@@ -15,59 +15,59 @@ The `I2C` class is located in the `machine` module.
 import time
 from machine import I2C
 
-# C32参数
-EEPROM_ADDR = 0x50  # 24C32的I2C地址
-PAGE_SIZE = 32      # 24C32的页大小(字节)
-MEM_SIZE = 4096     # 24C32总容量(4KB)
+# C32 parameters
+EEPROM_ADDR = 0x50  # I2C address of the 24C32
+PAGE_SIZE = 32      # Page size of the 24C32 (bytes)
+MEM_SIZE = 4096     # Total capacity of the 24C32 (4KB)
 
-# 初始化I2C
+# Initialize I2C
 i2c = I2C(2, scl=11, sda=12, freq=40000)
 
 def test_24c32():
-    print("24C32 EEPROM测试开始...")
+    print("24C32 EEPROM test starting...")
 
-    # 测试数据 - 生成0x00-0xFF的循环模式
+    # Test data - generate a cyclic pattern from 0x00-0xFF
     test_data = bytearray([x & 0xFF for x in range(PAGE_SIZE)])
-    test_addr = 0x0000  # 测试起始地址
+    test_addr = 0x0000  # Starting test address
 
-    print("写入数据: [{}]".format(", ".join("0x{:02x}".format(x) for x in test_data)))
+    print("Writing data: [{}]".format(", ".join("0x{:02x}".format(x) for x in test_data)))
 
-    # 写入一页数据 (24C32支持页写入)
+    # Write one page of data (the 24C32 supports page writes)
     i2c.writeto_mem(EEPROM_ADDR, test_addr, test_data, addrsize=16)
-    print("写入完成，地址: 0x{:04x}".format(test_addr))
+    print("Write completed, address: 0x{:04x}".format(test_addr))
 
-    # 等待EEPROM完成写入(重要!)
-    time.sleep_ms(10)  # 24C32页写入典型时间5ms
+    # Wait for the EEPROM write to complete (important!)
+    time.sleep_ms(10)  # Typical 24C32 page write time is 5ms
 
-    # 读取回数据
+    # Read the data back
     read_data = i2c.readfrom_mem(EEPROM_ADDR, test_addr, len(test_data), addrsize=16)
-    print("读取数据: [{}]".format(", ".join("0x{:02x}".format(x) for x in read_data)))
+    print("Data read: [{}]".format(", ".join("0x{:02x}".format(x) for x in read_data)))
 
-    # 验证数据
+    # Verify the data
     if test_data == read_data:
-        print("测试成功! 写入和读取数据匹配")
+        print("Test successful! The written and read data match")
     else:
-        print("测试失败! 数据不匹配")
+        print("Test failed! The data does not match")
 
-    # 随机地址读写测试
-    print("\n随机地址读写测试...")
+    # Random-address read/write test
+    print("\nRandom-address read/write test...")
     import urandom
-    test_addr = urandom.getrandbits(12)  # 生成12位随机地址(0-0xFFF)
-    test_byte = urandom.getrandbits(8)   # 生成随机测试字节
+    test_addr = urandom.getrandbits(12)  # Generate a random 12-bit address (0-0xFFF)
+    test_byte = urandom.getrandbits(8)   # Generate a random test byte
 
-    print("在地址0x{:04x}写入字节: 0x{:02x}".format(test_addr, test_byte))
+    print("Writing byte 0x{:02x} at address 0x{:04x}".format(test_byte, test_addr))
     i2c.writeto_mem(EEPROM_ADDR, test_addr, bytearray([test_byte]), addrsize=16)
-    time.sleep_ms(5)  # 等待写入完成
+    time.sleep_ms(5)  # Wait for the write to complete
 
     read_byte = i2c.readfrom_mem(EEPROM_ADDR, test_addr, 1, addrsize=16)[0]
-    print("读取到的字节: 0x{:02x}".format(read_byte))
+    print("Byte read: 0x{:02x}".format(read_byte))
 
     if test_byte == read_byte:
-        print("随机地址测试成功!")
+        print("Random-address test successful!")
     else:
-        print("随机地址测试失败!")
+        print("Random-address test failed!")
 
-# 运行测试
+# Run the test
 test_24c32()
 
 ```
@@ -84,17 +84,17 @@ i2c = I2C(id, scl , sda, freq=400000, timeout = 50000)
 
 | Parameter | Description |
 | --- | --- |
-| `id` | I2C Device ID, Hardware I2C is [0~4], Software I2C is [5~9] |
-| `scl` | Scl foot of I2C |
-| `sda` | The sda foot of the I2C |
-| `freq` | I2C clock frequencies, software I2C may not be able to set all frequencies, whichever is actually the case |
+| `id` | I2C device ID; hardware I2C is [0~4], software I2C is [5~9] |
+| `scl` | I2C scl pin |
+| `sda` | I2C sda pin |
+| `freq` | I2C clock frequency; software I2C may not be able to set all frequencies, so use the actual frequency as the reference |
 | `timeout` | I2C communication timeout |
 
 ### scan
 
 **Description**
 
-Scans the slave devices on the current I2C bus and returns a list of 7-bit addresses of responding devices.
+Scans for slave devices on the current I2C bus and returns a list of the addresses of devices that respond.
 
 **Syntax**
 
@@ -108,13 +108,13 @@ None.
 
 **Return Value**
 
-Returns a list containing all scanned slave addresses.
+Returns a list containing the addresses of all slave devices found.
 
 ### readfrom
 
 **Description**
 
-Reads data of the specified length from the slave at the specified I2C address.
+Reads data of a specified length from the slave at a specified I2C address.
 
 **Syntax**
 
@@ -126,19 +126,19 @@ i2c.readfrom(addr, len, True)
 
 | Parameter | Description |
 | --- | --- |
-| `addr` | From machine address |
-| `len` | Length of data to read |
-| `stop` | Whether to send a stop signal, only default is currently supported `True` |
+| `addr` | Slave address |
+| `len` | Length of the data to read |
+| `stop` | Whether to send a stop signal; currently, only the default value `True` is supported |
 
 **Return Value**
 
-Returns the read data, type is `bytes`.
+Returns the data read, of type `bytes`.
 
 ### readfrom_into
 
 **Description**
 
-Reads data from the slave at the specified I2C address into the buffer according to the buffer length.
+Reads data from the slave at a specified I2C address into a buffer, based on the buffer's length.
 
 **Syntax**
 
@@ -151,8 +151,8 @@ i2c.readfrom_into(addr, buf, True)
 | Parameter | Description |
 | --- | --- |
 | `addr` | Slave address |
-| `buf` | `bytearray` type, defines length and uses it to store read data |
-| `stop` | Whether to send a stop signal, only default is currently supported `True` |
+| `buf` | Type `bytearray`; defines the length and stores the data read |
+| `stop` | Whether to send a stop signal; currently, only the default value `True` is supported |
 
 **Return Value**
 
@@ -162,7 +162,7 @@ None.
 
 **Description**
 
-Sends the data in the buffer to the slave at the specified I2C address.
+Sends data from a buffer to the slave at a specified I2C address.
 
 **Syntax**
 
@@ -172,21 +172,21 @@ i2c.writeto(addr, buf, True)
 
 **Parameters**
 
-| Parameter Name | Description |
+| Parameter | Description |
 | --- | --- |
 | `addr` | Slave address |
 | `buf` | Data to send |
-| `stop` | Whether to send a stop signal, only default is currently supported `True` |
+| `stop` | Whether to send a stop signal; currently, only the default value `True` is supported |
 
 **Return Value**
 
-Number of bytes successfully sent.
+The number of bytes successfully sent.
 
 ### readfrom_mem
 
 **Description**
 
-Reads data of the specified length from the specified memory address of the memory. Used for I2C operations on memory-type devices.
+Reads data of a specified length from a specified memory address in memory. Used for I2C communication with memory-type devices.
 
 **Syntax**
 
@@ -196,22 +196,22 @@ i2c.readfrom_mem(addr, memaddr, nbytes, addrsize=8)
 
 **Parameters**
 
-| Parameter Name | Description |
+| Parameter | Description |
 | --- | --- |
 | `addr` | I2C slave address |
-| `memaddr` | Storage address of the memory |
-| `nbytes` | Bytes read |
-| `addrsize` | Memory address width, default 8 bits |
+| `memaddr` | Memory address in memory |
+| `nbytes` | Number of bytes to read |
+| `addrsize` | Memory address width; defaults to 8 bits |
 
 **Return Value**
 
-Returns the read data, type is `bytes`.
+Returns the data read, of type `bytes`.
 
 ### readfrom_mem_into
 
 **Description**
 
-Reads data from the specified memory address of the memory into the buffer according to the buffer length. Used for I2C operations on memory-type devices.
+Reads data from a specified memory address in memory into a buffer, based on the buffer's length. Used for I2C communication with memory-type devices.
 
 **Syntax**
 
@@ -221,12 +221,12 @@ i2c.readfrom_mem_into(addr, memaddr, buf, addrsize=8)
 
 **Parameters**
 
-| Parameter Name | Description |
+| Parameter | Description |
 | --- | --- |
-| `addr` | I2C from machine address |
-| `memaddr` | Storage address of the memory |
-| `buf` | `bytearray` type, defines length and uses it to store read data |
-| `addrsize` | Archiving address width, default 8 bits |
+| `addr` | I2C slave address |
+| `memaddr` | Memory address in memory |
+| `buf` | Type `bytearray`; defines the length and stores the data read |
+| `addrsize` | Register address width; defaults to 8 bits |
 
 **Return Value**
 
@@ -236,23 +236,52 @@ None.
 
 **Description**
 
-Writes the data in the specified buffer to the specified memory address of the memory. Used for I2C operations on memory-type devices.
+Writes data from a specified buffer to a specified memory address in memory. Used for I2C communication with memory-type devices.
 
 **Syntax**
 
 ```python
-i2c.writeto_mem(addr, memaddr, buf, mem_size=8)
+i2c.writeto_mem(addr, memaddr, buf, addrsize=8)
 ```
 
 **Parameters**
 
-| Parameter Name | Description |
+| Parameter | Description |
 | --- | --- |
 | `addr` | I2C slave address |
-| `memaddr` | Memory storage address |
+| `memaddr` | Memory address in memory |
 | `buf` | Data to write |
-| `mem_size` | Storage address width, default 8 bits |
+| `addrsize` | Memory address width; defaults to 8 bits |
 
 **Return Value**
 
 None.
+
+### readinto
+
+```python
+i2c.readinto(buf)
+i2c.readinto(buf, False)
+```
+
+Low-level read operation. The first parameter is a writable buffer, and the optional second positional parameter is `nack`, which defaults to `True`. The K230 low-level read function ignores `nack`.
+
+> **Known issue:** In the current K230 firmware, `readinto()` still raises `OSError` even if the driver successfully reads one or more bytes. `readinto()` returns `None` only when the low-level read function returns 0. To read data from a specified address, use `readfrom_into(addr, buf)` instead.
+
+### write
+
+```python
+count = i2c.write(buf)
+```
+
+Writes the buffer directly to the device and returns the number of bytes written by the low-level layer. This method does not accept a slave address or stop flag. To write data to a specified slave, use `writeto(addr, buf)`.
+
+### writevto
+
+```python
+count = i2c.writevto(addr, [header, payload])
+```
+
+Submits a group of buffers (a list or tuple) to the same slave address. The optional third positional parameter, `stop`, defaults to `True` and indicates whether to send a stop signal. On success, returns the total number of bytes transferred.
+
+> **K230 limitation:** Configure the bus through the constructor. Calling `init()`, `start()`, or `stop()` raises `OSError("I2C operation not supported")`.

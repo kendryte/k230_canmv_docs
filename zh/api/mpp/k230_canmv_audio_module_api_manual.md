@@ -312,7 +312,7 @@ terminate()
 
 #### pyaudio.Stream
 
-`Stream` 类对象用于管理一路音频输入或输出通路。
+`PyAudio.open()` 在 `output=True` 时返回 `Write_stream`，否则返回 `Read_stream`。两者均继承自 `Stream`。
 
 ##### `__init__`
 
@@ -335,7 +335,8 @@ __init__(
             enable_codec=True,
             frames_per_buffer=1024,
             start=True,
-            stream_callback=None)
+            stream_callback=None,
+            avsync=False)
 ```
 
 **参数**
@@ -354,6 +355,7 @@ __init__(
 | frames_per_buffer | 每个缓冲区的帧数 |
 | start | 是否立即启动，默认值为 True |
 | stream_callback | 输入 / 输出回调函数 |
+| avsync | 输出流的硬件播放时钟跟踪，默认 `False`。需要获取播放时间戳时，打开输出流时设置 `avsync=True`。 |
 
 **返回值**
 
@@ -399,47 +401,116 @@ stop_stream()
 
 无。
 
-##### read
+##### read（输入流）
+
+```python
+data = stream.read(chn=0, block=True)
+```
+
+读取一帧音频并返回 `bytes`。`chn` 指定 PDM 通道，I2S 使用已配置的通道。`block=True` 时最多等待 1000 毫秒，`False` 时最多等待 10 毫秒。未启动或未获取到帧时返回 `None`。
+
+##### last_timestamp（输入流）
 
 **描述**
 
-读取音频数据。
+返回最近一次读取帧的硬件采集时间戳，单位为微秒。
 
 **语法**
 
 ```python
-read(frames)
+last_timestamp()
 ```
 
 **参数**
 
-| 参数名称 | 描述 |
-| --- | --- |
-| frames | 帧数 |
+无。
 
 **返回值**
 
-| 返回值 | 描述 |
-| --- | --- |
-| bytes | 读取的音频数据 |
+时间戳值，单位为微秒。
 
-##### write
+##### write（输出流）
 
 **描述**
 
-写入音频数据。
+向输出流写入音频数据。方法将数据拆分为与音频帧大小匹配的帧，并通过 AO（音频输出）子系统发送每一帧。
 
 **语法**
 
 ```python
-write(data)
+write(data, pts_ms=None, timeout_ms=1000, cancel_cb=None)
 ```
 
 **参数**
 
 | 参数名称 | 描述 |
 | --- | --- |
-| data | 音频数据（ bytes 字节序列） |
+| data | 音频数据（bytes 或 bytearray） |
+| pts_ms | 可选的演示时间戳（毫秒），用于音视频同步。设置后，每帧的时间戳将相对于 `pts_ms` 计算。 |
+| timeout_ms | 每帧 AO 发送超时时间（毫秒）。默认 `1000`。 |
+| cancel_cb | 可选的无参数可调用对象。如果返回 `True`，则中止写入并返回 0。 |
+
+**返回值**
+
+成功或取消时返回 `0`，发送失败时返回非零错误码，未启动时返回 `None`。
+
+##### get_play_pts（输出流）
+
+**描述**
+
+打开输出流时设置 `output=True, avsync=True`，并使用 `write(data, pts_ms=...)` 提交带时间戳的音频。硬件开始播放这些帧后，才能获得有效的播放时钟。注意：写入时使用毫秒，查询结果为微秒。
+
+**语法**
+
+```python
+get_play_pts()
+```
+
+**参数**
+
+无。
+
+**返回值**
+
+当前播放位置（微秒），如果流未启动或查询失败则返回 `None`。
+
+##### reset（输出流）
+
+**描述**
+
+刷新队列中的 AO 音频并重置硬件播放时钟。
+
+**语法**
+
+```python
+reset()
+```
+
+**参数**
+
+无。
+
+**返回值**
+
+无。
+
+##### swap_left_right
+
+**描述**
+
+交换左右音频声道。输入流和输出流均可用。
+
+**语法**
+
+```python
+swap_left_right(state=True)
+```
+
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| state | `True` 交换声道，`False` 恢复。默认 `True`。 |
 
 **返回值**
 
@@ -469,7 +540,7 @@ volume(vol = None, channel = LEFT_RIGHT)
 设置音量时，返回值：无
 获取音量时，返回值：‌tuple
 
-##### enable_audio3a
+##### enable_audio3a（输入流）
 
 **描述**
 
@@ -485,30 +556,7 @@ enable_audio3a(audio3a_value)
 
 | 参数名称 | 描述 |
 | --- | --- |
-| audio3a_value | 音频3a使能项：AUDIO_3A_ENABLE_ANS（音频降噪），UDIO_3A_ENABLE_AGC（自动增益），AUDIO_3A_ENABLE_AEC（回声抑制） |
-
-**返回值**
-
-无。
-
-##### audio3a_send_far_echo_frame
-
-**描述**
-
-发送远端参考语音（即近端扬声器播放的语音），仅在音频3a中回声抑制（AEC）场景使用。
-
-**语法**
-
-```python
-audio3a_send_far_echo_frame(frame_data,data_len)
-```
-
-**参数**
-
-| 参数名称 | 描述 |
-| --- | --- |
-| frame_data | 远端参考语音数据（ bytes 字节序列） |
-| data_len | 数据长度 |
+| audio3a_value | 音频3a使能项：AUDIO_3A_ENABLE_ANS（音频降噪），AUDIO_3A_ENABLE_AGC（自动增益），AUDIO_3A_ENABLE_AEC（回声抑制） |
 
 **返回值**
 

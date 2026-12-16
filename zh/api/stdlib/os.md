@@ -10,6 +10,38 @@
 
 ### 基础功能
 
+#### errno
+
+`uos.errno()` 返回当前的错误号。`uos.errno(value)` 设置错误号并返回 `None`。
+
+#### log
+
+`uos.log(message)` 将字符串输出到控制台，带有 `[py]:` 前缀，返回 `None`。
+
+#### sep
+
+**描述**
+
+用于分隔路径中各元素的字符串。在此移植版本中为 `/`。
+
+**语法**
+
+```python
+uos.sep
+```
+
+#### tid
+
+**描述**
+
+返回当前线程的整数 ID。
+
+**语法**
+
+```python
+uos.tid()
+```
+
 #### uname
 
 **描述**
@@ -51,6 +83,12 @@ uos.urandom(n)
 ```python
 uos.cpu_usage()
 ```
+
+#### exitpoint
+
+`uos.exitpoint()` 和 `uos.exitpoint(mode)` 仅用于兼容旧脚本。可选参数 `mode` 为整数。调用始终返回 `0`，不会改变线程退出或中断行为。
+
+`EXITPOINT_DISABLE`、`EXITPOINT_ENABLE` 和 `EXITPOINT_ENABLE_SLEEP` 的值均为 `0`。
 
 ### 文件系统操作
 
@@ -154,6 +192,42 @@ uos.mkfs(mount_path)
 uos.remove(path)
 ```
 
+#### unlink
+
+**描述**
+
+删除指定路径的文件。这是 `remove` 的别名。
+
+**语法**
+
+```python
+uos.unlink(path)
+```
+
+#### mount
+
+**描述**
+
+在指定的挂载点挂载文件系统。
+
+**语法**
+
+```python
+uos.mount(device, mount_point)
+```
+
+#### umount
+
+**描述**
+
+卸载指定挂载点的文件系统。
+
+**语法**
+
+```python
+uos.umount(mount_point)
+```
+
 #### rmdir
 
 **描述**
@@ -215,18 +289,6 @@ uos.stat(path)
 uos.statvfs(path)
 ```
 
-#### sync
-
-**描述**
-
-同步所有文件系统，将挂起的写操作写入存储设备。
-
-**语法**
-
-```python
-uos.sync()
-```
-
 #### dupterm
 
 **描述**
@@ -244,3 +306,13 @@ uos.sync()
 ```python
 uos.dupterm(stream_object, index = 0)
 ```
+
+## 已禁用的函数
+
+以下函数在此移植版本中已禁用，不可使用：
+
+- `getenv` – 检索环境变量的值
+- `putenv` – 设置环境变量的值
+- `unsetenv` – 移除环境变量
+- `system` – 执行系统命令
+- `sync` – 同步文件系统

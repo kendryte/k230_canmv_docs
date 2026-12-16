@@ -122,6 +122,18 @@ PWM.deinit()
 
 无。
 
+### enable
+
+**描述**
+
+> **注意：** `PWM.enable()` 在 CanMV 中**不受支持**。调用此方法会抛出 `AssertionError`，消息为："PWM.enable() is not supported. Please use PWM.freq() and PWM.duty() instead." 请使用 `PWM.freq()` 和 `PWM.duty()`（或 `duty_u16()`/`duty_ns()`）来配置 PWM 输出。
+
+**语法**
+
+```python
+PWM.enable()
+```
+
 ### freq
 
 **描述**

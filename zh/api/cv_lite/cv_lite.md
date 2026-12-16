@@ -290,7 +290,7 @@ rects = cv_lite.grayscale_find_rectangles(
 
 **示例**
 
-提供的示例位于`/sdcard/examples/23-CV_Lite/grayscale_find_rectangles.py`,请在K230 CanMV IDE中打开运行。
+提供的示例位于`/sdcard/examples/23-CV_Lite/grayscale_find_rectangle.py`,请在K230 CanMV IDE中打开运行。
 
 ### grayscale_find_rectangles_with_corners
 
@@ -354,7 +354,7 @@ rects = cv_lite.grayscale_find_rectangles_with_corners(
 
 **示例**
 
-提供的示例位于`/sdcard/examples/23-CV_Lite/grayscale_find_rectangles_with_corners.py`,请在K230 CanMV IDE中打开运行。
+提供的示例位于`/sdcard/examples/23-CV_Lite/grayscale_find_rectangle_with_corners.py`,请在K230 CanMV IDE中打开运行。
 
 ### rgb888_find_rectangles
 
@@ -418,7 +418,7 @@ rects = cv_lite.rgb888_find_rectangles(
 
 **示例**
 
-提供的示例位于`/sdcard/examples/23-CV_Lite/rgb888_find_rectangles.py`,请在K230 CanMV IDE中打开运行。
+提供的示例位于`/sdcard/examples/23-CV_Lite/rgb888_find_rectangels.py`,请在K230 CanMV IDE中打开运行。
 
 ### rgb888_find_rectangles_with_corners
 
@@ -482,7 +482,7 @@ rects = cv_lite.rgb888_find_rectangles_with_corners(
 
 **示例**
 
-提供的示例位于`/sdcard/examples/23-CV_Lite/rgb888_find_rectangles_with_corners.py`,请在K230 CanMV IDE中打开运行。
+提供的示例位于`/sdcard/examples/23-CV_Lite/rgb888_find_rectangle_with_corners.py`,请在K230 CanMV IDE中打开运行。
 
 ### grayscale_find_edges
 
@@ -807,11 +807,36 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 
 提供的示例位于`/sdcard/examples/23-CV_Lite/rgb888_adjust_exposure_fast.py`,请在K230 CanMV IDE中打开运行。
 
+### rgb888_white_balance_gray_world
+
+**描述**
+
+在 RGB888 图像中使用灰度世界算法进行白平衡。这是标准（非加速）版本。返回白平衡后的 `ulab.numpy.ndarray` 图像数据，可在此数据上创建 image 实例用于显示。
+
+**语法**
+
+```python
+balanced_np = cv_lite.rgb888_white_balance_gray_world(image_shape, img_np)
+```
+
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+
+**返回值**
+
+| 返回值 | 描述 |
+| --- | --- |
+| balanced_np | 白平衡后的图像数据，ulab.numpy.ndarray类型 |
+
 ### rgb888_white_balance_gray_world_fast
 
 **描述**
 
-在RGB888图像中使用灰度世界算法快速进行白平衡，返回白平衡后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。该方法是上面使用软件白平衡的加速版本。
+在RGB888图像中使用灰度世界算法快速进行白平衡，返回白平衡后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。该方法是 `rgb888_white_balance_gray_world` 的加速版本。
 
 **语法**
 
@@ -1440,7 +1465,33 @@ img_out = image.Image(image_shape[1], image_shape[0], image.GRAYSCALE,
 
 **描述**
 
-对RGB888图像进行均值模糊，返回模糊后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。
+对 RGB888 图像进行均值模糊。这是标准（非加速）版本。
+
+**语法**
+
+```python
+mean_blur_np = cv_lite.rgb888_mean_blur(image_shape, img_np, kernel_size)
+```
+
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| kernel_size | 卷积核尺寸，int类型（必须为奇数） |
+
+**返回值**
+
+| 返回值 | 描述 |
+| --- | --- |
+| mean_blur_np | 均值模糊后的图像数据，ulab.numpy.ndarray类型 |
+
+### rgb888_mean_blur_fast
+
+**描述**
+
+对RGB888图像进行快速均值模糊，返回模糊后的ulab.numpy.ndarray图像数据，可在此数据上创建image实例用于显示。该方法是 `rgb888_mean_blur` 的加速版本。
 
 **语法**
 
@@ -1492,7 +1543,7 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 
 提供的示例位于`/sdcard/examples/23-CV_Lite/rgb888_mean_blur.py`,请在K230 CanMV IDE中打开运行。
 
-### rgb888_gaussian_blur
+### rgb888_gaussian_blur_fast
 
 **描述**
 
@@ -1703,6 +1754,62 @@ img_out = image.Image(image_shape[1], image_shape[0], image.RGB888,
 **示例**
 
 提供的示例位于`/sdcard/examples/23-CV_Lite/rgb888_undistort.py`,请在K230 CanMV IDE中打开运行。
+
+### rgb888_undistort_fast
+
+**描述**
+
+对 RGB888 图像进行快速畸变校正。这是 `rgb888_undistort` 的加速版本，使用优化的插值算法以提高处理速度。
+
+**语法**
+
+```python
+result_np = cv_lite.rgb888_undistort_fast(image_shape, img_np, camera_matrix, dist_coeffs, dist_len)
+```
+
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| camera_matrix | 相机内参矩阵（3×3 展平） |
+| dist_coeffs | 畸变系数 |
+| dist_len | 畸变系数长度 |
+
+**返回值**
+
+| 返回值 | 描述 |
+| --- | --- |
+| result_np | 畸变校正后的图像数据，ulab.numpy.ndarray类型 |
+
+### rgb888_undistort_new_cam_mat
+
+**描述**
+
+使用重新计算的相机矩阵进行畸变校正。该变体在应用校正前内部重新计算最优相机矩阵，当原始相机矩阵非最优时可提高输出质量。
+
+**语法**
+
+```python
+result_np = cv_lite.rgb888_undistort_new_cam_mat(image_shape, img_np, camera_matrix, dist_coeffs, dist_len)
+```
+
+**参数**
+
+| 参数名称 | 描述 |
+| --- | --- |
+| image_shape | 图像形状，list类型，顺序为[高，宽]，如[480,640] |
+| img_np | 图像数据引用，ulab.numpy.ndarray类型 |
+| camera_matrix | 相机内参矩阵（3×3 展平） |
+| dist_coeffs | 畸变系数 |
+| dist_len | 畸变系数长度 |
+
+**返回值**
+
+| 返回值 | 描述 |
+| --- | --- |
+| result_np | 使用优化相机矩阵进行畸变校正后的图像数据，ulab.numpy.ndarray类型 |
 
 ### rgb888_pnp_distance
 

@@ -241,7 +241,7 @@ i2c.readfrom_mem_into(addr, memaddr, buf, addrsize=8)
 **语法**
 
 ```python
-i2c.writeto_mem(addr, memaddr, buf, mem_size=8)
+i2c.writeto_mem(addr, memaddr, buf, addrsize=8)
 ```
 
 **参数**
@@ -251,8 +251,37 @@ i2c.writeto_mem(addr, memaddr, buf, mem_size=8)
 | `addr` | I2C 从机地址 |
 | `memaddr` | 存储器存储地址 |
 | `buf` | 需要写入的数据 |
-| `mem_size` | 存储地址宽度，默认为 8 位 |
+| `addrsize` | 存储地址宽度，默认为 8 位 |
 
 **返回值**
 
 无。
+
+### readinto
+
+```python
+i2c.readinto(buf)
+i2c.readinto(buf, False)
+```
+
+低级读取操作。第一个参数为可写缓冲区，可选的第二个位置参数为 `nack`，默认为 `True`。K230 底层读取函数忽略 `nack`。
+
+> **已知问题：** 在当前 K230 固件中，即使驱动成功读取了一个或多个字节，`readinto()` 仍会抛出 `OSError`。只有底层读取函数返回 0 时，`readinto()` 才返回 `None`。要从指定地址读取数据，请改用 `readfrom_into(addr, buf)`。
+
+### write
+
+```python
+count = i2c.write(buf)
+```
+
+直接将缓冲区写入设备，返回底层写入的字节数。此方法不接受从机地址或停止标志。要向指定从机写入数据，请使用 `writeto(addr, buf)`。
+
+### writevto
+
+```python
+count = i2c.writevto(addr, [header, payload])
+```
+
+向同一个从机地址提交一组缓冲区（列表或元组）。可选的第三个位置参数 `stop` 默认为 `True`，表示发送停止信号。成功时返回传输的数据总字节数。
+
+> **K230 限制：** 通过构造函数配置总线。调用 `init()`、`start()` 或 `stop()` 会抛出 `OSError("I2C operation not supported")`。

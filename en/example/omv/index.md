@@ -10,7 +10,7 @@ Most OpenMV algorithms only support input image formats of RGB565 or GRAYSCALE.
 draw.md
 image_process.md
 colortrack.md
-feature_decection.md
+feature_detection.md
 qrcodes.md
 barcodes.md
 datamatrices.md

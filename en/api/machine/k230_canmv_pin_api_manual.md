@@ -2,7 +2,7 @@
 
 ## Overview
 
-The K230 chip contains 64 GPIO (General Purpose Input/Output) pins internally, each of which can be configured as input or output mode, and supports pull-up/pull-down resistor configuration and drive capability settings. These pins can be flexibly used in various digital input and output scenarios.
+The K230 chip contains 64 GPIO (general-purpose input/output) pins. Each pin can be configured for input or output mode and supports pull-up/pull-down resistor configuration and drive capability settings. These pins can be flexibly used for various digital input/output scenarios.
 
 ## API Reference
 
@@ -13,13 +13,13 @@ The `Pin` class is located in the `machine` module and is used to control the GP
 ```python
 from machine import Pin
 
-# Configure pin 2 as output mode, with no pull-up or pull-down, and drive capability of 7
+# Configure pin 2 for output mode, with no pull-up/pull-down and drive capability of 7
 pin = Pin(2, Pin.OUT, pull=Pin.PULL_NONE, drive=7)
 
-# Set pin 2 to output high level
+# Set pin 2 to output a high level
 pin.value(1)
 
-# Set pin 2 to output low level
+# Set pin 2 to output a low level
 pin.value(0)
 ```
 
@@ -35,12 +35,12 @@ pin = Pin(index, mode, pull=Pin.PULL_NONE, value = -1, drive=7, alt = -1)
 
 | Parameter Name | Description |
 | --- | --- |
-| `index` | pin number, range [0, 63] |
-| `mode` | pin mode, supporting input mode or output mode |
-| `pull` | Up pull-down configuration (optional), default to `Pin.PULL_NONE` |
-| `drive` | Driver Capabilities Configuration (optional), default value 7 |
-| `value` | Set pin default output value |
-| `alt` | Not currently used |
+| `index` | Pin number, ranging from [0, 63] |
+| `mode` | Pin mode; input mode or output mode is supported |
+| `pull` | Pull-up/pull-down configuration (optional); defaults to `Pin.PULL_NONE` |
+| `drive` | Drive capability configuration (optional); defaults to 7 |
+| `value` | Sets the pin's default output value |
+| `alt` | Currently unused |
 
 ### init
 
@@ -58,9 +58,9 @@ Pin.init(mode, pull=Pin.PULL_NONE, drive=7)
 
 | Parameter Name | Description |
 | --- | --- |
-| `mode` | pin mode (input or output) |
-| `pull` | Up pull-down configuration (optional), default is `Pin.PULL_NONE` |
-| `drive` | Driver (optional), default 7 |
+| `mode` | Pin mode (input or output) |
+| `pull` | Pull-up/pull-down configuration (optional); defaults to `Pin.PULL_NONE` |
+| `drive` | Drive capability (optional); defaults to 7 |
 
 **Return Value**
 
@@ -70,7 +70,7 @@ None.
 
 **Description**
 
-Get the input level value of the pin or set the output level of the pin.
+Gets the pin's input level or sets the pin's output level.
 
 **Syntax**
 
@@ -82,17 +82,17 @@ Pin.value([value])
 
 | Parameter Name | Description |
 | --- | --- |
-| `value` | Output value (optional), if this parameter is passed, sets the pin output as the specified value. Returns the current input level value of the pin if no reference is given. |
+| `value` | Output value (optional). If this parameter is passed, the pin output is set to the specified value. If no argument is passed, the pin's current input level is returned |
 
 **Return Value**
 
-Returns empty or the current input level value of the pin.
+Returns nothing or the pin's current input level.
 
 ### mode
 
 **Description**
 
-Get or set the pin mode.
+Gets or sets the pin's mode.
 
 **Syntax**
 
@@ -102,19 +102,19 @@ Pin.mode([mode])
 
 **Parameters**
 
-| Parameter | Description |
+| Parameter Name | Description |
 | --- | --- |
-| `mode` | pin mode (input or output), if no argument is passed, returns the current pin mode |
+| `mode` | Pin mode (input or output). If no argument is passed, the pin's current mode is returned |
 
 **Return Value**
 
-Returns empty or the current pin mode.
+Returns nothing or the pin's current mode.
 
 ### pull
 
 **Description**
 
-Get or set the pin's pull-up/pull-down configuration.
+Gets or sets the pin's pull-up/pull-down configuration.
 
 **Syntax**
 
@@ -126,17 +126,17 @@ Pin.pull([pull])
 
 | Parameter Name | Description |
 | --- | --- |
-| `pull` | Pull-up/pull-down configuration (optional); if no argument is passed, returns the current pull-up/pull-down configuration |
+| `pull` | Pull-up/pull-down configuration (optional). If no argument is passed, the current pull-up/pull-down configuration is returned |
 
 **Return Value**
 
-Returns empty or the current pull-up/pull-down configuration of the pin.
+Returns nothing or the pin's current pull-up/pull-down configuration.
 
 ### drive
 
 **Description**
 
-Get or set the pin's drive capability.
+Gets or sets the pin's drive capability.
 
 **Syntax**
 
@@ -146,19 +146,19 @@ Pin.drive([drive])
 
 **Parameters**
 
-| Parameter | Description |
+| Parameter Name | Description |
 | --- | --- |
-| `drive` | Drive capability (optional); if no argument is provided, returns the current drive capability |
+| `drive` | Drive capability (optional). If no argument is passed, the current drive capability is returned |
 
 **Return Value**
 
-Returns empty or the current drive capability of the pin.
+Returns nothing or the pin's current drive capability.
 
 ### on
 
 **Description**
 
-Set the pin output to high level.
+Sets the pin output to a high level.
 
 **Syntax**
 
@@ -178,7 +178,7 @@ None.
 
 **Description**
 
-Set the pin output to low level.
+Sets the pin output to a low level.
 
 **Syntax**
 
@@ -198,7 +198,7 @@ None.
 
 **Description**
 
-Set the pin output to high level.
+Sets the pin output to a high level.
 
 **Syntax**
 
@@ -218,7 +218,7 @@ None.
 
 **Description**
 
-Set the pin output to low level.
+Sets the pin output to a low level.
 
 **Syntax**
 
@@ -234,18 +234,38 @@ None.
 
 None.
 
+### toggle
+
+**Description**
+
+Inverts the pin's output level. If the pin is currently at a high level, it is set to a low level; if it is at a low level, it is set to a high level.
+
+**Syntax**
+
+```python
+pin.toggle()
+```
+
+**Parameters**
+
+None.
+
+**Return Value**
+
+Returns `True` on success and `False` on failure.
+
 ### irq
 
 **Description**
 
-Enable the IO interrupt function
+Enables the IO interrupt function.
 
-- `handler`: Callback function, must be set
+- `handler`: Callback function; must be set
 - `trigger`: Trigger mode
 - `priority`: Not supported
 - `wake`: Not supported
 - `hard`: Not supported
-- `debounce`: For high level and low level triggers, the minimum trigger interval, in `ms`, minimum value is `5`
+- `debounce`: Minimum trigger interval for high-level and low-level triggers, in `ms`; minimum value is `5`
 
 **Syntax**
 
@@ -264,23 +284,23 @@ mq_irq object
 - Pin.IN: Input mode
 - Pin.OUT: Output mode
 
-### Pull-up/Pull-down Mode
+### Pull-up/Pull-down Modes
 
 - PULL_NONE: Disable pull-up/pull-down
 - PULL_UP: Enable pull-up
 - PULL_DOWN: Enable pull-down
 
-### Interrupt Trigger Mode
+### Interrupt Trigger Modes
 
-- IRQ_FALLING: Falling edge trigger
-- IRQ_RISING: Rising edge trigger
-- IRQ_LOW_LEVEL: Low level trigger
-- IRQ_HIGH_LEVEL: High level trigger
+- IRQ_FALLING: Falling-edge trigger
+- IRQ_RISING: Rising-edge trigger
+- IRQ_LOW_LEVEL: Low-level trigger
+- IRQ_HIGH_LEVEL: High-level trigger
 - IRQ_BOTH: Edge trigger
 
-### Drive Strength
+### Drive Capability
 
-For the specific current output capability corresponding to each configuration, refer to [fpioa](./k230_canmv_fpioa_api_manual.md#io-configuration)
+For the current output capabilities corresponding to specific configurations, see [fpioa](./k230_canmv_fpioa_api_manual.md#io-configuration)
 
 - DRIVE_0
 - DRIVE_1

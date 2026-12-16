@@ -57,6 +57,14 @@ utime.localtime([secs])
 utime.mktime(tuple)
 ```
 
+### gmtime
+
+`utime.gmtime` 与 `utime.localtime` 使用同一个实现。传入纪元秒数时，`utime.gmtime(secs)` 将其转换为 8 元组，不进行时区修正。不传参数时，`utime.gmtime()` 从系统读取本地时间，结果不一定是 UTC。
+
+### time_ns
+
+`utime.time_ns()` 返回由硬件计数器换算得到的纳秒数（整数），不是从 Unix 纪元开始的时间戳。获取当前纪元秒数请用 `utime.time()`，测量时间间隔请用 `ticks_ms()` 或 `ticks_us()` 配合 `ticks_diff()`。
+
 ### sleep
 
 **描述**

@@ -2,13 +2,13 @@
 
 ## Overview
 
-This module implements a subset of the functionality of the CPython module, as described below. For more information, refer to the original CPython documentation: [time](https://docs.python.org/3.5/library/time.html#module-time).
+This module implements a subset of the functionality of the CPython module, as described below. For more details, refer to the original CPython documentation: [time](https://docs.python.org/3.5/library/time.html#module-time).
 
-The `utime` module provides functions for obtaining the current time and date, measuring time intervals, and performing delayed operations.
+The `utime` module provides functionality for obtaining the current time and date, measuring time intervals, and delaying operations.
 
-**Epoch time**: The Unix system port version uses 1970-01-01 00:00:00 UTC as the standard epoch time for POSIX systems.
+**Epoch time**: The Unix system port uses 1970-01-01 00:00:00 UTC as the standard epoch time for POSIX systems.
 
-**Maintaining the actual calendar date/time**: This requires the use of a real-time clock (RTC). On systems running underlying operating systems (including some real-time operating systems, RTOSes), the RTC may be enabled by default. Setting and maintaining the actual calendar time is handled by the operating system or RTOS outside of MicroPython. MicroPython only queries the date and time through the operating system's API.
+**Maintaining the actual calendar date/time**: This requires the use of a real-time clock (RTC). On systems running the underlying operating system (including some real-time operating systems, RTOSes), the RTC may be enabled by default. Setting and maintaining the actual calendar time is the responsibility of the operating system or RTOS and is performed outside MicroPython. MicroPython only queries the date and time through the operating system API.
 
 ## API Reference
 
@@ -16,7 +16,7 @@ The `utime` module provides functions for obtaining the current time and date, m
 
 **Description**
 
-When the system is connected to the internet, calling this function can synchronize the current time from the internet. The function returns `True` or `False`, indicating whether synchronization was successful. Some development boards do not support the RTC module, so this function always returns `False` on those boards.
+When the system is connected to the network, calling this function synchronizes the current time from the Internet. The function returns `True` or `False`, indicating whether synchronization succeeded. Some development boards do not support the RTC module, so this function always returns `False` on those boards.
 
 **Syntax**
 
@@ -28,7 +28,7 @@ utime.ntp_sync()
 
 **Description**
 
-Converts a time in seconds since the epoch into an 8-tuple containing the following information: (year, month, day, hour, minute, second, weekday, yearday). If no number of seconds is provided, the current time from the RTC is returned.
+Converts the time since the epoch, in seconds, into an 8-tuple containing the following information: (year, month, day, hour, minute, second, weekday, yearday). If no number of seconds is provided, the current time from the RTC is returned.
 
 - The year includes the century (e.g., 2014)
 - The month ranges from 1-12
@@ -57,11 +57,19 @@ This function is the inverse of `localtime()`. It accepts an 8-tuple representin
 utime.mktime(tuple)
 ```
 
+### gmtime
+
+`utime.gmtime` uses the same implementation as `utime.localtime`. When passed epoch seconds, `utime.gmtime(secs)` converts them into an 8-tuple without applying a time-zone correction. When called without arguments, `utime.gmtime()` reads the local time from the system, which is not necessarily UTC.
+
+### time_ns
+
+`utime.time_ns()` returns a nanosecond count (integer) derived from a hardware counter, not a timestamp from the Unix epoch. To obtain the current epoch seconds, use `utime.time()`. To measure time intervals, use `ticks_ms()` or `ticks_us()` together with `ticks_diff()`.
+
 ### sleep
 
 **Description**
 
-Delays execution for the specified number of seconds. Some development boards support passing a floating-point number of seconds to achieve sub-second delays. However, for compatibility, the `sleep_ms()` and `sleep_us()` functions are recommended for millisecond and microsecond delays.
+Delays execution for the specified number of seconds. Some development boards support passing the number of seconds as a floating-point value to achieve sub-second delays. However, for compatibility, it is recommended to use the `sleep_ms()` and `sleep_us()` functions for millisecond and microsecond delays.
 
 **Syntax**
 
@@ -97,7 +105,7 @@ utime.sleep_us(us)
 
 **Description**
 
-Returns an incrementing millisecond counter with an arbitrary internal system time reference point. The counter wraps around after reaching a certain value.
+Returns an incrementing millisecond counter with an arbitrary internal system time as its reference point. The counter wraps around after reaching a certain value.
 
 **Syntax**
 
@@ -109,7 +117,7 @@ utime.ticks_ms()
 
 **Description**
 
-Similar to `ticks_ms()`, but returns a microsecond counter.
+Similar to `ticks_ms()`, but returns a microsecond count.
 
 **Syntax**
 
@@ -121,7 +129,7 @@ utime.ticks_us()
 
 **Description**
 
-Provides a counter with the highest resolution, typically associated with the CPU clock, for high-precision benchmarking or compact real-time loops.
+Provides the highest-resolution counter, which is usually related to the CPU clock and is used for high-precision benchmarking or compact real-time loops.
 
 **Syntax**
 
@@ -133,7 +141,7 @@ utime.ticks_cpu()
 
 **Description**
 
-Calculates a new ticks value based on a specified time increment (`delta`, which may be positive or negative), for use in setting task deadlines, etc.
+Calculates a new ticks value based on a specified time increment (`delta`, which may be positive or negative). This is used to set task deadlines, among other purposes.
 
 **Syntax**
 
@@ -145,7 +153,7 @@ utime.ticks_add(ticks, delta)
 
 **Description**
 
-Calculates the difference between two `ticks` values, with support for counter wraparound.
+Calculates the difference between two `ticks` values and handles counter wraparound.
 
 **Syntax**
 
@@ -205,7 +213,7 @@ utime.clock()
 
 **Description**
 
-Records the current time (in milliseconds), which can be used for FPS calculation.
+Records the current time (in milliseconds) for use in FPS calculations.
 
 **Syntax**
 
@@ -252,7 +260,7 @@ clock.reset()
 
 **Description**
 
-Calculates the average time consumed per frame.
+Calculates the average time spent per frame.
 
 **Syntax**
 

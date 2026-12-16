@@ -215,7 +215,7 @@ Displays an image on the screen.
 **Syntax**
 
 ```python
-show_image(img, x=0, y=0, layer=Display.LAYER_OSD0, alpha=None, pixel_format=None, flag=0)
+show_image(img, x=0, y=0, layer=Display.LAYER_OSD0, alpha=None, pixel_format=None, flag=0, direct_show=False)
 ```
 
 **Parameters**
@@ -229,6 +229,7 @@ show_image(img, x=0, y=0, layer=Display.LAYER_OSD0, alpha=None, pixel_format=Non
 | alpha | Layer blending transparency; range 0-255, `None` indicates use of the layer's original configuration |
 | pixel_format | Image pixel format; `None` indicates that the image is in its original format, see [pix_format](#pix_format) |
 | flag | Display [flag](#flag); default 0 |
+| direct_show | When `True`, bypasses MPP conversion and displays the image directly from its physical address. The image must have a valid physical address in the MMZ region and a valid pool ID, otherwise a `ValueError` is raised. Default `False`. |
 
 **Return Value**
 

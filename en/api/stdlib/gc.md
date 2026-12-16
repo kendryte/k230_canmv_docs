@@ -2,14 +2,14 @@
 
 ## Overview
 
-This module implements a subset of the functionality of the CPython memory management module. For detailed information, please refer to the original CPython documentation: [gc](https://docs.python.org/3.5/library/gc.html#module-gc).
+This module implements a subset of the functionality of the CPython memory management module. For details, see the original CPython documentation: [gc](https://docs.python.org/3.5/library/gc.html#module-gc).
 
 On `K230`, the following interfaces have been added to obtain memory information from the `RT-Smart` system:
 
 - `sys_total`: Total system memory size
-- `sys_heap`: Memory management for kernel applications.
-- `sys_page`: Memory management for user applications.
-- `sys_mmz`: Memory management for multimedia drivers, applicable to modules such as `Sensor` and `Display`.
+- `sys_heap`: Used for kernel application memory management.
+- `sys_page`: Used for user application memory management.
+- `sys_mmz`: Used for multimedia driver memory management, applicable to modules such as `Sensor` and `Display`.
 
 ## API Reference
 
@@ -29,13 +29,29 @@ gc.enable()
 
 **Description**
 
-Disables the automatic garbage collection mechanism. When disabled, heap memory can still be allocated, and garbage collection can be performed by manually calling `gc.collect()`.
+Disables the automatic garbage collection mechanism. While disabled, heap memory can still be allocated, and garbage collection can be performed by manually calling `gc.collect()`.
 
 **Syntax**
 
 ```python
 gc.disable()
 ```
+
+### isenabled
+
+**Description**
+
+Returns `True` if automatic garbage collection is enabled, or `False` otherwise.
+
+**Syntax**
+
+```python
+gc.isenabled()
+```
+
+**Return Value**
+
+Returns a Boolean value indicating whether garbage collection is enabled.
 
 ### collect
 
@@ -53,10 +69,10 @@ gc.collect()
 
 **Description**
 
-Returns the number of heap memory bytes currently allocated.
+Returns the number of currently allocated heap memory bytes.
 
 ```{admonition} Differences from CPython
-This feature is an extension of MicroPython and is not included in CPython.
+This feature is an extension in MicroPython; CPython does not include this method.
 ```
 
 **Syntax**
@@ -69,10 +85,10 @@ gc.mem_alloc()
 
 **Description**
 
-Returns the number of heap memory bytes currently available. Returns `-1` if the amount of remaining heap memory cannot be determined.
+Returns the number of currently available heap memory bytes. Returns `-1` if the amount of remaining heap memory cannot be determined.
 
 ```{admonition} Differences from CPython
-This feature is an extension of MicroPython and is not included in CPython.
+This feature is an extension in MicroPython; CPython does not include this method.
 ```
 
 **Syntax**
@@ -85,12 +101,12 @@ gc.mem_free()
 
 **Description**
 
-Sets or queries the allocation threshold for garbage collection. Garbage collection is typically triggered when heap memory becomes insufficient. If a threshold is set, garbage collection is also triggered after a total of more than the specified number of bytes has been allocated. The `amount` parameter is typically smaller than the entire heap size, with the aim of triggering collection early before the heap is exhausted, thereby reducing memory fragmentation. The effect of this value varies by application, and the optimal value must be adjusted according to the application scenario.
+Sets or queries the allocation threshold for garbage collection. Garbage collection is typically triggered when heap memory is insufficient. If a threshold is set, garbage collection is also triggered after a total of more than the specified number of bytes has been allocated. The `amount` parameter is typically smaller than the entire heap size, with the aim of triggering collection early before the heap is exhausted, thereby reducing memory fragmentation. The effect of this value varies by application, and the optimal value must be adjusted according to the application scenario.
 
-When called without parameters, this function returns the current threshold setting. A return value of `-1` indicates that the allocation threshold has been disabled.
+When called without arguments, this function returns the current threshold setting. A return value of `-1` indicates that the allocation threshold is disabled.
 
 ```{admonition} Differences from CPython
-This function is an extension of MicroPython. CPython has a similar `set_threshold()` function, but its signature and semantics differ due to differences in the garbage collection mechanisms.
+This function is a MicroPython extension. CPython has a similar `set_threshold()` function, but its signature and semantics differ due to the different garbage collection mechanisms.
 ```
 
 **Syntax**
@@ -103,7 +119,7 @@ gc.threshold([amount])
 
 **Description**
 
-Queries the system memory size in bytes (Bytes).
+Queries the total system memory size in bytes (Bytes)
 
 **Syntax**
 
@@ -115,7 +131,7 @@ gc.sys_total()
 
 **Description**
 
-Queries the system `heap` memory usage and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), respectively, in bytes (Byte).
+Queries the usage of system `heap` memory and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte).
 
 **Syntax**
 
@@ -127,7 +143,7 @@ gc.sys_heap()
 
 **Description**
 
-Queries the system `page` memory usage and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), respectively, in bytes (Byte).
+Queries the usage of system `page` memory and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte).
 
 **Syntax**
 
@@ -139,7 +155,7 @@ gc.sys_page()
 
 **Description**
 
-Queries the system `mmz` memory usage and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), respectively, in bytes (Byte).
+Queries the usage of system `mmz` memory and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte).
 
 **Syntax**
 
