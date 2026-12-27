@@ -144,7 +144,7 @@ in particular, for plaintext HTTP downloads, the verification public key and man
 1. **Raises `OSError(EBUSY, "BUSY (-2)")`**: There is an active OTA session, the public key has already been latched, or an unconfirmed FS-only trial boot remains on the same mounted root (call `ota.confirm()` or reboot to settle it first).
 1. **Raises `OSError(ENOSPC, "NO_SPACE (-9)")`**: The target partition does not have enough capacity, or the file system does not have enough available space for the staging file and backups; enable `--fs-compress` when packaging, or pass `fs_low_space=True` during installation.
 1. **The SPL is not updated after the upgrade and a skip warning is output**: If the package contains an SPL different from the current one, `allow_spl=True` must be explicitly passed for it to be written.
-1. **Serial debugging**: The RT-Smart serial MSH provides built-in commands `ota_info`, `ota_confirm`, and `ota_rollback` to assist with troubleshooting.
+1. **Serial debugging**: The RT-Smart serial MSH provides `ota_info` (`MSH_CMD_OTA_INFO`) by default to assist with troubleshooting; `ota_confirm` (`MSH_CMD_OTA_CONFIRM`) and `ota_rollback` (`MSH_CMD_OTA_ROLLBACK`) are disabled by default. To use them via the serial port, enable them under `make rtsmart-menuconfig → K230 MSH commands → OTA and developer tests` (you can also directly call `ota.confirm()` / `ota.rollback()` in MicroPython).
 
 ---
 

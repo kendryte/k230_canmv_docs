@@ -82,11 +82,14 @@ ls -lh output/k230_canmv_01studio_defconfig/images/
 k230 list-toolchains                  # 查看可用工具链列表
 k230 make                             # 编译（增量构建）
 k230 make list-def                    # 查看所有板级配置
-k230 make menuconfig                  # 交互式配置
+k230 make menuconfig                  # SDK 顶层交互式配置
+k230 make rtsmart-menuconfig          # RT-Smart 内核、驱动与内置 MSH 命令配置
 k230 bash                             # 进入容器终端
 k230 repo sync -j$(nproc)             # 更新代码
 k230 pull                             # 更新 k230-builder 镜像
 ```
+
+> 说明：RT-Smart 内核内置 MSH 命令已改为按需裁剪的 Kconfig 开关（位于 `make rtsmart-menuconfig` 的 `RT-Thread Components → MSH: command shell → Built-in MSH commands` 和 `K230 MSH commands`）。日常诊断命令如 `free`（支持 `free -h`）、`list_heap`、`list_page` 默认开启；实验性或硬件调试命令（如 `rd`/`wr`、`rtl`、`ota_confirm`/`ota_rollback`、`k230_*_dump`、`mkfs` 等）默认关闭，需要时可在内核配置中勾选。若增量升级旧构建目录时提示 `rtconfig.h/.config` 过期，执行 `make rtsmart-clean` 后重新编译即可。
 
 ### Git 与 SSH
 

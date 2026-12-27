@@ -105,8 +105,9 @@ REALTEK_SDIO_RTL8189FTV=y
 
 The SDIO ID of RTL8189FTV is `024c:f179`, and RTL8733BS is `024c:b733`. The driver
 binds devices by ID; if the wrong module is selected, WLAN will not be registered even
-if the SDIO bus discovers the card. Debug commands and driver logs can be enabled via
-`REALTEK_INTERACTIVE_CMD` and `REALTEK_ENABLE_DEBUG` respectively.
+if the SDIO bus discovers the card. The interactive `rtl` debug command can be enabled
+via `MSH_CMD_RTL` under `K230 MSH commands → Network` (which automatically selects
+`REALTEK_ENABLE_DEBUG`); enable `REALTEK_ENABLE_DEBUG` alone for detailed driver logs.
 
 ### Broadcom brcmfmac
 

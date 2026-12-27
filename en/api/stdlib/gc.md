@@ -143,7 +143,7 @@ gc.sys_heap()
 
 **Description**
 
-Queries the usage of system `page` memory and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte).
+Queries the usage of system `page` (4 KiB buddy page pool) memory and returns a tuple containing 3 elements, representing `total` (total memory), `used` (used memory), and `free` (available memory), in bytes (Byte). In addition to userspace process pages, power-of-2 kernel/LWP thread stacks `>= 64 KiB` are allocated from the buddy page pool; for peak usage, largest contiguous free blocks, or fragmentation diagnostics, run `free -h`, `list_page`, or `list_heap` on the RT-Smart serial console.
 
 **Syntax**
 

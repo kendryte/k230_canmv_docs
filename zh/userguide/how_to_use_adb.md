@@ -92,8 +92,8 @@ adb shell <command>
 ##### 使用示例
 
 ```console
-# 查看内存使用情况
-adb shell free
+# 查看内存使用情况（也支持 free -h、list_heap、list_page）
+adb shell free -h
 ```
 
 ### ADB文件传输
@@ -144,3 +144,4 @@ adb pull /home/user/config.json ./
 
 1. 文件传输功能只支持单个文件，不支持传输目录。
 1. 使用过程突然发现adb掉线了，可能是动到了 USB 线，需要晃动插紧 USB 线。
+1. `adb shell` 依赖内核开启 `RT_USING_MSH`（退出会话的 `exit` 命令由 `MSH_CMD_EXIT` 控制，默认开启）。若自定义固件关闭了 `RT_USING_MSH=n`，`adb push` / `adb pull` 文件同步仍可正常工作，`adb shell` 请求会被设备主动拒绝而不会导致 ADB 通道卡死。

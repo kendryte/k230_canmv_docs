@@ -144,7 +144,7 @@ SM2 打包和设备验签统一使用固定的 16 字节用户 ID `1234567812345
 1. **抛出 `OSError(EBUSY, "BUSY (-2)")`**：已有活动 OTA 会话、公钥已锁存，或同一挂载根上仍有未结算的 FS-only 试启动（先调用 `ota.confirm()` 或重启结算）。
 1. **抛出 `OSError(ENOSPC, "NO_SPACE (-9)")`**：目标分区容量不足，或文件系统可用空间不足以容纳暂存文件与备份；可打包时启用 `--fs-compress`，或在安装时传入 `fs_low_space=True`。
 1. **升级后 SPL 未更新且输出跳过告警**：包内包含与当前不同的 SPL 时，必须显式传入 `allow_spl=True` 才会写入。
-1. **串口调试**：RT-Smart 串口 MSH 提供内置命令 `ota_info`、`ota_confirm`、`ota_rollback` 辅助排查。
+1. **串口调试**：RT-Smart 串口 MSH 默认提供 `ota_info`（`MSH_CMD_OTA_INFO`）辅助排查；`ota_confirm`（`MSH_CMD_OTA_CONFIRM`）与 `ota_rollback`（`MSH_CMD_OTA_ROLLBACK`）默认关闭，如需在串口使用可在 `make rtsmart-menuconfig → K230 MSH commands → OTA and developer tests` 中开启（也可直接在 MicroPython 中调用 `ota.confirm()` / `ota.rollback()`）。
 
 ---
 

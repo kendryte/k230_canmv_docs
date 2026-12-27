@@ -79,14 +79,17 @@ ls -lh output/k230_canmv_01studio_defconfig/images/
 ### Common Commands
 
 ```bash
-k230 list-toolchains                  # 查看可用工具链列表
-k230 make                             # 编译（增量构建）
-k230 make list-def                    # 查看所有板级配置
-k230 make menuconfig                  # 交互式配置
-k230 bash                             # 进入容器终端
-k230 repo sync -j$(nproc)             # 更新代码
-k230 pull                             # 更新 k230-builder 镜像
+k230 list-toolchains                  # List available toolchains
+k230 make                             # Build (incremental)
+k230 make list-def                    # List all board defconfigs
+k230 make menuconfig                  # Top-level SDK interactive configuration
+k230 make rtsmart-menuconfig          # RT-Smart kernel, driver, and built-in MSH command configuration
+k230 bash                             # Enter container shell
+k230 repo sync -j$(nproc)             # Sync source code
+k230 pull                             # Update k230-builder image
 ```
+
+> Note: Built-in RT-Smart MSH commands are selected via Kconfig (`RT-Thread Components → MSH: command shell → Built-in MSH commands` and `K230 MSH commands` in `make rtsmart-menuconfig`). Core memory and system commands such as `free` (including `free -h`), `list_heap`, and `list_page` are enabled by default, while lab and hardware debug commands (such as `rd`/`wr`, `rtl`, `ota_confirm`/`ota_rollback`, `k230_*_dump`, and `mkfs`) default to disabled and can be enabled as needed. If an incremental build from an older tree reports a stale `rtconfig.h`/`.config`, run `make rtsmart-clean` and rebuild.
 
 ### Git and SSH
 

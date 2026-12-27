@@ -95,8 +95,9 @@ REALTEK_SDIO_RTL8189FTV=y
 ```
 
 RTL8189FTV 的 SDIO ID 为 `024c:f179`，RTL8733BS 为 `024c:b733`。驱动按 ID
-绑定设备；选错模块时即使 SDIO 总线发现了卡也不会注册 WLAN。调试命令和驱动
-日志可分别通过 `REALTEK_INTERACTIVE_CMD` 和 `REALTEK_ENABLE_DEBUG` 启用。
+绑定设备；选错模块时即使 SDIO 总线发现了卡也不会注册 WLAN。交互调试命令 `rtl`
+可在 `K230 MSH commands → Network` 中通过 `MSH_CMD_RTL` 启用（会自动选中
+`REALTEK_ENABLE_DEBUG`）；仅需驱动详细日志时单独启用 `REALTEK_ENABLE_DEBUG`。
 
 ### Broadcom brcmfmac
 
