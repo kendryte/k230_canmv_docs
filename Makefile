@@ -26,6 +26,10 @@ WEB_FILES = \
     _static/topbar.css \
     _static/auto-nums.css \
     _static/custom-theme.css \
+    _static/kdocs-ai-assistant.js \
+    _static/kdocs-ai-assistant.css \
+    _static/img/ai/AI.gif \
+    _static/img/ai/AI-still.png \
     _templates/versionsFlex.html \
     _templates/layout.html \
     _templates/Fleft.html \
@@ -47,6 +51,10 @@ TEMPLATE_ZH = \
     _static/init_mermaid.js \
     _static/mermaid.min.js \
     _static/transform.js \
+    _static/kdocs-ai-assistant.js \
+    _static/kdocs-ai-assistant.css \
+    _static/img/ai/AI.gif \
+    _static/img/ai/AI-still.png \
     _templates/versionsFlex.html \
     _templates/Fleft.html \
     _templates/Footer.html \
@@ -65,6 +73,10 @@ TEMPLATE_EN = \
     _static/init_mermaid.js \
     _static/mermaid.min.js \
     _static/transform.js \
+    _static/kdocs-ai-assistant.js \
+    _static/kdocs-ai-assistant.css \
+    _static/img/ai/AI.gif \
+    _static/img/ai/AI-still.png \
     _templates/versionsFlex.html \
     _templates/FleftEn.html \
     _templates/FooterEn.html \
@@ -122,6 +134,7 @@ _static _templates:
 	@$(MKDIR_P) $@
 
 $(WEB_FILES): | _static _templates
+	@$(MKDIR_P) "$(dir $@)"
 	@if [ ! -f "$@" ]; then \
 		test -n "$(WEB_DOCS_BUILDER_URL)" || { echo "Set WEB_DOCS_BUILDER_URL to your template server"; exit 1; }; \
 		$(WGET) $(WEB_DOCS_BUILDER_URL)/$@ -O $@; \

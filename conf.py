@@ -67,15 +67,22 @@ myst_enable_extensions = [
     "amsmath",  # 支持 \begin{align} 等多行公式
 ]
 
-html_css_files = ["topbar.css", "custom-theme.css", "auto-nums.css"]
+html_css_files = ["topbar.css", "custom-theme.css", "auto-nums.css", "kdocs-ai-assistant.css"]
 locale_dirs = ["locale"]
 
 # 固定使用亮色主题，不随浏览器/系统暗色模式自动切换。
 # 配合 _static/custom-theme.css 里隐藏掉的 .theme-switch-button 按钮，
 # 两者必须同时配置：只隐藏按钮而不固定 default_mode 的话，系统是暗色模式的访客
 # 页面会被动显示为暗色，却没有按钮能再切回亮色。
+#
+# kdocs_ai_chip / kdocs_ai_sdk：AI 助手（小K）固定上下文，由
+# _templates/layout.html 读取注入 window.KDOCS_AI_FIXED_CONTEXT，
+# 本项目内容固定是 K230 CanMV SDK（MicroPython），直接指定可以避免
+# 机器人反问，提高回答准确性（对接文档第4.3/11.1节）。
 html_context = {
     "default_mode": "light",
+    "kdocs_ai_chip": "k230",
+    "kdocs_ai_sdk": "canmv",
 }
 
 html_theme_options = {
